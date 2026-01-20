@@ -11,6 +11,7 @@ const services = [
     description:
       "Precyzyjny montaż gniazdek, włączników i innych elementów osprzętu elektrycznego. Estetyka i funkcjonalność na najwyższym poziomie.",
     color: "from-amber-500/20 to-yellow-500/20",
+    formValue: "mounting",
   },
   {
     icon: Cable,
@@ -19,6 +20,7 @@ const services = [
     description:
       "Profesjonalne prowadzenie instalacji elektrycznych w nowych budynkach. Zgodność z normami VDE i polskimi przepisami.",
     color: "from-orange-500/20 to-amber-500/20",
+    formValue: "installation",
   },
   {
     icon: Settings,
@@ -27,6 +29,7 @@ const services = [
     description:
       "Wymiana starych rozdzielni na nowoczesne, bezpieczne rozwiązania z odpowiednimi zabezpieczeniami.",
     color: "from-yellow-500/20 to-lime-500/20",
+    formValue: "switchboard",
   },
   {
     icon: Lightbulb,
@@ -35,12 +38,17 @@ const services = [
     description:
       "Montaż energooszczędnego oświetlenia LED, taśm LED, oraz inteligentnych systemów sterowania światłem.",
     color: "from-lime-500/20 to-emerald-500/20",
+    formValue: "led",
   },
 ];
 
+// Custom event for service selection
+export const selectServiceEvent = new CustomEvent("selectService", {
+  detail: { serviceValue: "" },
+});
 export function Services() {
   const [visibleItems, setVisibleItems] = useState<boolean[]>(
-    new Array(services.length).fill(false)
+    new Array(services.length).fill(false),
   );
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
@@ -60,7 +68,7 @@ export function Services() {
           });
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
 
     if (sectionRef.current) {
@@ -73,7 +81,21 @@ export function Services() {
   const scrollToContact = () => {
     document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
   };
+  const selectService = (formValue: string, title: string) => {
+    // Dispatch custom event with the service value
+    window.dispatchEvent(
+      new CustomEvent("selectService", {
+        detail: { serviceValue: formValue, serviceTitle: title },
+      }),
+    );
 
+    // Scroll to contact section
+    setTimeout(() => {
+      document
+        .getElementById("contact")
+        ?.scrollIntoView({ behavior: "smooth" });
+    }, 100);
+  };
   return (
     <section ref={sectionRef} id="services" className="py-24 bg-card relative">
       {/* Background pattern */}
@@ -109,7 +131,7 @@ export function Services() {
               key={service.title}
               onMouseEnter={() => setHoveredIndex(index)}
               onMouseLeave={() => setHoveredIndex(null)}
-              onClick={scrollToContact}
+              onClick={() => selectService(service.formValue, service.title)}
               className={`relative group cursor-pointer transition-all duration-500 ${
                 visibleItems[index]
                   ? "opacity-100 translate-y-0"
@@ -152,7 +174,9 @@ export function Services() {
                   <h3 className="text-xl font-semibold text-foreground mb-1">
                     {service.title}
                   </h3>
-                  <p className="text-sm text-primary mb-3">{service.subtitle}</p>
+                  <p className="text-sm text-primary mb-3">
+                    {service.subtitle}
+                  </p>
 
                   {/* Description */}
                   <p className="text-muted-foreground leading-relaxed">

@@ -7,6 +7,7 @@ import { ContactForm } from "@/components/contact-form";
 import { AdminView } from "@/components/admin-view";
 import { Footer } from "@/components/footer";
 import { WhatsAppButton } from "@/components/whatsapp-button";
+import { Pricing } from "@/components/pricing";
 
 export default function Home() {
   return (
@@ -16,6 +17,7 @@ export default function Home() {
       <Hero />
       <FeaturesGrid />
       <Services />
+      <Pricing />
       <ContactForm />
       <AdminView />
       <Footer />

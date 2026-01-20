@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
+const CONTACT_EMAIL = process.env.CONTACT_EMAIL;
 
 const serviceTypeLabels: Record<string, string> = {
   wiring: "Układanie przewodów",
@@ -19,13 +20,13 @@ export async function POST(request: NextRequest) {
     if (!lead) {
       return NextResponse.json(
         { error: "Lead data is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     const { data, error } = await resend.emails.send({
-      from: "Solidne Usługi Elektryczne <onboarding@resend.dev>",
-      to: "mateusz.potocki92@gmail.com",
+      from: "MPE Instalacje Elektryczne <onboarding@resend.dev>",
+      to: `${CONTACT_EMAIL}`,
       subject: `Nowe zapytanie: ${lead.name} - ${serviceTypeLabels[lead.serviceType] || lead.serviceType}`,
       html: `
         <!DOCTYPE html>
@@ -82,20 +83,28 @@ export async function POST(request: NextRequest) {
                 </div>
                 
                 <!-- Message -->
-                ${lead.message ? `
+                ${
+                  lead.message
+                    ? `
                 <div style="margin-bottom: 24px;">
                   <h2 style="color: #FBBF24; font-size: 18px; margin: 0 0 16px 0; border-bottom: 1px solid #333; padding-bottom: 8px;">Wiadomość</h2>
                   <p style="color: #ccc; line-height: 1.6; margin: 0; background-color: #1a1a1a; padding: 16px; border-radius: 8px;">${lead.message}</p>
                 </div>
-                ` : ""}
+                `
+                    : ""
+                }
                 
                 <!-- Photo -->
-                ${lead.photoUrl ? `
+                ${
+                  lead.photoUrl
+                    ? `
                 <div style="margin-bottom: 24px;">
                   <h2 style="color: #FBBF24; font-size: 18px; margin: 0 0 16px 0; border-bottom: 1px solid #333; padding-bottom: 8px;">Zdjęcie instalacji</h2>
                   <a href="${lead.photoUrl}" style="color: #FBBF24; text-decoration: none;">Zobacz załączone zdjęcie</a>
                 </div>
-                ` : ""}
+                `
+                    : ""
+                }
                 
                 <!-- CTA -->
                 <div style="text-align: center; margin-top: 32px;">
@@ -117,7 +126,7 @@ export async function POST(request: NextRequest) {
       console.error("Resend error:", error);
       return NextResponse.json(
         { error: "Failed to send email" },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
@@ -126,7 +135,7 @@ export async function POST(request: NextRequest) {
     console.error("Email notification error:", error);
     return NextResponse.json(
       { error: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

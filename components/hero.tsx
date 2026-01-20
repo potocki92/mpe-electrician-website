@@ -134,7 +134,7 @@ export function Hero() {
         <Button
           size="lg"
           onClick={scrollToForm}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 px-10 py-7 text-lg font-semibold rounded-xl transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-primary/25"
+          className="bg-primary text-primary-foreground hover:bg-primary/90 px-10 py-7 text-lg font-semibold rounded-xl transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-primary/25 cursor-pointer"
         >
           Zarezerwuj termin
         </Button>

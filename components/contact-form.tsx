@@ -42,7 +42,13 @@ const serviceTypes = [
 ];
 
 // Thank You Modal Component
-function ThankYouModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+function ThankYouModal({
+  isOpen,
+  onClose,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+}) {
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -115,7 +121,9 @@ function ThankYouModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
 
 export function ContactForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
+  const [submitStatus, setSubmitStatus] = useState<
+    "idle" | "success" | "error"
+  >("idle");
   const [showModal, setShowModal] = useState(false);
   const [date, setDate] = useState<Date>();
   const [formData, setFormData] = useState({
@@ -139,7 +147,7 @@ export function ContactForm() {
           setIsVisible(true);
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
 
     if (sectionRef.current) {
@@ -147,6 +155,29 @@ export function ContactForm() {
     }
 
     return () => observer.disconnect();
+  }, []);
+
+  // Listen for service selection from Services component
+  useEffect(() => {
+    const handleServiceSelect = (
+      event: CustomEvent<{ serviceValue: string; serviceTitle: string }>,
+    ) => {
+      setFormData((prev) => ({
+        ...prev,
+        serviceType: event.detail.serviceValue,
+      }));
+    };
+
+    window.addEventListener(
+      "selectService",
+      handleServiceSelect as EventListener,
+    );
+    return () => {
+      window.removeEventListener(
+        "selectService",
+        handleServiceSelect as EventListener,
+      );
+    };
   }, []);
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -285,7 +316,11 @@ export function ContactForm() {
     <>
       <ThankYouModal isOpen={showModal} onClose={() => setShowModal(false)} />
 
-      <section ref={sectionRef} id="contact" className="py-24 bg-card relative overflow-hidden">
+      <section
+        ref={sectionRef}
+        id="contact"
+        className="py-24 bg-card relative overflow-hidden"
+      >
         {/* Background accents */}
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
@@ -407,8 +442,8 @@ export function ContactForm() {
                       <Button
                         variant="outline"
                         className={cn(
-                          "w-full justify-start text-left font-normal bg-background/50 border-border",
-                          !date && "text-muted-foreground"
+                          "w-full justify-start text-left font-normal bg-background/50 border-border cursor-pointer",
+                          !date && "text-muted-foreground",
                         )}
                       >
                         <CalendarIcon className="mr-2 h-4 w-4" />
@@ -511,7 +546,7 @@ export function ContactForm() {
                 type="submit"
                 size="lg"
                 disabled={isSubmitting || isUploading}
-                className="w-full bg-primary text-primary-foreground hover:bg-primary/90 py-6 text-lg font-semibold rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-primary/25"
+                className="w-full bg-primary text-primary-foreground hover:bg-primary/90 py-6 text-lg font-semibold rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-primary/25 cursor-pointer"
               >
                 {isSubmitting || isUploading ? (
                   <span className="flex items-center gap-2">
@@ -531,7 +566,8 @@ export function ContactForm() {
                 <div className="flex items-center gap-3 p-4 bg-destructive/10 border border-destructive/30 rounded-xl text-destructive">
                   <AlertCircle className="w-5 h-5 shrink-0" />
                   <p>
-                    Wystąpił błąd. Spróbuj ponownie lub skontaktuj się telefonicznie.
+                    Wystąpił błąd. Spróbuj ponownie lub skontaktuj się
+                    telefonicznie.
                   </p>
                 </div>
               )}
