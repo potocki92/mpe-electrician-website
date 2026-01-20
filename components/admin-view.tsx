@@ -35,11 +35,10 @@ interface Lead {
 const ADMIN_PASSWORD = "admin123"; // In production, use proper authentication
 
 const serviceTypeLabels: Record<string, string> = {
-  wiring: "Układanie przewodów",
-  "sockets-lamps": "Montaż osprzętu",
-  installation: "Instalacje od podstaw",
-  modernization: "Modernizacja",
-  renovation: "Wsparcie remontowe",
+  mounting: "Montaż osprzętu",
+  installation: "Układanie instalacji",
+  switchboard: "Modernizacja rozdzielni",
+  led: "Oświetlenie LED",
   other: "Inne",
 };
 

@@ -8,8 +8,8 @@ const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'Solidne Usługi Elektryczne | Profesjonalny Elektryk',
-  description: 'Profesjonalne usługi elektryczne z doświadczeniem z projektów w Niemczech. Układanie przewodów, montaż gniazdek i lamp, modernizacja instalacji.',
+  title: 'MPE Instalacje Elektryczne | Niemiecki Standard Pracy',
+  description: 'Profesjonalne usługi elektryczne z 2-letnim doświadczeniem z Niemiec. Montaż osprzętu, układanie instalacji, modernizacja rozdzielni. Precyzja VDE.',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -36,7 +36,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="pl">
       <body className={`font-sans antialiased`}>
         {children}
         <Analytics />
