@@ -32,6 +32,7 @@ import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { pl } from "date-fns/locale";
 import { createClient } from "@/lib/supabase/client";
+import { getServices } from "@/lib/supabase/services-queries";
 
 const serviceTypes = [
   { value: "mounting", label: "Montaż osprzętu (gniazdka, łączniki)" },
@@ -120,6 +121,7 @@ function ThankYouModal({
 }
 
 export function ContactForm() {
+  const [dbServices, setDbServices] = useState<any[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<
     "idle" | "success" | "error"
@@ -139,7 +141,35 @@ export function ContactForm() {
   const [isVisible, setIsVisible] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const loadServices = async () => {
+      try {
+        // Tu używamy funkcji z services-queries.ts
+        const services = await getServices();
+        if (services) {
+          setDbServices(services);
+        }
+      } catch (error) {
+        console.error("Błąd pobierania usług:", error);
+      }
+    };
+    loadServices();
+  }, []);
+  useEffect(() => {
+    const handleServiceSelect = (event: any) => {
+      // Odbieramy wartość wysłaną z Services.tsx
+      if (event.detail?.serviceValue) {
+        setFormData((prev) => ({
+          ...prev,
+          serviceType: event.detail.serviceValue, // Ustawiamy w formularzu
+        }));
+      }
+    };
 
+    window.addEventListener("selectService", handleServiceSelect);
+    return () =>
+      window.removeEventListener("selectService", handleServiceSelect);
+  }, []);
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -425,11 +455,16 @@ export function ContactForm() {
                       <SelectValue placeholder="Wybierz usługę" />
                     </SelectTrigger>
                     <SelectContent>
-                      {serviceTypes.map((type) => (
-                        <SelectItem key={type.value} value={type.value}>
-                          {type.label}
-                        </SelectItem>
-                      ))}
+                      {dbServices
+                        .filter((s) => s.is_active)
+                        .map((service) => (
+                          <SelectItem
+                            key={service.id}
+                            value={service.title.toLowerCase()} // Value musi być z małej litery, żeby pasowało do eventu
+                          >
+                            {service.title}
+                          </SelectItem>
+                        ))}
                     </SelectContent>
                   </Select>
                 </div>

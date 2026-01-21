@@ -21,7 +21,7 @@ export default function Home() {
       <ContactForm />
       <AdminView />
       <Footer />
-      <WhatsAppButton />
+      {/* <WhatsAppButton /> */}
     </main>
   );
 }

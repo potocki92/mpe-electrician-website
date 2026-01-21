@@ -1,59 +1,71 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Plug, Cable, Settings, Lightbulb, ArrowRight } from "lucide-react";
+import {
+  Plug,
+  Cable,
+  Settings,
+  Lightbulb,
+  ArrowRight,
+  Loader2,
+} from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { getServices } from "@/lib/supabase/services-queries";
 
-const services = [
-  {
-    icon: Plug,
-    title: "Montaż osprzętu",
-    subtitle: "gniazdka / łączniki",
-    description:
-      "Precyzyjny montaż gniazdek, włączników i innych elementów osprzętu elektrycznego. Estetyka i funkcjonalność na najwyższym poziomie.",
-    color: "from-amber-500/20 to-yellow-500/20",
-    formValue: "mounting",
-  },
-  {
-    icon: Cable,
-    title: "Układanie instalacji",
-    subtitle: "od podstaw",
-    description:
-      "Profesjonalne prowadzenie instalacji elektrycznych w nowych budynkach. Zgodność z normami VDE i polskimi przepisami.",
-    color: "from-orange-500/20 to-amber-500/20",
-    formValue: "installation",
-  },
-  {
-    icon: Settings,
-    title: "Modernizacja rozdzielni",
-    subtitle: "bezpieczniki / zabezpieczenia",
-    description:
-      "Wymiana starych rozdzielni na nowoczesne, bezpieczne rozwiązania z odpowiednimi zabezpieczeniami.",
-    color: "from-yellow-500/20 to-lime-500/20",
-    formValue: "switchboard",
-  },
-  {
-    icon: Lightbulb,
-    title: "Oświetlenie LED",
-    subtitle: "nowoczesne rozwiązania",
-    description:
-      "Montaż energooszczędnego oświetlenia LED, taśm LED, oraz inteligentnych systemów sterowania światłem.",
-    color: "from-lime-500/20 to-emerald-500/20",
-    formValue: "led",
-  },
+// Interfejs zgodny z Twoją nową tabelą w Supabase
+interface Service {
+  id: string;
+  title: string;
+  description: string;
+  price_display: string;
+  is_active: boolean;
+}
+
+// Funkcja pomocnicza do przypisywania ikon na podstawie tytułu z bazy
+const getIconForService = (title: string) => {
+  const t = title.toLowerCase();
+  if (t.includes("osprzęt") || t.includes("gniazdk")) return Plug;
+  if (t.includes("instalac") || t.includes("kabl")) return Cable;
+  if (t.includes("led") || t.includes("światł")) return Lightbulb;
+  return Settings; // Ikona domyślna
+};
+
+// Gradienty dla kart (można też dodać kolumny w DB, ale tutaj dla prostoty)
+const cardGradients = [
+  "from-amber-500/20 to-yellow-500/20",
+  "from-orange-500/20 to-amber-500/20",
+  "from-yellow-500/20 to-lime-500/20",
+  "from-lime-500/20 to-emerald-500/20",
 ];
 
-// Custom event for service selection
-export const selectServiceEvent = new CustomEvent("selectService", {
-  detail: { serviceValue: "" },
-});
 export function Services() {
-  const [visibleItems, setVisibleItems] = useState<boolean[]>(
-    new Array(services.length).fill(false),
-  );
+  const [services, setServices] = useState<Service[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [visibleItems, setVisibleItems] = useState<boolean[]>([]);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    const fetchServices = async () => {
+      try {
+        const services = await getServices();
+
+        setServices(services || []);
+        setVisibleItems(new Array(services?.length || 0).fill(false));
+      } catch (err) {
+        console.error("Błąd pobierania usług:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchServices();
+  }, []);
+
+  // 2. Animacja pojawiania się (Intersection Observer)
+  useEffect(() => {
+    if (services.length === 0) return;
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
@@ -71,34 +83,34 @@ export function Services() {
       { threshold: 0.1 },
     );
 
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
+    if (sectionRef.current) observer.observe(sectionRef.current);
     return () => observer.disconnect();
-  }, []);
+  }, [services]);
 
-  const scrollToContact = () => {
-    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
-  };
-  const selectService = (formValue: string, title: string) => {
-    // Dispatch custom event with the service value
+  const selectService = (title: string) => {
     window.dispatchEvent(
       new CustomEvent("selectService", {
-        detail: { serviceValue: formValue, serviceTitle: title },
+        detail: { serviceValue: title.toLowerCase(), serviceTitle: title },
       }),
     );
 
-    // Scroll to contact section
     setTimeout(() => {
       document
         .getElementById("contact")
         ?.scrollIntoView({ behavior: "smooth" });
     }, 100);
   };
+
+  if (isLoading) {
+    return (
+      <div className="py-24 flex justify-center items-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
     <section ref={sectionRef} id="services" className="py-24 bg-card relative">
-      {/* Background pattern */}
       <div className="absolute inset-0 opacity-30">
         <div
           className="absolute inset-0"
@@ -110,7 +122,6 @@ export function Services() {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        {/* Section header */}
         <div className="text-center mb-16">
           <span className="inline-block px-4 py-1.5 bg-primary/10 border border-primary/20 rounded-full text-sm text-primary font-medium mb-4">
             Oferta
@@ -120,72 +131,71 @@ export function Services() {
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             Kompleksowe usługi elektryczne dla klientów indywidualnych i firm.
-            Każde zlecenie traktuję z pełnym zaangażowaniem.
           </p>
         </div>
 
-        {/* Services grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          {services.map((service, index) => (
-            <div
-              key={service.title}
-              onMouseEnter={() => setHoveredIndex(index)}
-              onMouseLeave={() => setHoveredIndex(null)}
-              onClick={() => selectService(service.formValue, service.title)}
-              className={`relative group cursor-pointer transition-all duration-500 ${
-                visibleItems[index]
-                  ? "opacity-100 translate-y-0"
-                  : "opacity-0 translate-y-8"
-              }`}
-            >
-              {/* Card with glassmorphism */}
+          {services.map((service, index) => {
+            const Icon = getIconForService(service.title);
+            const gradient = cardGradients[index % cardGradients.length];
+
+            return (
               <div
-                className={`relative h-full bg-background/50 backdrop-blur-xl border rounded-2xl p-8 transition-all duration-300 overflow-hidden ${
-                  hoveredIndex === index
-                    ? "border-primary/50 shadow-2xl shadow-primary/10 scale-[1.02]"
-                    : "border-border/50"
+                key={service.id}
+                onMouseEnter={() => setHoveredIndex(index)}
+                onMouseLeave={() => setHoveredIndex(null)}
+                onClick={() => selectService(service.title)}
+                className={`relative group cursor-pointer transition-all duration-500 ${
+                  visibleItems[index]
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-8"
                 }`}
               >
-                {/* Gradient background on hover */}
                 <div
-                  className={`absolute inset-0 bg-gradient-to-br ${service.color} opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
-                />
+                  className={`relative h-full bg-background/50 backdrop-blur-xl border rounded-2xl p-8 transition-all duration-300 overflow-hidden ${
+                    hoveredIndex === index
+                      ? "border-primary/50 shadow-2xl shadow-primary/10 scale-[1.02]"
+                      : "border-border/50"
+                  }`}
+                >
+                  <div
+                    className={`absolute inset-0 bg-gradient-to-br ${gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
+                  />
 
-                {/* Content */}
-                <div className="relative">
-                  {/* Icon */}
-                  <div className="mb-6 flex items-start justify-between">
-                    <div className="inline-flex items-center justify-center w-14 h-14 bg-primary/10 rounded-xl border border-primary/20 group-hover:bg-primary/20 group-hover:border-primary/40 transition-all duration-300">
-                      <service.icon
-                        className="w-7 h-7 text-primary"
-                        strokeWidth={1.5}
-                      />
+                  <div className="relative">
+                    <div className="mb-6 flex items-start justify-between">
+                      <div className="inline-flex items-center justify-center w-14 h-14 bg-primary/10 rounded-xl border border-primary/20 group-hover:bg-primary/20 group-hover:border-primary/40 transition-all duration-300">
+                        <Icon
+                          className="w-7 h-7 text-primary"
+                          strokeWidth={1.5}
+                        />
+                      </div>
+                      <div className="text-right">
+                        <span className="text-xs font-bold text-primary uppercase tracking-wider block mb-1">
+                          Cena
+                        </span>
+                        <span className="text-sm font-semibold text-foreground bg-primary/10 px-2 py-1 rounded">
+                          {service.price_display}
+                        </span>
+                      </div>
                     </div>
-                    <ArrowRight
-                      className={`w-5 h-5 text-primary transition-all duration-300 ${
-                        hoveredIndex === index
-                          ? "opacity-100 translate-x-0"
-                          : "opacity-0 -translate-x-2"
-                      }`}
-                    />
+
+                    <h3 className="text-xl font-semibold text-foreground mb-2">
+                      {service.title}
+                    </h3>
+
+                    <p className="text-muted-foreground leading-relaxed text-sm">
+                      {service.description}
+                    </p>
+
+                    <div className="mt-6 flex items-center text-primary text-sm font-medium">
+                      Zamów usługę <ArrowRight className="ml-2 w-4 h-4" />
+                    </div>
                   </div>
-
-                  {/* Title */}
-                  <h3 className="text-xl font-semibold text-foreground mb-1">
-                    {service.title}
-                  </h3>
-                  <p className="text-sm text-primary mb-3">
-                    {service.subtitle}
-                  </p>
-
-                  {/* Description */}
-                  <p className="text-muted-foreground leading-relaxed">
-                    {service.description}
-                  </p>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
