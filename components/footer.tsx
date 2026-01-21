@@ -2,8 +2,8 @@ import { Phone, Mail, MapPin, Lock } from "lucide-react";
 import Link from "next/link";
 import { Avatar } from "./avatar";
 
-const CONTACT_TELEPHONE_NUMBER = process.env.CONTACT_TELEPHONE_NUMBER;
-const CONTACT_EMAIL = process.env.CONTACT_EMAIL;
+const CONTACT_TELEPHONE_NUMBER = process.env.NEXT_PUBLIC_CONTACT_TELEPHONE_NUMBER;
+const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 export function Footer() {
   return (
     <footer className="bg-background border-t border-border py-12">

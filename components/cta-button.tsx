@@ -1,7 +1,9 @@
+"use client";
 import { Menu, Phone, X } from "lucide-react";
 import { Button } from "./ui/button";
 
-const CONTACT_TELEPHONE_NUMBER = process.env.CONTACT_TELEPHONE_NUMBER;
+const CONTACT_TELEPHONE_NUMBER =
+  process.env.NEXT_PUBLIC_CONTACT_TELEPHONE_NUMBER;
 export const CtaButton = ({
   isMobileMenuOpen,
   setIsMobileMenuOpen,
@@ -18,7 +20,7 @@ export const CtaButton = ({
         className="hidden sm:flex bg-primary text-primary-foreground hover:bg-primary/90 gap-2 font-semibold cursor-pointer"
       >
         <Phone className="w-4 h-4" />
-        Zadzwoń teraz {CONTACT_TELEPHONE_NUMBER}
+        Zadzwoń teraz
       </Button>
 
       {/* Mobile Menu Button */}
