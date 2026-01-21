@@ -12,6 +12,7 @@ import {
   signOutAdmin,
   updateLeadStatus,
 } from "@/lib/supabase/admin-queries";
+import { activeLeadsCount } from "@/lib/utils";
 import { RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 interface Lead {
@@ -38,7 +39,7 @@ export default function AdminPage() {
   useEffect(() => {
     async function checkSession() {
       const session = await getAdminSession();
-      if (session?.user?.email === "mateusz.potocki92@gmail.com") {
+      if (session?.user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL!) {
         setUser(session.user);
         await loadLeads();
       }
@@ -104,7 +105,7 @@ export default function AdminPage() {
         <AdminTabs
           activeTab={activeTab}
           setActiveTab={setActiveTab}
-          count={leads.length}
+          count={activeLeadsCount(leads)}
         />
 
         {activeTab === "leads" ? (

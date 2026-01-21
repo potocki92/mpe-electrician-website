@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { formatDate } from "@/lib/utils";
 
 interface Lead {
   id: string;
@@ -30,14 +31,6 @@ interface LeadListProps {
   onStatusChange: (id: string, status: string) => Promise<void> | void;
 }
 
-const serviceTypeLabels: Record<string, string> = {
-  mounting: "Montaż osprzętu",
-  installation: "Układanie instalacji",
-  switchboard: "Modernizacja rozdzielni",
-  led: "Oświetlenie LED",
-  other: "Inne",
-};
-
 export function LeadList({
   leads,
   isLoading,
@@ -48,16 +41,6 @@ export function LeadList({
   const filteredLeads = leads.filter((lead) =>
     view === "active" ? lead.status !== "archived" : lead.status === "archived",
   );
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleString("pl-PL", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
   if (leads.length === 0) {
     return (
       <div className="text-center text-muted-foreground py-12 border border-border rounded-lg bg-card">
@@ -128,7 +111,7 @@ export function LeadList({
                     </span>
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    {serviceTypeLabels[lead.service_type] || lead.service_type}
+                    {lead.service_type}
                   </p>
                 </div>
 
