@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { MessageCircle } from "lucide-react";
 
-const WHATSAPP_NUMBER = process.env.CONTACT_TELEPHONE_NUMBER; // Replace with actual number
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_CONTACT_TELEPHONE_NUMBER; // Replace with actual number
 const WHATSAPP_MESSAGE =
   "Dzień dobry! Chciałbym zapytać o usługi elektryczne MPE.";
 
