@@ -2,9 +2,9 @@
 
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { AdminTabs } from "@/components/admin/AdminTabs";
-import { LeadList } from "@/components/admin/LeadList";
+import { LeadList } from "@/components/admin/leads/LeadList";
 import { LoginForm } from "@/components/admin/LoginForm";
-import { ServiceManager } from "@/components/admin/ServiceManager";
+import { ServiceManager } from "@/components/admin/services/ServiceManager";
 import {
   getAdminSession,
   getLeads,
@@ -12,51 +12,57 @@ import {
   signOutAdmin,
   updateLeadStatus,
 } from "@/lib/supabase/admin-queries";
+import { getAdminServices } from "@/lib/supabase/services-queries";
 import { activeLeadsCount } from "@/lib/utils";
-import { RefreshCw } from "lucide-react";
+import { Lead, TabConfig } from "@/types/types";
+import { RefreshCw, Settings, Users } from "lucide-react";
 import { useEffect, useState } from "react";
-interface Lead {
-  id: string;
-  name: string;
-  phone: string;
-  email: string;
-  service_type: string;
-  preferred_date: string | null;
-  message: string | null;
-  photo_url: string | null;
-  status: string;
-  created_at: string;
-}
 export default function AdminPage() {
   const [user, setUser] = useState<any>(null);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [leads, setLeads] = useState<Lead[]>([]);
+  const [services, setServices] = useState<any[]>([]);
   const [showPassword, setShowPassword] = useState(false);
   const [activeTab, setActiveTab] = useState<"leads" | "services">("leads");
-
+  const navigationTabs: TabConfig[] = [
+    {
+      id: "leads",
+      label: "Zgłoszenia",
+      icon: Users,
+      count: activeLeadsCount(leads),
+    },
+    {
+      id: "services",
+      label: "Usługi",
+      icon: Settings,
+      count: services.length,
+    },
+    // Przykład skalowalności:
+    // { id: "portfolio", label: "Realizacje", icon: Briefcase, count: 0 },
+    // { id: "notifications", label: "Powiadomienia", icon: Bell, count: 5 },
+  ];
   useEffect(() => {
     async function checkSession() {
       const session = await getAdminSession();
       if (session?.user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL!) {
         setUser(session.user);
-        await loadLeads();
+        await refreshAllData();
       }
       setIsLoading(false);
     }
     checkSession();
   }, []);
 
-  const loadLeads = async () => {
-    try {
-      const data = await getLeads();
-      setLeads(data || []);
-    } catch (err) {
-      console.error("Błąd pobierania zgłoszeń");
-    }
+  const refreshAllData = async () => {
+    const [leadsData, servicesData] = await Promise.all([
+      getLeads(),
+      getAdminServices(),
+    ]);
+    setLeads(leadsData || []);
+    setServices(servicesData || []);
   };
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -64,7 +70,6 @@ export default function AdminPage() {
     try {
       const loggedUser = await signInAdmin(password);
       setUser(loggedUser);
-      await loadLeads();
     } catch (err: any) {
       setError("Nieprawidłowe dane logowania");
     } finally {
@@ -103,25 +108,23 @@ export default function AdminPage() {
       <AdminHeader onLogout={handleLogout} />
       <main className="max-w-7xl mx-auto px-4 py-8">
         <AdminTabs
+          tabs={navigationTabs}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
-          count={activeLeadsCount(leads)}
         />
 
-        {activeTab === "leads" ? (
+        {activeTab === "leads" && (
           <LeadList
             leads={leads}
-            isLoading={isLoading}
-            onRefresh={loadLeads}
+            onMutation={refreshAllData} // Przekazujemy funkcję odświeżania
             onStatusChange={async (id, status) => {
               await updateLeadStatus(id, status);
-              await loadLeads();
+              await refreshAllData(); // Po zmianie statusu odświeżamy wszystko (licznik też!)
             }}
           />
-        ) : (
-          <div className="text-foreground">
-            <ServiceManager />
-          </div>
+        )}
+        {activeTab === "services" && (
+          <ServiceManager services={services} onMutation={refreshAllData} />
         )}
       </main>
     </div>

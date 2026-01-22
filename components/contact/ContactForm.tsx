@@ -178,7 +178,7 @@ export function ContactForm() {
                         onValueChange={field.onChange}
                         value={field.value}
                       >
-                        <SelectTrigger className="bg-background/50">
+                        <SelectTrigger className="cursor-pointer bg-background/50">
                           <SelectValue placeholder="Wybierz usługę" />
                         </SelectTrigger>
                         <SelectContent>
@@ -217,7 +217,7 @@ export function ContactForm() {
                           <Button
                             variant="outline"
                             className={cn(
-                              "w-full justify-start text-left font-normal bg-background/50",
+                              "cursor-pointer w-full justify-start text-left font-normal bg-background/50",
                               !field.value && "text-muted-foreground",
                             )}
                           >
@@ -269,7 +269,7 @@ export function ContactForm() {
                 type="submit"
                 size="lg"
                 disabled={isSubmitting || isUploading}
-                className="w-full bg-primary text-primary-foreground"
+                className="cursor-pointer w-full bg-primary text-primary-foreground"
               >
                 {isSubmitting || isUploading ? (
                   "Wysyłanie..."

@@ -11,15 +11,9 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { getServices } from "@/lib/supabase/services-queries";
+import { Service } from "@/types/types";
 
 // Interfejs zgodny z Twoją nową tabelą w Supabase
-interface Service {
-  id: string;
-  title: string;
-  description: string;
-  price_display: string;
-  is_active: boolean;
-}
 
 // Funkcja pomocnicza do przypisywania ikon na podstawie tytułu z bazy
 const getIconForService = (title: string) => {
@@ -124,7 +118,7 @@ export function Services() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         <div className="text-center mb-16">
           <span className="inline-block px-4 py-1.5 bg-primary/10 border border-primary/20 rounded-full text-sm text-primary font-medium mb-4">
-            Oferta
+            Usługi
           </span>
           <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
             Zakres <span className="text-primary">usług</span>

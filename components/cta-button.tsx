@@ -23,7 +23,6 @@ export const CtaButton = ({
         Zadzwoń teraz
       </Button>
 
-      {/* Mobile Menu Button */}
       <button
         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
         className="md:hidden p-2 text-foreground hover:bg-secondary rounded-lg transition-colors cursor-pointer"

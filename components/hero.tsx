@@ -1,13 +1,19 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { Zap, ChevronDown } from "lucide-react";
+import React, { useEffect, useRef } from "react";
+import {
+  Zap,
+  ChevronDown,
+  CheckCircle2,
+  Briefcase,
+  ShieldCheck,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 
 export function Hero() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Animated circuit board effect
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -80,7 +86,23 @@ export function Hero() {
   const scrollToForm = () => {
     document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
   };
-
+  const stats = [
+    {
+      icon: <CheckCircle2 className="w-8 h-8 text-yellow-500" />,
+      value: "100%",
+      label: "Precyzja VDE",
+    },
+    {
+      icon: <Briefcase className="w-8 h-8 text-yellow-500" />,
+      value: "2+ lata",
+      label: "Doświadczenia",
+    },
+    {
+      icon: <ShieldCheck className="w-8 h-8 text-yellow-500" />,
+      value: "Gwarancja",
+      label: "Bezpieczeństwa",
+    },
+  ];
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
       {/* Animated circuit board canvas */}
@@ -90,7 +112,19 @@ export function Hero() {
       />
 
       {/* Gradient overlays */}
-      <div className="absolute inset-0 bg-gradient-to-b from-background via-background/95 to-background" />
+      <picture>
+        <source
+          media="(min-width: 768px)"
+          srcSet="/images/background_desktop.png"
+        />
+        <Image
+          src="/images/background_mobile.png"
+          alt="Gradient overlay"
+          fill
+          className="object-cover opacity-20"
+          priority
+        />
+      </picture>
       <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5" />
 
       {/* Glowing orb effect */}
@@ -117,8 +151,7 @@ export function Hero() {
 
         {/* Title */}
         <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold tracking-tight text-foreground mb-6 text-balance">
-          MPE Instalacje{" "}
-          <span className="text-primary">Elektryczne</span>
+          MPE Instalacje <span className="text-primary">Elektryczne</span>
         </h1>
 
         {/* Subtitle */}
@@ -139,28 +172,36 @@ export function Hero() {
           Zarezerwuj termin
         </Button>
 
-        {/* Trust indicators */}
-        <div className="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8 max-w-2xl mx-auto">
-          {[
-            { label: "Precyzja VDE", value: "100%" },
-            { label: "Doświadczenie", value: "2+ lata" },
-            { label: "Zadowolonych klientów", value: "50+" },
-          ].map((stat) => (
-            <div
-              key={stat.label}
-              className="bg-card/30 backdrop-blur-xl border border-border/50 rounded-xl p-4"
-            >
-              <div className="text-2xl font-bold text-primary">{stat.value}</div>
-              <div className="text-xs text-muted-foreground">{stat.label}</div>
-            </div>
-          ))}
-        </div>
-      </div>
+        <div className="bg-black/20 backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl mt-12">
+          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-3/4 h-[2px] bg-gradient-to-r from-transparent via-yellow-500 to-transparent opacity-50 shadow-[0_0_15px_rgba(234,179,8,0.8)]" />
 
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/10 py-8">
+            {stats.map((stat, idx) => (
+              <div
+                key={idx}
+                className="flex items-center justify-center gap-4 px-8 py-4 md:py-2"
+              >
+                <div className="flex-shrink-0">{stat.icon}</div>
+                <div className="text-left">
+                  <div className="text-2xl font-bold text-yellow-500 leading-none mb-1">
+                    {stat.value}
+                  </div>
+                  <div className="text-sm text-white/60 font-medium whitespace-nowrap">
+                    {stat.label}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        {/* Trust indicators */}
+      </div>
       {/* Scroll indicator */}
       <button
         onClick={() =>
-          document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })
+          document
+            .getElementById("about")
+            ?.scrollIntoView({ behavior: "smooth" })
         }
         className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground hover:text-primary transition-colors cursor-pointer"
       >
