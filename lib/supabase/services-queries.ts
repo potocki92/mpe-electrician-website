@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
+import { Service } from "@/types/types";
 
 /**
  * Pobiera wszystkie usługi dla panelu admina (włącznie z nieaktywnymi)
@@ -28,20 +29,16 @@ export const getServices = async () => {
 /**
  * Dodaje nową usługę
  */
-export const createService = async (service: {
-  title: string;
-  description: string;
-  price_display: string;
-}) => {
+export const createService = async (
+  serviceData: Omit<Service, "id" | "is_active">,
+) => {
   const supabase = createClient();
   const { data, error } = await supabase
     .from("services")
     .insert([
       {
-        title: service.title,
-        description: service.description,
-        price_display: service.price_display,
-        is_active: true,
+        ...serviceData,
+        is_active: true, // Automatycznie ustawiamy na true przy tworzeniu
       },
     ])
     .select()
@@ -54,15 +51,7 @@ export const createService = async (service: {
 /**
  * Aktualizuje istniejącą usługę
  */
-export const updateService = async (
-  id: string,
-  updates: Partial<{
-    title: string;
-    description: string;
-    price_display: string;
-    is_active: boolean;
-  }>,
-) => {
+export const updateService = async (id: string, updates: Partial<Service>) => {
   const supabase = createClient();
   const { data, error } = await supabase
     .from("services")

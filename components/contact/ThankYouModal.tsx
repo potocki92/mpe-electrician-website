@@ -36,7 +36,7 @@ export function ThankYouModal({
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 hover:bg-secondary rounded-lg transition-colors"
+          className="cursor-pointer absolute top-4 right-4 p-2 hover:bg-secondary rounded-lg transition-colors"
         >
           <X className="w-5 h-5 text-muted-foreground" />
         </button>
@@ -66,7 +66,7 @@ export function ThankYouModal({
 
           <Button
             onClick={onClose}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 px-8"
+            className="cursor-pointer bg-primary text-primary-foreground hover:bg-primary/90 px-8"
           >
             Zamknij
           </Button>

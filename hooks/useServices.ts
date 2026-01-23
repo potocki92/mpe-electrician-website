@@ -1,36 +1,25 @@
 "use client";
 import { useState, useEffect } from "react";
-import { getServices } from "@/lib/supabase/services-queries"; // Twoja funkcja
-import { UseFormSetValue } from "react-hook-form";
-import { ContactFormData } from "@/components/contact/contactSchema";
+import { getServices } from "@/lib/supabase/services-queries";
+import { Service } from "@/types/types";
 
-export function useServices(setValue: UseFormSetValue<ContactFormData>) {
-  const [dbServices, setDbServices] = useState<any[]>([]);
+export function useServices() {
+  const [services, setServices] = useState<Service[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const loadServices = async () => {
       try {
-        const services = await getServices();
-        if (services) setDbServices(services);
+        const data = await getServices();
+        if (data) setServices(data);
       } catch (error) {
         console.error("Błąd pobierania usług:", error);
+      } finally {
+        setIsLoading(false);
       }
     };
     loadServices();
   }, []);
 
-  useEffect(() => {
-    const handleServiceSelect = (event: any) => {
-      if (event.detail?.serviceValue) {
-        setValue("serviceType", event.detail.serviceValue, {
-          shouldValidate: true,
-        });
-      }
-    };
-
-    window.addEventListener("selectService", handleServiceSelect);
-    return () => window.removeEventListener("selectService", handleServiceSelect);
-  }, [setValue]);
-
-  return { dbServices };
+  return { services, isLoading };
 }

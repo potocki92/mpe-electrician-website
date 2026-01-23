@@ -7,7 +7,9 @@ import { ContactFormData } from "@/components/contact/contactSchema";
 
 export function useContactSubmit() {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
+  const [submitStatus, setSubmitStatus] = useState<
+    "idle" | "success" | "error"
+  >("idle");
   const [isUploading, setIsUploading] = useState(false);
 
   const uploadPhoto = async (photoFile: File): Promise<string | null> => {
@@ -26,7 +28,7 @@ export function useContactSubmit() {
       const { data } = supabase.storage
         .from("lead-photos")
         .getPublicUrl(fileName);
-        
+
       return data.publicUrl;
     } catch (error) {
       console.error("Photo upload failed:", error);
@@ -78,9 +80,11 @@ export function useContactSubmit() {
       });
 
       setSubmitStatus("success");
+      return true;
     } catch (error) {
       console.error("Submission error:", error);
       setSubmitStatus("error");
+      return false;
     } finally {
       setIsSubmitting(false);
     }

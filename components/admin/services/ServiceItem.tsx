@@ -46,7 +46,11 @@ export function ServiceItem({
         <p className="text-sm text-muted-foreground mb-2">
           {service.description}
         </p>
-        <p className="text-sm font-medium">{service.price_display}</p>
+        <p className="text-sm font-medium text-yellow-600">
+          {service.price_from}
+          {service.price_to ? ` - ${service.price_to}` : ""}
+          {` zł / ${service.unit}`}
+        </p>
       </div>
 
       <div className="flex gap-2 shrink-0">

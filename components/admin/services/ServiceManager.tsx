@@ -38,7 +38,7 @@ export function ServiceManager({ services, onMutation }: ServiceManagerProps) {
       {isAdding && (
         <ServiceForm
           onSave={async (data) => {
-            await handleAction(() => createService(data));
+            await handleAction(() => createService(data as any));
             setIsAdding(false);
           }}
           onCancel={() => setIsAdding(false)}

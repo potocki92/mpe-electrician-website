@@ -25,7 +25,6 @@ export function Navbar() {
 
   const navLinks = [
     { label: "O mnie", id: "about" },
-    { label: "Usługi", id: "services" },
     { label: "Cennik", id: "pricing" },
     { label: "Kontakt", id: "contact" },
   ];
@@ -81,14 +80,14 @@ export function Navbar() {
             <button
               key={link.id}
               onClick={() => scrollTo(link.id)}
-              className="block w-full text-left px-4 py-3 text-foreground hover:bg-secondary rounded-lg transition-colors"
+              className="cursor-pointer block w-full text-left px-4 py-3 text-foreground hover:bg-secondary rounded-lg transition-colors"
             >
               {link.label}
             </button>
           ))}
           <Button
             onClick={() => (window.location.href = "tel:+48123456789")}
-            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 gap-2 font-semibold mt-2"
+            className="cursor-pointer w-full bg-primary text-primary-foreground hover:bg-primary/90 gap-2 font-semibold mt-2"
           >
             <Phone className="w-4 h-4" />
             Zadzwoń teraz
