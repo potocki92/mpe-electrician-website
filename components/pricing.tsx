@@ -33,7 +33,10 @@ export function Pricing() {
   };
 
   return (
-    <section id="offer" className="relative py-24 bg-[#0a0a0a] overflow-hidden">
+    <section
+      id="pricing"
+      className="relative py-24 bg-[#0a0a0a] overflow-hidden"
+    >
       <div className="max-w-6xl mx-auto px-4 relative z-10">
         <div className="text-center mb-12">
           <span className="inline-block px-4 py-1.5 bg-primary/10 border border-primary/20 rounded-full text-sm text-primary font-medium mb-4">
