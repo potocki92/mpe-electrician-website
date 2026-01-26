@@ -37,14 +37,12 @@ export function LeadItem({
   const isPdf = lead.file_url?.toLowerCase().endsWith(".pdf");
   const fileName = lead.file_url?.split("/").pop() || "Załącznik";
 
-  // Funkcja do wymuszenia pobierania (jeśli przeglądarka na to pozwala)
   const handleDownload = (e: React.MouseEvent) => {
-    e.stopPropagation(); // Zapobiega otwarciu modala przy kliknięciu w ikonę pobierania
+    e.stopPropagation();
   };
 
   return (
     <div className="bg-card border border-border rounded-xl p-6 space-y-6 hover:shadow-md transition-all group">
-      {/* --- GÓRNA BELKA --- */}
       <div className="flex justify-between items-start">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -95,7 +93,6 @@ export function LeadItem({
       </div>
 
       <div className="space-y-4">
-        {/* --- DANE KONTAKTOWE --- */}
         <LeadContactInfo phone={lead.phone} email={lead.email} />
 
         {lead.preferred_date && (
@@ -105,7 +102,6 @@ export function LeadItem({
           </div>
         )}
 
-        {/* --- WIADOMOŚĆ --- */}
         {lead.message && (
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground uppercase tracking-widest">
@@ -117,7 +113,6 @@ export function LeadItem({
           </div>
         )}
 
-        {/* --- SEKCJA ZAŁĄCZNIKA (UKRYTA / WYSUWANA) --- */}
         <div className="pt-2 border-t border-border/50">
           <div className="flex items-center gap-4">
             <button
@@ -154,7 +149,7 @@ export function LeadItem({
             <div className="mt-3 animate-in fade-in slide-in-from-top-2 duration-200 flex flex-wrap gap-2">
               <Dialog>
                 <DialogTrigger asChild>
-                  <button className="cursor-pointer flex items-center gap-3 p-2 rounded-lg border border-border bg-muted/30 hover:bg-muted/50 transition-all max-w-[280px] group/btn">
+                  <button className="cursor-pointer flex items-center gap-3 p-2 rounded-lg border border-border bg-muted/30 hover:bg-muted/50 transition-all max-w-70 group/btn">
                     <div className="h-8 w-8 rounded bg-background flex items-center justify-center border border-border shadow-sm group-hover/btn:border-primary/50 transition-colors">
                       {isPdf ? (
                         <FileText className="w-4 h-4 text-red-500" />
@@ -176,7 +171,7 @@ export function LeadItem({
                 <DialogContent className="max-w-4xl w-[95vw] max-h-[90vh] flex flex-col">
                   <DialogHeader>
                     <DialogTitle className="flex items-center justify-between mr-8">
-                      <span className="text-sm font-semibold truncate max-w-[150px] md:max-w-none">
+                      <span className="text-sm font-semibold truncate max-w-37.5 md:max-w-none">
                         {fileName}
                       </span>
                       <div className="flex items-center gap-2">
@@ -214,7 +209,7 @@ export function LeadItem({
                     </DialogTitle>
                   </DialogHeader>
 
-                  <div className="flex-1 overflow-auto bg-muted/10 rounded-md border border-border p-1 mt-2 min-h-[300px] flex items-center justify-center">
+                  <div className="flex-1 overflow-auto bg-muted/10 rounded-md border border-border p-1 mt-2 min-h-75 flex items-center justify-center">
                     {isPdf ? (
                       <iframe
                         src={`${lead.file_url}#toolbar=0`}
