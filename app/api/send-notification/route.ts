@@ -1,32 +1,15 @@
-import { sendAdminEmail } from "@/lib/email/sendAdminEmail";
-import { sendClientConfirmation } from "@/lib/email/sendClientConfirmation";
+import { sendLeadEmails } from "@/lib/email/actions";
 import { NextResponse } from "next/server";
+
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const { lead } = body;
+    const { lead } = await req.json();
+    if (!lead) return NextResponse.json({ error: "No data" }, { status: 400 });
 
-    if (!lead) {
-      return NextResponse.json({ error: "Missing lead data" }, { status: 400 });
-    }
+    const results = await sendLeadEmails(lead);
 
-    // Przygotowanie danych (mapowanie nazw pól z formularza na te w mailu)
-    const emailLead = {
-      ...lead,
-      service_type: Array.isArray(lead.serviceType)
-        ? lead.serviceType
-        : [lead.serviceType],
-    };
-
-    // Wysyłka równoległa
-    const [adminRes, clientRes] = await Promise.all([
-      sendAdminEmail(emailLead),
-      sendClientConfirmation(emailLead),
-    ]);
-
-    return NextResponse.json({ success: true, adminRes, clientRes });
+    return NextResponse.json({ success: true, results });
   } catch (error: any) {
-    console.error("Email API Error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
