@@ -1,4 +1,7 @@
+import { contactFormSchema } from "@/components/contact/contactSchema";
 import { LucideIcon } from "lucide-react";
+import { FieldErrors, UseFormRegister } from "react-hook-form";
+import z from "zod";
 
 export interface Lead {
   id: string;
@@ -8,9 +11,14 @@ export interface Lead {
   service_type: string[];
   preferred_date: string | null;
   message: string | null;
-  photo_url: string | null;
+  file_url: string | null;
   status: string;
   created_at: string;
+}
+export interface LeadItemProps {
+  lead: Lead;
+  isArchivedView: boolean;
+  onStatusChange: (id: string, status: string) => void;
 }
 export const UNITS_ARRAY = [
   "szt.",
@@ -47,3 +55,20 @@ export interface ThankYouModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
+
+export interface FileUploadProps {
+  value?: File;
+  onChange: (file: File | null) => void;
+}
+export interface ContactServiceSelectProps {
+  services: Service[];
+  selectedServices: string[];
+  toggleService: (title: string) => void;
+  errors: FieldErrors<ContactFormData>;
+}
+export interface ContactRegisteFormProps {
+  register: UseFormRegister<ContactFormData>;
+  errors?: FieldErrors<ContactFormData>;
+}
+export type ContactFormData = z.infer<typeof contactFormSchema>;
+export type SubmitStatusType = "idle" | "success" | "error";
