@@ -1,18 +1,21 @@
-import { CheckCircle2, Briefcase, ShieldCheck } from "lucide-react";
+import { ShieldCheck, CalendarCheck, Shield } from "lucide-react";
 
 export const HERO_STATS = [
   {
-    icon: <CheckCircle2 className="w-8 h-8 text-yellow-500" />,
+    // Użyto ShieldCheck jako odpowiednik ikony tarczy z "ptaszkiem" dla VDE
+    icon: <ShieldCheck className="w-10 h-10 text-yellow-500" />,
     value: "100%",
     label: "Precyzja VDE",
   },
   {
-    icon: <Briefcase className="w-8 h-8 text-yellow-500" />,
-    value: "2+ lata",
-    label: "Doświadczenia",
+    // Użyto CalendarCheck dla doświadczenia
+    icon: <CalendarCheck className="w-10 h-10 text-yellow-500" />,
+    value: "+2 lata",
+    label: "DOŚWIADCZENIA",
   },
   {
-    icon: <ShieldCheck className="w-8 h-8 text-yellow-500" />,
+    // Użyto Shield jako ogólnej ikony gwarancji bezpieczeństwa
+    icon: <Shield className="w-10 h-10 text-yellow-500" />,
     value: "Gwarancja",
     label: "Bezpieczeństwa",
   },
