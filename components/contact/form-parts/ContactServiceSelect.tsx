@@ -6,16 +6,9 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { Service } from "@/types/types"; // Upewnij się, że importujesz typ Service
-import { FieldErrors } from "react-hook-form";
-import { ContactFormData } from "../contactSchema";
+import { ContactServiceSelectProps } from "@/types/types";
 
-interface ContactServiceSelectProps {
-  services: Service[];
-  selectedServices: string[];
-  toggleService: (title: string) => void;
-  errors: FieldErrors<ContactFormData>;
-}
+
 
 export function ContactServiceSelect({
   services,
