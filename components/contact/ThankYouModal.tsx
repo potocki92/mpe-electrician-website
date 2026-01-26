@@ -31,16 +31,13 @@ export function ThankYouModal({
 
   if (!isOpen || !mounted) return null;
 
-  // Renderujemy za pomocą Portalu do document.body
   return createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
-      {/* Backdrop - Tło przyciemniające */}
+    <div className="fixed inset-0 z-9999 flex items-center justify-center p-4">
       <div
         className="absolute inset-0 bg-background/80 backdrop-blur-sm"
         onClick={onClose}
       />
 
-      {/* Modal - Zachowany Twój oryginalny styl */}
       <div className="relative bg-card border border-border rounded-2xl p-8 max-w-md w-full shadow-2xl animate-in fade-in zoom-in-95 duration-300">
         <button
           onClick={onClose}
@@ -81,6 +78,6 @@ export function ThankYouModal({
         <Sparkles className="absolute -bottom-2 -right-2 w-12 h-12 text-primary/20 -z-10" />
       </div>
     </div>,
-    document.body // To gwarantuje, że modal wyświetli się na środku całego ekranu
+    document.body
   );
 }
