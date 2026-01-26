@@ -43,3 +43,7 @@ export interface AdminTabsProps {
   activeTab: string;
   setActiveTab: (id: any) => void;
 }
+export interface ThankYouModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
