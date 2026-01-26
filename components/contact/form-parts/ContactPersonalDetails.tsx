@@ -1,16 +1,12 @@
-import { UseFormRegister, FieldErrors } from "react-hook-form";
 import { Input } from "@/components/ui/input";
-import { ContactFormData } from "../contactSchema";
+import { ContactRegisteFormProps } from "@/types/types";
 
-interface ContactPersonalDetailsProps {
-  register: UseFormRegister<ContactFormData>;
-  errors: FieldErrors<ContactFormData>;
-}
+
 
 export function ContactPersonalDetails({
   register,
   errors,
-}: ContactPersonalDetailsProps) {
+}: ContactRegisteFormProps) {
   return (
     <div className="space-y-6">
       {/* Imię */}
@@ -23,9 +19,9 @@ export function ContactPersonalDetails({
           placeholder="Jan Kowalski"
           className="bg-background/50 border-white/10 focus:border-yellow-500/50 transition-colors"
         />
-        {errors.name && (
+        {errors?.name && (
           <p className="text-destructive text-xs mt-1 animate-in slide-in-from-top-1">
-            {errors.name.message}
+            {errors?.name.message}
           </p>
         )}
       </div>
@@ -42,9 +38,9 @@ export function ContactPersonalDetails({
             placeholder="+48 123 456 789"
             className="bg-background/50 border-white/10 focus:border-yellow-500/50 transition-colors"
           />
-          {errors.phone && (
+          {errors?.phone && (
             <p className="text-destructive text-xs mt-1 animate-in slide-in-from-top-1">
-              {errors.phone.message}
+              {errors?.phone.message}
             </p>
           )}
         </div>
@@ -60,9 +56,9 @@ export function ContactPersonalDetails({
             placeholder="jan@example.com"
             className="bg-background/50 border-white/10 focus:border-yellow-500/50 transition-colors"
           />
-          {errors.email && (
+          {errors?.email && (
             <p className="text-destructive text-xs mt-1 animate-in slide-in-from-top-1">
-              {errors.email.message}
+              {errors?.email.message}
             </p>
           )}
         </div>
