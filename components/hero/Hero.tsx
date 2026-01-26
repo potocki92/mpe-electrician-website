@@ -1,10 +1,9 @@
 "use client";
-import { ChevronDown, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import Image from "next/image"; // Komponent logo z poprzedniej odpowiedzi
+import Image from "next/image";
 import { HeroCanvas } from "./HeroCanvas";
-import { Avatar } from "../avatar";
 import { HeroStats } from "./HeroStats";
+import { ThankYouModal } from "../contact/ThankYouModal";
 
 export function Hero() {
   const scrollTo = (id: string) => {
@@ -12,65 +11,54 @@ export function Hero() {
   };
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+    <section className="relative min-h-[90vh] flex items-center overflow-hidden pt-32 pb-20">
+      <ThankYouModal isOpen={false} onClose={() => {}} />
       <HeroCanvas />
-
-      <picture>
-        <source
-          media="(min-width: 768px)"
-          srcSet="/images/background_desktop.png"
-        />
-        <Image
-          src="/images/background_mobile.png"
-          alt="Tło"
-          fill
-          className="object-cover opacity-20 -z-10"
-          priority
-        />
-      </picture>
-
-      <div className="relative z-10 max-w-6xl mx-auto px-4 text-center">
-        <div className="flex justify-center mb-8">
-          <div className="relative">
-            <div className="absolute inset-0 bg-primary/30 blur-2xl rounded-full animate-pulse" />
-            <div className="relative bg-card/50 backdrop-blur-xl border border-border/50 p-5 rounded-2xl shadow-2xl">
-              <Zap className="w-14 h-14 text-primary" strokeWidth={1.5} />
-            </div>
-          </div>
-        </div>
-
-        {/* Title */}
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold tracking-tight text-foreground mb-6 text-balance">
-          MPE Instalacje <span className="text-primary">Elektryczne</span>
-        </h1>
-
-        {/* Subtitle */}
-        <p className="text-base sm:text-lg lg:text-xl text-muted-foreground max-w-3xl mx-auto mb-6 leading-relaxed text-pretty">
-          Niemiecka Jakość w Twoim Domu
-        </p>
-        <p className="text-sm sm:text-base text-muted-foreground/80 max-w-2xl mx-auto mb-10 leading-relaxed">
-          2 lata doświadczenia na projektach w Niemczech. Gwarantuję precyzję,
-          porządek i bezpieczeństwo wg norm VDE.
-        </p>
-
-        <Button
-          size="lg"
-          onClick={() => scrollTo("contact")}
-          className="cursor-pointer bg-yellow-500 text-black hover:bg-yellow-400 px-12 py-8 text-xl font-bold rounded-xl transition-all duration-300 hover:scale-105 shadow-lg shadow-yellow-500/20"
-        >
-          Zarezerwuj termin
-        </Button>
-
-        <HeroStats />
+      <div className="absolute inset-0 -z-10 bg-black">
+        <picture>
+          <source
+            media="(min-width: 768px)"
+            srcSet="/images/hero-tools-bg.png"
+          />
+          <Image
+            src="/images/hero-tools-bg-mobile.png"
+            alt="Tło z narzędziami elektrycznymi"
+            fill
+            className="object-cover opacity-60"
+            priority
+          />
+        </picture>
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/40" />
       </div>
 
-      <button
-        onClick={() => scrollTo("about")}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
-      >
-        <span className="text-xs uppercase tracking-widest">Przewiń w dół</span>
-        <ChevronDown className="w-5 h-5 animate-bounce" />
-      </button>
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 text-left">
+        <div className="max-w-3xl">
+          <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white mb-6 leading-tight">
+            Profesjonalne <br />
+            <span className="text-yellow-500">Instalacje Elektryczne</span>
+          </h1>
+
+          <p className="text-xl md:text-2xl text-white mb-6 leading-relaxed font-medium">
+            Niemiecka Jakość w Twoim Domu
+          </p>
+
+          <p className="text-base md:text-lg text-white/70 mb-10 leading-relaxed max-w-xl">
+            2 lata doświadczenia na projektach w Niemczech.
+            <br />
+            Gwarantuję precyzję, porządek i bezpieczeństwo wg norm VDE.
+          </p>
+
+          <Button
+            size="lg"
+            onClick={() => scrollTo("contact")}
+            className="cursor-pointer bg-yellow-500 text-black hover:bg-yellow-400 px-10 py-7 text-lg font-bold rounded-xl transition-all duration-300 hover:scale-105 shadow-lg shadow-yellow-500/20"
+          >
+            Zarezerwuj termin
+          </Button>
+        </div>
+        <HeroStats />
+      </div>
     </section>
   );
 }
