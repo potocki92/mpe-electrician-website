@@ -12,7 +12,7 @@ export const ContactMessage = ({
       <Textarea
         {...register("message")}
         placeholder="Opisz dodatkowe szczegóły zlecenia..."
-        className="bg-black/20 border-white/10 rounded-xl min-h-[150px] focus:border-yellow-500/50 transition-all resize-none"
+        className="bg-black/20 border-white/10 rounded-xl min-h-37.5 focus:border-yellow-500/50 transition-all resize-none"
       />
     </div>
   );
