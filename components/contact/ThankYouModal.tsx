@@ -1,6 +1,7 @@
 "use client";
 import { CheckCircle, Sparkles, X } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom"; // Importujemy portal
 import { Button } from "../ui/button";
 
 export function ThankYouModal({
@@ -10,6 +11,13 @@ export function ThankYouModal({
   isOpen: boolean;
   onClose: () => void;
 }) {
+  const [mounted, setMounted] = useState(false);
+
+  // Zapobieganie błędom SSR (Next.js musi wiedzieć, że jesteśmy po stronie klienta)
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -21,19 +29,19 @@ export function ThankYouModal({
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      {/* Backdrop */}
+  // Renderujemy za pomocą Portalu do document.body
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+      {/* Backdrop - Tło przyciemniające */}
       <div
         className="absolute inset-0 bg-background/80 backdrop-blur-sm"
         onClick={onClose}
       />
 
-      {/* Modal */}
+      {/* Modal - Zachowany Twój oryginalny styl */}
       <div className="relative bg-card border border-border rounded-2xl p-8 max-w-md w-full shadow-2xl animate-in fade-in zoom-in-95 duration-300">
-        {/* Close button */}
         <button
           onClick={onClose}
           className="cursor-pointer absolute top-4 right-4 p-2 hover:bg-secondary rounded-lg transition-colors"
@@ -41,9 +49,7 @@ export function ThankYouModal({
           <X className="w-5 h-5 text-muted-foreground" />
         </button>
 
-        {/* Content */}
         <div className="text-center">
-          {/* Success icon */}
           <div className="flex justify-center mb-6">
             <div className="relative">
               <div className="absolute inset-0 bg-green-500/20 blur-xl rounded-full" />
@@ -72,10 +78,9 @@ export function ThankYouModal({
           </Button>
         </div>
 
-        {/* Decorative sparkles */}
-        <Sparkles className="absolute top-6 left-6 w-5 h-5 text-primary/30" />
-        <Sparkles className="absolute bottom-6 right-6 w-4 h-4 text-primary/20" />
+        <Sparkles className="absolute -bottom-2 -right-2 w-12 h-12 text-primary/20 -z-10" />
       </div>
-    </div>
+    </div>,
+    document.body // To gwarantuje, że modal wyświetli się na środku całego ekranu
   );
 }
