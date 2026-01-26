@@ -16,7 +16,7 @@ import { getAdminServices } from "@/lib/supabase/services-queries";
 import { activeLeadsCount } from "@/lib/utils";
 import { Lead, TabConfig } from "@/types/types";
 import { RefreshCw, Settings, Users } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 export default function AdminPage() {
   const [user, setUser] = useState<any>(null);
   const [password, setPassword] = useState("");
@@ -55,23 +55,43 @@ export default function AdminPage() {
     checkSession();
   }, []);
 
-  const refreshAllData = async () => {
-    const [leadsData, servicesData] = await Promise.all([
-      getLeads(),
-      getAdminServices(),
-    ]);
-    setLeads(leadsData || []);
-    setServices(servicesData || []);
-  };
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setIsLoading(true);
+  const refreshAllData = useCallback(async () => {
     try {
-      const loggedUser = await signInAdmin(password);
-      setUser(loggedUser);
-    } catch (err: any) {
-      setError("Nieprawidłowe dane logowania");
+      const [leadsData, servicesData] = await Promise.all([
+        getLeads(),
+        getAdminServices(),
+      ]);
+      setLeads(leadsData || []);
+      setServices(servicesData || []);
+    } catch (err) {
+      console.error("Błąd podczas pobierania danych:", err);
+    }
+  }, []);
+  useEffect(() => {
+    const initAdmin = async () => {
+      setIsLoading(true);
+      const session = await getAdminSession();
+      if (session) {
+        setUser(session.user);
+        await refreshAllData(); // Pobierz dane jeśli sesja już istnieje
+      }
+      setIsLoading(false);
+    };
+    initAdmin();
+  }, [refreshAllData]);
+
+  const handleLogin = async () => {
+    setIsLoading(true);
+    setError("");
+
+    try {
+      const loggedInUser = await signInAdmin(password);
+      if (loggedInUser) {
+        setUser(loggedInUser);
+        await refreshAllData();
+      }
+    } catch (err) {
+      setError("Wystąpił nieoczekiwany błąd");
     } finally {
       setIsLoading(false);
     }
@@ -80,6 +100,8 @@ export default function AdminPage() {
   const handleLogout = async () => {
     await signOutAdmin();
     setUser(null);
+    setLeads([]);
+    setServices([]);
     setPassword("");
   };
 
