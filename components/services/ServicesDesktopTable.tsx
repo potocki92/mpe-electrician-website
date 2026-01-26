@@ -97,9 +97,8 @@ export function ServicesDesktopTable({
                     </button>
                   </td>
                 </tr>
-                {/* Szczegóły rozwinięcia */}
                 {isExpanded && (
-                  <tr className="bg-white/[0.02]">
+                  <tr className="bg-white/2">
                     <td
                       colSpan={3}
                       className="p-8 text-white/70 animate-in fade-in slide-in-from-top-2 duration-300"
