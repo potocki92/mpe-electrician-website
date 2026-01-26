@@ -8,7 +8,11 @@ export async function POST(req: Request) {
 
     const results = await sendLeadEmails(lead);
 
-    return NextResponse.json({ success: true, results });
+    return NextResponse.json({
+      success: true,
+      results,
+      attachmentStatus: lead.file_url ? "Sent" : "None",
+    });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
