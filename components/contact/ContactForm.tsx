@@ -78,14 +78,19 @@ export function ContactForm() {
     }
   }, [selectedServices]);
   const onSubmitHandler = async (data: ContactFormData) => {
+  try {
     const success = await onSubmit(data);
 
     if (success) {
       setShowModal(true);
       reset();
-      setServices([]); // Czyścimy context po sukcesie
+      setServices([]);
     }
-  };
+  } catch (err) {
+    console.error("Submit error:", err);
+    setSubmitStatus("error");
+  }
+};
   return (
     <>
       <ThankYouModal isOpen={showModal} onClose={() => setShowModal(false)} />
