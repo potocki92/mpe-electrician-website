@@ -7,7 +7,5 @@ export const contactFormSchema = z.object({
   serviceType: z.array(z.string()).min(1, "Wybierz przynajmniej jedną usługę"),
   preferredDate: z.date().optional(),
   message: z.string().optional(),
-  photo: z.any().optional(),
+  file: z.any().optional(),
 });
-
-export type ContactFormData = z.infer<typeof contactFormSchema>;
