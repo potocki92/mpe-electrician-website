@@ -7,14 +7,19 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useServiceContext } from "@/context/ServiceContext";
 import { useServices } from "@/hooks/useServices";
-import { contactFormSchema, ContactFormData } from "./contactSchema";
+import { contactFormSchema } from "./contactSchema";
 import { useContactSubmit } from "@/hooks/useContactSubmit";
 import { ThankYouModal } from "./ThankYouModal";
 
 // Import mniejszych komponentów
 import { ContactPersonalDetails } from "./form-parts/ContactPersonalDetails";
 import { ContactServiceSelect } from "./form-parts/ContactServiceSelect";
-import { ContactPhotoUpload } from "./form-parts/ContactPhotoUpload";
+import { ContactFileUpload } from "./form-parts/ContactFileUpload";
+import { ContactFormData } from "@/types/types";
+import { ContactCalendar } from "./form-parts/ContactCalendar";
+import { ContactMessage } from "./form-parts/ContactMessage";
+import { ContactButton } from "./form-parts/ContactButton";
+import { ContactErrorStatus } from "./form-parts/ContactErrorStatus";
 
 export function ContactForm() {
   const { selectedServices, toggleService, setServices } = useServiceContext();
@@ -22,8 +27,7 @@ export function ContactForm() {
   const [showModal, setShowModal] = useState(false);
 
   // Logika wysyłania formularza
-  const { isSubmitting, isUploading, submitStatus, setSubmitStatus, onSubmit } =
-    useContactSubmit();
+  const { isSubmitting, submitStatus, onSubmit } = useContactSubmit();
 
   const {
     register,
@@ -46,12 +50,10 @@ export function ContactForm() {
 
   const messageValue = watch("message") || "";
 
-  // 1. Synchronizacja Context -> Formularz (kiedy user klika w cenniku)
   useEffect(() => {
     setValue("serviceType", selectedServices, { shouldValidate: true });
   }, [selectedServices, setValue]);
 
-  // 2. Inteligentne generowanie treści wiadomości
   useEffect(() => {
     const prefixMarker = "Dzień dobry, proszę o wycenę następujących usług:";
     const serviceList =
@@ -68,20 +70,14 @@ export function ContactForm() {
     if (newMessage !== messageValue) {
       setValue("message", newMessage);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedServices]);
 
-  const onSubmitHandler = async (data: ContactFormData) => {
-    try {
-      const success = await onSubmit(data);
-      if (success) {
-        setShowModal(true);
-        reset();
-        setServices([]); // Czyścimy kontekst usług po wysłaniu
-      }
-    } catch (err) {
-      console.error("Submit error:", err);
-      setSubmitStatus("error");
+  const onFormSubmit = async (data: ContactFormData) => {
+    const success = await onSubmit(data);
+    if (success) {
+      setShowModal(true);
+      reset();
+      setServices([]);
     }
   };
 
@@ -90,11 +86,15 @@ export function ContactForm() {
       <ThankYouModal isOpen={showModal} onClose={() => setShowModal(false)} />
 
       <section className="max-w-2xl mx-auto p-8 mb-15 bg-white/5 border border-white/10 rounded-3xl backdrop-blur-sm shadow-2xl">
-        <form onSubmit={handleSubmit(onSubmitHandler)} className="space-y-8">
-          {/* Sekcja 1: Dane kontaktowe */}
+        <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-8">
           <ContactPersonalDetails register={register} errors={errors} />
-
-          {/* Sekcja 2: Wybór usług */}
+          <Controller
+            control={control}
+            name="preferredDate"
+            render={({ field }) => (
+              <ContactCalendar value={field.value} onChange={field.onChange} />
+            )}
+          />
           <ContactServiceSelect
             services={services}
             selectedServices={selectedServices}
@@ -102,57 +102,19 @@ export function ContactForm() {
             errors={errors}
           />
 
-          {/* Sekcja 3: Zdjęcie */}
           <Controller
             control={control}
-            name="photo"
+            name="file"
             render={({ field }) => (
-              <ContactPhotoUpload
+              <ContactFileUpload
                 value={field.value}
                 onChange={field.onChange}
               />
             )}
           />
-
-          {/* Sekcja 4: Wiadomość */}
-          <div>
-            <label className="text-sm font-semibold text-white/70 block mb-2">
-              Wiadomość
-            </label>
-            <Textarea
-              {...register("message")}
-              placeholder="Opisz dodatkowe szczegóły zlecenia..."
-              className="bg-black/20 border-white/10 rounded-xl min-h-[150px] focus:border-yellow-500/50 transition-all resize-none"
-            />
-          </div>
-
-          {/* Przycisk wysyłania */}
-          <Button
-            type="submit"
-            disabled={isSubmitting || isUploading}
-            className="w-full bg-yellow-500 text-black hover:bg-yellow-400 font-black uppercase text-xs py-7 rounded-xl shadow-[0_10px_30px_rgba(234,179,8,0.2)] transition-all hover:scale-[1.01] active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed"
-          >
-            {isSubmitting || isUploading ? (
-              <span className="flex items-center gap-2">
-                <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-black"></span>
-                Przetwarzanie...
-              </span>
-            ) : (
-              <>
-                <Send className="w-5 h-5 mr-2" /> Wyślij darmową wycenę
-              </>
-            )}
-          </Button>
-
-          {/* Obsługa błędów wysyłki */}
-          {submitStatus === "error" && (
-            <div className="flex items-center gap-3 p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-500 animate-in fade-in slide-in-from-bottom-2">
-              <AlertCircle className="w-5 h-5 shrink-0" />
-              <p className="text-sm font-medium">
-                Wystąpił błąd podczas wysyłania. Spróbuj ponownie.
-              </p>
-            </div>
-          )}
+          <ContactMessage register={register} />
+          <ContactButton isSubmitting={isSubmitting} />
+          <ContactErrorStatus submitStatus={submitStatus} />
         </form>
       </section>
     </>
