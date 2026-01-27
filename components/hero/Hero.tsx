@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { HeroCanvas } from "./HeroCanvas";
 import { HeroStats } from "./HeroStats";
-import { ThankYouModal } from "../contact/ThankYouModal";
 import { Section } from "../section/Section";
 
 export function Hero() {
@@ -14,7 +13,6 @@ export function Hero() {
   return (
     <Section className="relative w-screen min-h-screen flex items-center justify-center overflow-hidden pt-32 pb-20">
       <Section.Body className="px-4 z-10">
-        <ThankYouModal isOpen={false} onClose={() => {}} />
         <HeroCanvas />
         <div className="absolute inset-0 -z-10 bg-black">
           <picture>
