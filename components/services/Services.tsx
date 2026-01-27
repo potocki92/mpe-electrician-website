@@ -42,7 +42,15 @@ export function Services() {
       className="block relative py-24 bg-[#0a0a0a] overflow-hidden"
     >
       <div className="max-w-6xl mx-auto px-4 relative z-10">
-        <Section.Header content={SERVICE_CONTENT} />
+        <Section.Header>
+          <Section.Badge>{SERVICE_CONTENT.badge}</Section.Badge>
+          <Section.Title highlightedWord={SERVICE_CONTENT.highlightedWord}>
+            {SERVICE_CONTENT.title}
+          </Section.Title>
+          <Section.Description>
+            {SERVICE_CONTENT.description}
+          </Section.Description>
+        </Section.Header>
         <Section.Body>
           <ServicesDesktopTable {...listProps} />
           <ServicesMobileList {...listProps} />
