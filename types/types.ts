@@ -1,4 +1,4 @@
-import { contactFormSchema } from "@/components/contact/contactSchema";
+import { contactFormSchema } from "@/components/contact/form-parts/contactSchema";
 import { LucideIcon } from "lucide-react";
 import { FieldErrors, UseFormRegister } from "react-hook-form";
 import z from "zod";
@@ -72,3 +72,9 @@ export interface ContactRegisteFormProps {
 }
 export type ContactFormData = z.infer<typeof contactFormSchema>;
 export type SubmitStatusType = "idle" | "success" | "error";
+export interface SectionHeaderContent {
+  badge?: string;
+  title: string;
+  highlightedWord?: string;
+  description: string;
+}
