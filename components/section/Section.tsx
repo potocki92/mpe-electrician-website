@@ -1,31 +1,31 @@
 import { cn } from "@/lib/utils";
-import { SectionBody, SectionHeader } from "./index";
+import {
+  SectionBadge,
+  SectionBody,
+  SectionDescription,
+  SectionHeader,
+  SectionTitle,
+} from "./index";
+import { RefObject } from "react";
 
 interface SectionProps {
   children: React.ReactNode;
+  ref?: RefObject<HTMLElement | null>;
   id?: string;
   className?: string;
-  containerSize?: "default" | "narrow" | "wide";
 }
 
-const SectionRoot = ({
-  children,
-  id,
-  className,
-  containerSize = "default",
-}: SectionProps) => {
-  const containerClasses = {
-    default: "max-w-6xl",
-    narrow: "max-w-2xl",
-    wide: "max-w-7xl",
-  };
-
+const SectionRoot = ({ children, ref, id, className }: SectionProps) => {
   return (
     <section
+      ref={ref}
       id={id}
-      className={cn("py-24 bg-[#0a0a0a] overflow-hidden", className)}
+      className={cn(
+        "flex flex-col justify-center items-center py-24 bg-[#0a0a0a] overflow-hidden",
+        className,
+      )}
     >
-        {children}
+      {children}
     </section>
   );
 };
@@ -33,4 +33,7 @@ const SectionRoot = ({
 export const Section = Object.assign(SectionRoot, {
   Header: SectionHeader,
   Body: SectionBody,
+  Badge: SectionBadge,
+  Description: SectionDescription,
+  Title: SectionTitle,
 });
