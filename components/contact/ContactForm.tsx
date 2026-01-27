@@ -2,16 +2,12 @@
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Send, AlertCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { useServiceContext } from "@/context/ServiceContext";
 import { useServices } from "@/hooks/useServices";
-import { contactFormSchema } from "./contactSchema";
+import { contactFormSchema } from "./form-parts/contactSchema";
 import { useContactSubmit } from "@/hooks/useContactSubmit";
 import { ThankYouModal } from "./ThankYouModal";
 
-// Import mniejszych komponentów
 import { ContactPersonalDetails } from "./form-parts/ContactPersonalDetails";
 import { ContactServiceSelect } from "./form-parts/ContactServiceSelect";
 import { ContactFileUpload } from "./form-parts/ContactFileUpload";
@@ -25,8 +21,6 @@ export function ContactForm() {
   const { selectedServices, toggleService, setServices } = useServiceContext();
   const { services } = useServices();
   const [showModal, setShowModal] = useState(false);
-
-  // Logika wysyłania formularza
   const { isSubmitting, submitStatus, onSubmit } = useContactSubmit();
 
   const {
