@@ -1,7 +1,7 @@
 "use client";
 import { CheckCircle, Sparkles, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom"; // Importujemy portal
+import { createPortal } from "react-dom";
 import { Button } from "../ui/button";
 
 export function ThankYouModal({
@@ -13,7 +13,6 @@ export function ThankYouModal({
 }) {
   const [mounted, setMounted] = useState(false);
 
-  // Zapobieganie błędom SSR (Next.js musi wiedzieć, że jesteśmy po stronie klienta)
   useEffect(() => {
     setMounted(true);
   }, []);
