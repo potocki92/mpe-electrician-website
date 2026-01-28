@@ -9,6 +9,7 @@ interface DataTableControllerProps<T> {
   renderSubComponent?: (item: T) => React.ReactNode;
   getRowClassName?: string | ((item: T) => string);
   getRowProps?: (item: T) => React.HTMLAttributes<HTMLTableRowElement>;
+  expandMode?: "table" | "overlay";
 }
 
 export const DataTableController = <T extends { id: string | number }>({
@@ -17,6 +18,7 @@ export const DataTableController = <T extends { id: string | number }>({
   renderSubComponent,
   getRowClassName,
   getRowProps,
+  expandMode = "table",
 }: DataTableControllerProps<T>) => {
   const [expandedId, setExpandedId] = useState<T["id"] | null>(null);
 
@@ -41,6 +43,7 @@ export const DataTableController = <T extends { id: string | number }>({
           renderSubComponent={renderSubComponent}
           getRowClassName={getRowClassName}
           getRowProps={getRowProps}
+          expandMode={expandMode}
         />
       ))}
     </>
