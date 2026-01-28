@@ -227,7 +227,6 @@ export function LeadItem({
                 </DialogContent>
               </Dialog>
 
-              {/* Dodatkowy przycisk bezpośredniego pobierania obok kafelka */}
               <Button
                 variant="outline"
                 size="sm"
