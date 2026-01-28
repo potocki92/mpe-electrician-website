@@ -1,65 +1,32 @@
-import { Input } from "@/components/ui/input";
 import { ContactRegisteFormProps } from "@/types/types";
+import { ContactFormField } from "./ContactFormField";
 
-
-
-export function ContactPersonalDetails({
+export const ContactPersonalDetails = ({
   register,
   errors,
-}: ContactRegisteFormProps) {
+}: ContactRegisteFormProps) => {
   return (
     <div className="space-y-6">
-      <div>
-        <label className="text-sm font-semibold text-white/70 block mb-2">
-          Imię i nazwisko
-        </label>
-        <Input
-          {...register("name")}
-          placeholder="Jan Kowalski"
-          className="bg-background/50 border-white/10 focus:border-yellow-500/50 transition-colors"
-        />
-        {errors?.name && (
-          <p className="text-destructive text-xs mt-1 animate-in slide-in-from-top-1">
-            {errors?.name.message}
-          </p>
-        )}
-      </div>
-
+      <ContactFormField
+        label="Imię i nazwisko"
+        placeholder="Podaj imię i nazwisko"
+        registration={register("name")}
+        error={errors?.name}
+      />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label className="text-sm font-semibold text-white/70 block mb-2">
-            Telefon
-          </label>
-          <Input
-            {...register("phone")}
-            type="tel"
-            placeholder="+48 123 456 789"
-            className="bg-background/50 border-white/10 focus:border-yellow-500/50 transition-colors"
-          />
-          {errors?.phone && (
-            <p className="text-destructive text-xs mt-1 animate-in slide-in-from-top-1">
-              {errors?.phone.message}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label className="text-sm font-semibold text-white/70 block mb-2">
-            Email
-          </label>
-          <Input
-            {...register("email")}
-            type="email"
-            placeholder="jan@example.com"
-            className="bg-background/50 border-white/10 focus:border-yellow-500/50 transition-colors"
-          />
-          {errors?.email && (
-            <p className="text-destructive text-xs mt-1 animate-in slide-in-from-top-1">
-              {errors?.email.message}
-            </p>
-          )}
-        </div>
+        <ContactFormField
+          label="Telefon"
+          placeholder="+48 123 456 789"
+          registration={register("phone")}
+          error={errors?.phone}
+        />
+        <ContactFormField
+          label="Email"
+          placeholder="jan@example.com"
+          registration={register("email")}
+          error={errors?.email}
+        />
       </div>
     </div>
   );
-}
+};
