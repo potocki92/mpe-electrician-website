@@ -35,18 +35,19 @@ export function Hero() {
 
         <div className="relative z-10 w-screen max-w-7xl mx-auto px-6 md:px-12 text-left">
           <div className="max-w-3xl">
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white mb-6 leading-tight">
+           <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white mb-6 leading-tight">
   Profesjonalny elektryk <br />
   <span className="text-yellow-500">na Dolnym Śląsku</span>
 </h1>
 
-            <h2 className="text-xl md:text-2xl text-white mb-6 leading-relaxed font-medium">
+<h2 className="text-xl md:text-2xl text-white mb-6 leading-relaxed font-medium">
   Instalacje elektryczne • montaż • pomiary • serwis
 </h2>
-            <p className="sr-only">
+
+<p className="sr-only">
   Elektryk oferujący instalacje elektryczne, montaż gniazdek,
   oświetlenia, rozdzielnic oraz pomiary elektryczne
-  na terenie [miasto i okolice].
+  na terenie Dolnego Śląska, w tym Wrocławia i okolic.
 </p>
 
             <p className="text-base md:text-lg text-white/70 mb-10 leading-relaxed max-w-xl">
