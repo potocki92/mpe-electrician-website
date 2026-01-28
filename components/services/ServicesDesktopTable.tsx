@@ -25,21 +25,21 @@ export function ServicesDesktopTable({
     {
       header: "Usługa",
       render: (item, isExpanded) => (
-        <ServiceTitle
-          title={item.title}
-          isExpanded={isExpanded}
-          isSelected={selectedServices.includes(item.title)}
-        />
+          <ServiceTitle
+            title={item.title}
+            isExpanded={isExpanded}
+            isSelected={selectedServices.includes(item.title)}
+          />
       ),
     },
     {
       header: <span className="text-yellow-500">Cena Netto</span>,
       render: (item) => (
-        <ServicesPrice
-          from={item.price_from}
-          to={item.price_to}
-          unit={item.unit}
-        />
+          <ServicesPrice
+            from={item.price_from}
+            to={item.price_to}
+            unit={item.unit}
+          />
       ),
     },
     {
@@ -62,6 +62,10 @@ export function ServicesDesktopTable({
     <DataTable
       data={services}
       columns={columns}
+      getRowProps={(item) => ({
+        itemScope: true,
+        itemType: "https://schema.org/Service",
+      })}
       getRowClassName={(item) =>
         selectedServices.includes(item.title)
           ? "bg-yellow-500/10 shadow-[inset_4px_0_0_0_#eab308]"
