@@ -1,8 +1,8 @@
 "use client";
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useState, ReactNode } from "react";
 
 interface ServiceContextType {
-  selectedServices: string[]; // przechowujemy tytuły usług
+  selectedServices: string[];
   toggleService: (title: string) => void;
   setServices: (titles: string[]) => void;
 }
