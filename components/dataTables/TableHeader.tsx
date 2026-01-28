@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { ColumnDef } from "./types";
+import { ColumnDef } from "@/types/types";
 
 interface TableHeadProps<T> {
   columns: ColumnDef<T>[];
