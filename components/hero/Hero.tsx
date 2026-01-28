@@ -36,12 +36,12 @@ export function Hero() {
         <div className="relative z-10 w-screen max-w-7xl mx-auto px-6 md:px-12 text-left">
           <div className="max-w-3xl">
             <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white mb-6 leading-tight">
-              Elektryk <br />
-              <span className="text-yellow-500">Dolnyśląsk</span>
-            </h1>
+  Profesjonalny elektryk <br />
+  <span className="text-yellow-500">na Dolnym Śląsku</span>
+</h1>
 
             <h2 className="text-xl md:text-2xl text-white mb-6 leading-relaxed font-medium">
-  Niemiecka jakość instalacji elektrycznych
+  Instalacje elektryczne • montaż • pomiary • serwis
 </h2>
             <p className="sr-only">
   Elektryk oferujący instalacje elektryczne, montaż gniazdek,
