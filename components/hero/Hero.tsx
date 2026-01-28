@@ -26,7 +26,7 @@ export function Hero() {
   fill
   sizes="100vw"
   className="object-cover opacity-60"
-  priority={false}
+  priority={true}
             />
           </picture>
           <div className="absolute inset-0 bg-linear-to-r from-black/80 via-black/50 to-transparent" />
@@ -36,7 +36,7 @@ export function Hero() {
         <div className="relative z-10 w-screen max-w-7xl mx-auto px-6 md:px-12 text-left">
           <div className="max-w-3xl">
            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white mb-6 leading-tight">
-  Profesjonalny elektryk <br />
+  Profesjonalne instalacje <br />
   <span className="text-yellow-500">na Dolnym Śląsku</span>
 </h1>
 
