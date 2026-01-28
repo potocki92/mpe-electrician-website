@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 export function HeroCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
