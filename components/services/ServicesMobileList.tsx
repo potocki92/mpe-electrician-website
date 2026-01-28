@@ -10,9 +10,9 @@ import {
 interface ServicesMobileListProps {
   services: Service[];
   selectedServices: string[];
-  expandedId: string | null;
+  expandedId?: string | null;
   toggleService: (title: string) => void;
-  setExpandedId: (id: string | null) => void;
+  setExpandedId?: (id: string | null) => void;
 }
 export const ServicesMobileList = ({
   services,
