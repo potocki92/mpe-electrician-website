@@ -85,13 +85,13 @@ export function Navbar() {
               {link.label}
             </a>
           ))}
-          <Button
-            onClick={() => (window.location.href = "tel:+48123456789")}
-            className="cursor-pointer w-full bg-primary text-primary-foreground hover:bg-primary/90 gap-2 font-semibold mt-2"
-          >
-            <Phone className="w-4 h-4" />
-            Zadzwoń teraz
-          </Button>
+          <a
+  href="tel:+48123456789"
+  className="flex items-center justify-center gap-2"
+>
+  <Phone className="w-4 h-4" />
+  Zadzwoń teraz
+</a>
         </div>
       </div>
     </nav>
