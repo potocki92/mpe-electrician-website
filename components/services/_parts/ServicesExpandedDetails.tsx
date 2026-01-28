@@ -5,7 +5,7 @@ export const ServicesExpandedDetails = ({
 }: {
   description: string;
 }) => (
-  <div className="flex gap-8 items-start">
+  <div itemProp="description" className="flex gap-8 items-start">
     <div className="flex-1 space-y-3">
       <h4 className="text-white font-bold uppercase text-xs tracking-widest">
         Co obejmuje ta usługa?
