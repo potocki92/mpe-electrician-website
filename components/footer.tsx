@@ -46,11 +46,11 @@ export function Footer() {
           <div>
             <h4 className="font-semibold text-foreground mb-4">Usługi</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>Montaż osprzętu</li>
-              <li>Układanie instalacji</li>
-              <li>Modernizacja rozdzielni</li>
-              <li>Oświetlenie LED</li>
-            </ul>
+  <li>Instalacje elektryczne – Dolny Śląsk</li>
+  <li>Montaż gniazdek i oświetlenia</li>
+  <li>Modernizacja rozdzielnic elektrycznych</li>
+  <li>Pomiary elektryczne i odbiorcze</li>
+</ul>
           </div>
         </div>
 
