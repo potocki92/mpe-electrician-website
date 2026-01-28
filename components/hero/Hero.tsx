@@ -11,11 +11,11 @@ export function Hero() {
   };
 
   return (
-    <Section className="relative w-screen min-h-[100dvh] flex items-center overflow-hidden pt-20 pb-10">
-      <Section.Body className="px-0 z-10 w-full">
+    <Section className="relative w-screen min-h-[100dvh] flex items-center justify-center overflow-hidden">
+      <Section.Body className="px-0 z-10 w-full flex items-center justify-center">
         <HeroCanvas />
         
-        {/* TŁO: Rozjaśnione zdjęcie z inteligentnym gradientem */}
+        {/* TŁO - TERAZ JAŚNIEJSZE */}
         <div className="absolute inset-0 -z-10 bg-zinc-900">
           <picture>
             <source
@@ -24,70 +24,65 @@ export function Hero() {
             />
             <Image
               src="/images/hero-tools-bg-mobile.png"
-              alt="Instalacje elektryczne w domach jednorodzinnych Jelenia Góra Bolesławiec"
+              alt="Profesjonalne instalacje elektryczne Jelenia Góra Bolesławiec"
               fill
               sizes="100vw"
-              className="object-cover opacity-70 md:opacity-60 object-[70%_center] md:object-center"
+              className="object-cover opacity-60 md:opacity-70" // Zwiększona widoczność zdjęcia
               priority={true}
             />
           </picture>
           
-          {/* SEO & Design: Gradient od lewej strony, by tekst był czytelny na jaśniejszym tle */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60 md:hidden" />
+          {/* Inteligentny overlay: Zamiast pełnej czerni, delikatny szary gradient dla czytelności */}
+          <div className="absolute inset-0 bg-black/40 md:bg-transparent md:bg-gradient-to-r md:from-black/80 md:to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/60" />
         </div>
 
-        {/* KONTENER: Spójne wyrównanie do lewej (text-left) na każdej rozdzielczości */}
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 flex flex-col justify-center min-h-[80dvh]">
+        {/* KONTENER GŁÓWNY - PEŁNE WYŚRODKOWANIE */}
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 flex flex-col items-center justify-center text-center md:items-start md:text-left pt-12">
           
-          <div className="flex flex-col items-start text-left gap-6 md:gap-10">
-            
-            <div className="max-w-3xl w-full">
-              {/* SEO: H1 - precyzyjne skalowanie tekstu, by nie dotykał prawej krawędzi */}
-              <h1 className="text-[1.85rem] leading-[1.1] xs:text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-white mb-6 drop-shadow-lg">
-                Instalacje <br />
-                Elektryczne w <br />
-                <span className="text-yellow-500">Domach <br className="xs:hidden" /> Jednorodzinnych</span>
-                <span className="block text-[1.2rem] xs:text-2xl md:text-4xl mt-4 opacity-100 font-bold text-white uppercase tracking-tight border-t border-yellow-500/30 pt-4 w-fit">
-                  Jelenia Góra • Bolesławiec
-                </span>
-              </h1>
+          <div className="max-w-3xl w-full">
+            {/* SEO: H1 z Twoją specjalizacją i miastami */}
+            <h1 className="text-[1.8rem] leading-[1.15] xs:text-4xl md:text-5xl lg:text-7xl font-extrabold tracking-tight text-white mb-6 drop-shadow-md">
+              Instalacje Elektryczne w <br className="hidden md:block" />
+              <span className="text-yellow-500">Domach Jednorodzinnych</span>
+              <span className="block text-[1.4rem] xs:text-2xl md:text-4xl mt-3 opacity-100 font-bold text-white uppercase tracking-tight">
+                Jelenia Góra • Bolesławiec
+              </span>
+            </h1>
 
-              {/* H2: Profesjonalna belka boczna dodająca prestiżu */}
-              <h2 className="text-base md:text-xl text-white/90 mb-8 font-medium border-l-4 border-yellow-500 pl-4 py-1">
-                Kompleksowe Wykonawstwo • Pomiary • Modernizacje
-              </h2>
+            <h2 className="text-base md:text-xl text-white font-semibold mb-8 bg-black/20 backdrop-blur-sm py-2 px-4 rounded-lg inline-block md:bg-transparent md:p-0">
+              Kompleksowe Wykonawstwo • Pomiary • Modernizacje
+            </h2>
 
-              <div className="space-y-4 mb-10">
-                <p className="text-xs md:text-lg text-yellow-500 font-black uppercase tracking-[0.2em]">
-                  Niemiecka precyzja (Normy VDE)
-                </p>
-                <p className="text-sm md:text-lg text-white font-medium leading-relaxed max-w-md drop-shadow-md">
-                  2 lata doświadczenia w Niemczech. Gwarantuję porządek w rozdzielnicy i najwyższe standardy bezpieczeństwa.
-                </p>
-              </div>
-
-              <div className="w-full flex justify-start">
-                <Button
-                  aria-label="Darmowa wycena instalacji"
-                  className="w-full xs:w-auto bg-yellow-500 text-black hover:bg-yellow-400 px-12 py-7 text-lg font-black rounded-xl transition-all shadow-xl shadow-yellow-500/20 active:scale-95"
-                  onClick={() => scrollTo("contact")}
-                >
-                  Darmowa wycena
-                </Button>
-              </div>
+            <div className="space-y-3 mb-12 flex flex-col items-center md:items-start">
+              <p className="text-sm md:text-lg text-yellow-500 font-black uppercase tracking-[0.15em] drop-shadow-lg">
+                Niemiecka precyzja (Normy VDE)
+              </p>
+              <p className="text-sm md:text-lg text-white font-medium leading-relaxed max-w-lg drop-shadow-md">
+                2 lata doświadczenia w Niemczech. Gwarantuję porządek w rozdzielnicy i najwyższe standardy bezpieczeństwa.
+              </p>
             </div>
 
-            {/* STATYSTYKI: Wyrównane do lewej na mobile, tak jak reszta treści */}
-            <div className="w-full pt-8 md:pt-4">
-              <HeroStats />
+            <div className="w-full flex justify-center md:justify-start mb-16">
+              <Button
+                aria-label="Darmowa wycena instalacji elektrycznej"
+                className="w-full xs:w-auto bg-yellow-500 text-black hover:bg-yellow-400 px-14 py-8 text-xl font-black rounded-2xl transition-all shadow-2xl shadow-yellow-500/40 hover:scale-105 active:scale-95"
+                onClick={() => scrollTo("contact")}
+              >
+                Darmowa wycena
+              </Button>
             </div>
+          </div>
+
+          {/* STATYSTYKI NA SAMYM DOLE */}
+          <div className="w-full md:mt-4">
+            <HeroStats />
           </div>
         </div>
       </Section.Body>
 
-      {/* SEO hidden tags remain intact for indexing */}
-      <span className="sr-only">Elektryk Jelenia Góra, Bolesławiec, instalacje elektryczne domy jednorodzinne</span>
+      {/* SEO hidden tags remain intact */}
+      <span className="sr-only">Elektryk Jelenia Góra, Bolesławiec, instalacje elektryczne domy jednorodzinne, uprawnienia SEP</span>
     </Section>
   );
 }
