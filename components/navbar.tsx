@@ -25,7 +25,7 @@ export function Navbar() {
 
   const navLinks = [
     { label: "O mnie", id: "about" },
-    { label: "Cennik", id: "pricing" },
+    { label: "Cennik", id: "services" },
     { label: "Kontakt", id: "contact" },
   ];
 
