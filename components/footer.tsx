@@ -36,9 +36,9 @@ export function Footer() {
                 {CONTACT_EMAIL}
               </a>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <MapPin className="w-4 h-4" />
-                Polska
-              </div>
+  <MapPin className="w-4 h-4" />
+  Dolny Śląsk • Wrocław i okolice
+</div>
             </div>
           </div>
 
