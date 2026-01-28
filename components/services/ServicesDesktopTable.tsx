@@ -1,18 +1,16 @@
 import { ColumnDef, Service } from "@/types/types";
-import { DataTable } from "../dataTables/DataTables";
 import {
   ServicesExpandedDetails,
   ServicesSelectButton,
   ServicesPrice,
   ServiceTitle,
 } from "@/components/services";
+import { DataTable } from "../dataTables";
 
 interface ServicesDesktopTableProps {
   services: Service[];
   selectedServices: string[];
-  expandedId?: string | null;
   toggleService: (title: string) => void;
-  setExpandedId?: (id: string | null) => void;
 }
 
 export function ServicesDesktopTable({
@@ -24,21 +22,21 @@ export function ServicesDesktopTable({
     {
       header: "Usługa",
       render: (item, isExpanded) => (
-          <ServiceTitle
-            title={item.title}
-            isExpanded={isExpanded}
-            isSelected={selectedServices.includes(item.title)}
-          />
+        <ServiceTitle
+          title={item.title}
+          isExpanded={isExpanded}
+          isSelected={selectedServices.includes(item.title)}
+        />
       ),
     },
     {
       header: <span className="text-yellow-500">Cena Netto</span>,
       render: (item) => (
-          <ServicesPrice
-            from={item.price_from}
-            to={item.price_to}
-            unit={item.unit}
-          />
+        <ServicesPrice
+          from={item.price_from}
+          to={item.price_to}
+          unit={item.unit}
+        />
       ),
     },
     {
@@ -58,22 +56,28 @@ export function ServicesDesktopTable({
   ];
 
   return (
-    <DataTable
-      data={services}
-      columns={columns}
-      getRowProps={(item) => ({
-        itemScope: true,
-        itemType: "https://schema.org/Service",
-      })}
-      getTableClassName={"hidden md:block"}
-      getRowClassName={(item) =>
-        selectedServices.includes(item.title)
-          ? "bg-yellow-500/10 shadow-[inset_4px_0_0_0_#eab308]"
-          : ""
-      }
-      renderSubComponent={(item) => (
-        <ServicesExpandedDetails description={item.description} />
-      )}
-    />
+    <DataTable className="hidden md:block">
+      <DataTable.Table>
+        <DataTable.Head columns={columns} />
+        <DataTable.Body>
+          <DataTable.Rows
+            data={services}
+            columns={columns}
+            getRowProps={(item) => ({
+              itemScope: true,
+              itemType: "https://schema.org/Service",
+            })}
+            getRowClassName={(item) =>
+              selectedServices.includes(item.title)
+                ? "bg-yellow-500/10 shadow-[inset_4px_0_0_0_#eab308]"
+                : ""
+            }
+            renderSubComponent={(item) => (
+              <ServicesExpandedDetails description={item.description} />
+            )}
+          />
+        </DataTable.Body>
+      </DataTable.Table>
+    </DataTable>
   );
 }
