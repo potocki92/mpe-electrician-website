@@ -39,9 +39,9 @@ export function Services() {
   return (
     <Section
       id="pricing"
-      className="block relative py-24 bg-[#0a0a0a] overflow-hidden"
+      className="block relative bg-[#0a0a0a] overflow-hidden"
     >
-      <div className="max-w-6xl mx-auto px-4 relative z-10">
+      <div className="max-w-6xl mx-auto relative z-10">
         <Section.Header>
           <Section.Badge>{SERVICE_CONTENT.badge}</Section.Badge>
           <Section.Title highlightedWord={SERVICE_CONTENT.highlightedWord}>
