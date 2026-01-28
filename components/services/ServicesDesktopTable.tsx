@@ -1,5 +1,4 @@
-import { Service } from "@/types/types";
-import { ColumnDef } from "../dataTables/types";
+import { ColumnDef, Service } from "@/types/types";
 import { DataTable } from "../dataTables/DataTables";
 import {
   ServicesExpandedDetails,
@@ -66,6 +65,7 @@ export function ServicesDesktopTable({
         itemScope: true,
         itemType: "https://schema.org/Service",
       })}
+      getTableClassName={"hidden md:block"}
       getRowClassName={(item) =>
         selectedServices.includes(item.title)
           ? "bg-yellow-500/10 shadow-[inset_4px_0_0_0_#eab308]"
