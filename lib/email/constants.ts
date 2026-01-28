@@ -1,5 +1,4 @@
 export const EMAIL_CONFIG = {
-  // Gdy zweryfikujesz domenę, zmienisz tylko te dwa pola:
   fromAdmin: "MPE System <onboarding@resend.dev>",
   fromClient: "MPE Instalacje <onboarding@resend.dev>",
 
