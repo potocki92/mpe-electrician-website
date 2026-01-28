@@ -21,12 +21,13 @@ export function Hero() {
               srcSet="/images/hero-tools-bg.png"
             />
             <Image
-  src="/images/hero-tools-bg-mobile.png"
-  alt="Instalacje elektryczne – narzędzia elektryka"
-  fill
-  sizes="100vw"
-  className="object-cover opacity-60"
-  priority={true}
+              src="/images/hero-tools-bg-mobile.png"
+              /* SEO: Precyzyjny opis zdjęcia z użyciem słów kluczowych */
+              alt="Instalacje elektryczne w domu jednorodzinnym - elektryk Jelenia Góra"
+              fill
+              sizes="100vw"
+              className="object-cover opacity-60"
+              priority={true}
             />
           </picture>
           <div className="absolute inset-0 bg-linear-to-r from-black/80 via-black/50 to-transparent" />
@@ -35,34 +36,40 @@ export function Hero() {
 
         <div className="relative z-10 w-screen max-w-7xl mx-auto px-6 md:px-12 text-left">
           <div className="max-w-3xl">
-           <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white mb-6 leading-tight">
-  Profesjonalne instalacje <br />
-  <span className="text-yellow-500">na Dolnym Śląsku</span>
-</h1>
+            {/* SEO: Główny nagłówek H1 z Twoją lokalizacją i specjalizacją */}
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-white mb-6 leading-tight">
+              Instalacje Elektryczne w <span className="text-yellow-500">Domach Jednorodzinnych</span> <br />
+              <span className="text-3xl md:text-4xl lg:text-5xl opacity-90">Jelenia Góra i Bolesławiec</span>
+            </h1>
 
-<h2 className="text-xl md:text-2xl text-white mb-6 leading-relaxed font-medium">
-  Instalacje elektryczne • montaż • pomiary • serwis
-</h2>
+            {/* SEO: Podnagłówek H2 uzupełniający ofertę */}
+            <h2 className="text-xl md:text-2xl text-white/90 mb-6 leading-relaxed font-medium">
+              Kompleksowe wykonawstwo • Pomiary • Modernizacje
+            </h2>
 
-<p className="sr-only">
-  Elektryk oferujący instalacje elektryczne, montaż gniazdek,
-  oświetlenia, rozdzielnic oraz pomiary elektryczne
-  na terenie Dolnego Śląska, w tym Wrocławia i okolic.
-</p>
-
-            <p className="text-base md:text-lg text-white/70 mb-10 leading-relaxed max-w-xl">
-              2 lata doświadczenia na projektach w Niemczech.
-              <br />
-              Gwarantuję precyzję, porządek i bezpieczeństwo wg norm VDE.
+            {/* SEO: Niewidoczny opis dla robotów, wzbogacony o intencję użytkownika */}
+            <p className="sr-only">
+              Profesjonalny elektryk oferujący instalacje elektryczne w domach jednorodzinnych na terenie Jeleniej Góry, Bolesławca i okolic. 
+              Specjalizacja: nowe budownictwo, wymiana instalacji, odbiory i pomiary elektryczne.
             </p>
 
+            <div className="flex flex-col gap-2 mb-10">
+              <p className="text-lg md:text-xl text-yellow-500 font-semibold italic">
+                Niemiecka precyzja na Twojej budowie
+              </p>
+              <p className="text-base md:text-lg text-white/70 leading-relaxed max-w-xl">
+                2 lata doświadczenia przy projektach w Niemczech. 
+                Gwarantuję porządek w rozdzielnicy i bezpieczeństwo wg rygorystycznych norm VDE.
+              </p>
+            </div>
+
             <Button
-  aria-label="Skontaktuj się z elektrykiem"
+              aria-label="Skontaktuj się i zarezerwuj termin"
               className="cursor-pointer bg-yellow-500 text-black hover:bg-yellow-400 px-10 py-7 text-lg font-bold rounded-xl transition-all duration-300 hover:scale-105 shadow-lg shadow-yellow-500/20"
-  onClick={() => scrollTo("contact")}
->
-  Zarezerwuj termin
-</Button>
+              onClick={() => scrollTo("contact")}
+            >
+              Darmowa wycena dla Twojego domu
+            </Button>
           </div>
           <HeroStats />
         </div>
