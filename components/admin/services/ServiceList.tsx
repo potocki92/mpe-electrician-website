@@ -1,5 +1,4 @@
 "use client";
-import React from "react";
 import { Service } from "@/types/types";
 import { ServiceItem } from "./ServiceItem";
 
