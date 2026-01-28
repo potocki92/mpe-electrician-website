@@ -13,7 +13,8 @@ export function Footer() {
           <div className="space-y-4">
             <Avatar />
             <p className="text-sm text-muted-foreground">
-              Profesjonalne usługi elektryczne z niemieckim standardem jakości.
+              Profesjonalne usługi elektryczne na Dolnym Śląsku
+realizowane według niemieckich standardów jakości.
             </p>
           </div>
 
