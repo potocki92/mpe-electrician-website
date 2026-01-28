@@ -4,18 +4,10 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useServiceContext } from "@/context/ServiceContext";
 import { useServices } from "@/hooks/useServices";
-import { contactFormSchema } from "./form-parts/contactSchema";
-import { useContactSubmit } from "@/hooks/useContactSubmit";
-import { ThankYouModal } from "./ThankYouModal";
 
-import { ContactPersonalDetails } from "./form-parts/ContactPersonalDetails";
-import { ContactServiceSelect } from "./form-parts/ContactServiceSelect";
-import { ContactFileUpload } from "./form-parts/ContactFileUpload";
+import { useContactSubmit } from "@/hooks/useContactSubmit";
 import { ContactFormData } from "@/types/types";
-import { ContactCalendar } from "./form-parts/ContactCalendar";
-import { ContactMessage } from "./form-parts/ContactMessage";
-import { ContactButton } from "./form-parts/ContactButton";
-import { ContactErrorStatus } from "./form-parts/ContactErrorStatus";
+import { ContactButton, ContactCalendar, ContactErrorStatus, ContactFileUpload, contactFormSchema, ContactMessage, ContactPersonalDetails, ContactServiceSelect, ContactThankYouModal } from "@/components/contact";
 
 export function ContactForm() {
   const { selectedServices, toggleService, setServices } = useServiceContext();
@@ -77,7 +69,7 @@ export function ContactForm() {
 
   return (
     <>
-      <ThankYouModal isOpen={showModal} onClose={() => setShowModal(false)} />
+      <ContactThankYouModal isOpen={showModal} onClose={() => setShowModal(false)} />
 
       <section className="max-w-2xl mx-auto p-8 mb-15 bg-white/5 border border-white/10 rounded-3xl backdrop-blur-sm shadow-2xl">
         <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-8">
