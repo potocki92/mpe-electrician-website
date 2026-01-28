@@ -10,7 +10,7 @@ interface TableRowProps<T> {
   renderSubComponent?: (item: T) => React.ReactNode;
   getRowClassName?: string | ((item: T) => string);
   getRowProps?: (item: T) => React.HTMLAttributes<HTMLTableRowElement>;
-  expandMode?: "table" | "overlay"
+  expandMode?: "table" | "overlay";
 }
 export const TableRow = <T extends { id: string | number }>({
   item,
@@ -35,7 +35,7 @@ export const TableRow = <T extends { id: string | number }>({
         className={cn(
           "group transition-all duration-300 hover:bg-white/5",
           renderSubComponent && "cursor-pointer",
-          dynamicClassName
+          dynamicClassName,
         )}
       >
         {columns.map((col, idx) => (
@@ -49,7 +49,6 @@ export const TableRow = <T extends { id: string | number }>({
         ))}
       </tr>
 
-      {/* TRYB 1: klasyczny colspan */}
       {isExpanded && renderSubComponent && expandMode === "table" && (
         <tr className="bg-white/2">
           <td
@@ -61,23 +60,17 @@ export const TableRow = <T extends { id: string | number }>({
         </tr>
       )}
 
-      {/* TRYB 2: overlay / admin */}
       {isExpanded && renderSubComponent && expandMode === "overlay" && (
         <tr>
-          <td colSpan={columns.length} className="p-0">
+          <td className="p-0 sticky left-0">
             <div className="relative">
               <div
-                className="
-                  sticky left-0
+                className="    
                   w-screen
                   max-w-none
                   bg-[#0f0f0f]
                   border-y border-white/10
                 "
-                style={{
-                  marginLeft: "calc(50% - 50vw)",
-                  marginRight: "calc(50% - 50vw)",
-                }}
               >
                 {renderSubComponent(item)}
               </div>
