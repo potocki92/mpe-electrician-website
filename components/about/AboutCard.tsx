@@ -15,7 +15,7 @@ export const AboutCard = ({
   index,
   isVisible,
 }: AboutCardProps) => (
-  <div
+  <article
     className={`group transition-all duration-700 delay-[${index * 200}ms] ${
       isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
     }`}
@@ -30,5 +30,5 @@ export const AboutCard = ({
       <h3 className="text-xl font-semibold text-white mb-3">{title}</h3>
       <p className="text-white/50 leading-relaxed text-sm">{description}</p>
     </div>
-  </div>
+  </article>
 );
