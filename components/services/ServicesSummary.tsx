@@ -4,12 +4,13 @@ import { Button } from "@/components/ui/button";
 
 interface ServicesSummaryProps {
   selectedCount: number;
-  onScrollToContact: () => void;
 }
 
-export function ServicesSummary({ selectedCount, onScrollToContact }: ServicesSummaryProps) {
+export function ServicesSummary({ selectedCount }: ServicesSummaryProps) {
   if (selectedCount === 0) return null;
-
+  const scrollToContact = () => {
+    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+  };
   return (
     <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-2xl animate-in slide-in-from-bottom-10">
       <div className="bg-yellow-500 rounded-2xl p-4 shadow-2xl flex items-center justify-between">
@@ -22,7 +23,7 @@ export function ServicesSummary({ selectedCount, onScrollToContact }: ServicesSu
           </p>
         </div>
         <Button
-          onClick={onScrollToContact}
+          onClick={scrollToContact}
           className="bg-black text-yellow-500 hover:bg-neutral-900 rounded-xl font-bold uppercase text-xs"
         >
           Wyślij zapytanie <MessageSquare className="w-4 h-4 ml-2" />
