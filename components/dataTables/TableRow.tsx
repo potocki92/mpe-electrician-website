@@ -10,8 +10,8 @@ interface TableRowProps<T> {
   renderSubComponent?: (item: T) => React.ReactNode;
   getRowClassName?: string | ((item: T) => string);
   getRowProps?: (item: T) => React.HTMLAttributes<HTMLTableRowElement>;
+  expandMode?: "table" | "overlay"
 }
-
 export const TableRow = <T extends { id: string | number }>({
   item,
   columns,
@@ -20,20 +20,22 @@ export const TableRow = <T extends { id: string | number }>({
   renderSubComponent,
   getRowClassName,
   getRowProps,
+  expandMode = "table",
 }: TableRowProps<T>) => {
   const dynamicClassName =
     typeof getRowClassName === "function"
       ? getRowClassName(item)
       : getRowClassName;
+
   return (
-    <React.Fragment>
+    <>
       <tr
         onClick={onRowClick}
         {...(getRowProps ? getRowProps(item) : {})}
         className={cn(
           "group transition-all duration-300 hover:bg-white/5",
           renderSubComponent && "cursor-pointer",
-          dynamicClassName,
+          dynamicClassName
         )}
       >
         {columns.map((col, idx) => (
@@ -46,16 +48,43 @@ export const TableRow = <T extends { id: string | number }>({
           </td>
         ))}
       </tr>
-      {isExpanded && renderSubComponent && (
+
+      {/* TRYB 1: klasyczny colspan */}
+      {isExpanded && renderSubComponent && expandMode === "table" && (
         <tr className="bg-white/2">
           <td
             colSpan={columns.length}
-            className="p-8 text-white/70 animate-in fade-in slide-in-from-top-2 duration-300"
+            className="p-8 animate-in fade-in slide-in-from-top-2 duration-300"
           >
             {renderSubComponent(item)}
           </td>
         </tr>
       )}
-    </React.Fragment>
+
+      {/* TRYB 2: overlay / admin */}
+      {isExpanded && renderSubComponent && expandMode === "overlay" && (
+        <tr>
+          <td colSpan={columns.length} className="p-0">
+            <div className="relative">
+              <div
+                className="
+                  sticky left-0
+                  w-screen
+                  max-w-none
+                  bg-[#0f0f0f]
+                  border-y border-white/10
+                "
+                style={{
+                  marginLeft: "calc(50% - 50vw)",
+                  marginRight: "calc(50% - 50vw)",
+                }}
+              >
+                {renderSubComponent(item)}
+              </div>
+            </div>
+          </td>
+        </tr>
+      )}
+    </>
   );
 };
