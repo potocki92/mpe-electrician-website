@@ -98,7 +98,7 @@ export const getLeadColumns = (
           size="icon"
           className="h-8 w-8 rounded-full hover:bg-yellow-500/10 hover:text-yellow-500"
           onClick={(e) => {
-            e.stopPropagation(); /* logika edycji */
+            e.stopPropagation();
           }}
         >
           <Edit2 className="w-4 h-4" />
