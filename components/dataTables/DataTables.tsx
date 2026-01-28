@@ -1,14 +1,16 @@
 import React, { useState } from "react";
 import { TableRow } from "./TableRow";
 import { TableEmptyState } from "./TableEmptyState";
-import { ColumnDef } from "./types";
 import { TableHead } from "./TableHeader";
+import { ColumnDef } from "@/types/types";
+import { cn } from "@/lib/utils";
 
 interface DataTableProps<T> {
   data: T[];
   columns: ColumnDef<T>[];
   renderSubComponent?: (item: T) => React.ReactNode;
-  getRowClassName?: (item: T) => string;
+  getTableClassName?: string | ((item: T) => string);
+  getRowClassName?: string |  ((item: T) => string);
   getRowProps?: (item: T) => React.HTMLAttributes<HTMLTableRowElement>;
 }
 export const DataTable = <T extends { id: string | number }>({
@@ -17,6 +19,7 @@ export const DataTable = <T extends { id: string | number }>({
   renderSubComponent,
   getRowClassName,
   getRowProps,
+  getTableClassName,
 }: DataTableProps<T>) => {
   const [expandedId, setExpandedId] = useState<T["id"] | null>(null);
 
@@ -26,8 +29,14 @@ export const DataTable = <T extends { id: string | number }>({
   };
 
   return (
-    <div className="hidden md:block overflow-hidden rounded-3xl border border-white/10 bg-white/5 backdrop-blur-2xl">
-      <table className="w-full text-left border-collapse">
+    <div
+      className={cn(
+        "overflow-x-auto no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        "rounded-3xl border border-white/10 bg-white/5 backdrop-blur-2xl",
+        getTableClassName,
+      )}
+    >
+      <table className="w-full min-w-0.5 text-left border-collapse">
         <TableHead columns={columns} />
         <tbody className="divide-y divide-white/5">
           {data.length > 0 ? (
