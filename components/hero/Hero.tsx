@@ -11,8 +11,8 @@ export function Hero() {
   };
 
   return (
-    <Section className="relative w-screen min-h-screen flex items-center justify-center overflow-hidden pt-32 pb-20">
-      <Section.Body className="px-4 z-10">
+    <Section className="relative w-screen min-h-[100dvh] flex items-center justify-center overflow-hidden pt-20 pb-10 md:pt-32 md:pb-20">
+      <Section.Body className="px-0 z-10 w-full">
         <HeroCanvas />
         <div className="absolute inset-0 -z-10 bg-black">
           <picture>
@@ -22,56 +22,55 @@ export function Hero() {
             />
             <Image
               src="/images/hero-tools-bg-mobile.png"
-              /* SEO: Precyzyjny opis zdjęcia z użyciem słów kluczowych */
-              alt="Instalacje elektryczne w domu jednorodzinnym - elektryk Jelenia Góra"
+              alt="Instalacje elektryczne domów jednorodzinnych Jelenia Góra Bolesławiec"
               fill
               sizes="100vw"
-              className="object-cover opacity-60"
+              className="object-cover opacity-40 md:opacity-60"
               priority={true}
             />
           </picture>
-          <div className="absolute inset-0 bg-linear-to-r from-black/80 via-black/50 to-transparent" />
-          <div className="absolute inset-0 bg-linear-to-t from-black/90 via-transparent to-black/40" />
+          {/* SEO: Inteligentny gradient - mocniejszy na dole, gdzie są statystyki */}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/90 md:bg-gradient-to-r md:from-black/80 md:via-black/40 md:to-transparent" />
         </div>
 
-        <div className="relative z-10 w-screen max-w-7xl mx-auto px-6 md:px-12 text-left">
-          <div className="max-w-3xl">
-            {/* SEO: Główny nagłówek H1 z Twoją lokalizacją i specjalizacją */}
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-white mb-6 leading-tight">
-              Instalacje Elektryczne w <span className="text-yellow-500">Domach Jednorodzinnych</span> <br />
-              <span className="text-3xl md:text-4xl lg:text-5xl opacity-90">Jelenia Góra i Bolesławiec</span>
-            </h1>
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12">
+          <div className="flex flex-col gap-6 md:gap-8">
+            <div className="max-w-3xl">
+              {/* Responsywny H1 - mniejszy na mobile, żeby nie rozwalał layoutu */}
+              <h1 className="text-[1.75rem] leading-[1.2] xs:text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight text-white mb-4">
+                Instalacje Elektryczne w <span className="text-yellow-500">Domach Jednorodzinnych</span>
+                <span className="block text-[1.5rem] xs:text-2xl md:text-4xl mt-1 opacity-90">
+                  Jelenia Góra i Bolesławiec
+                </span>
+              </h1>
 
-            {/* SEO: Podnagłówek H2 uzupełniający ofertę */}
-            <h2 className="text-xl md:text-2xl text-white/90 mb-6 leading-relaxed font-medium">
-              Kompleksowe wykonawstwo • Pomiary • Modernizacje
-            </h2>
+              <h2 className="text-base md:text-xl text-white/90 mb-4 font-medium border-l-2 border-yellow-500 pl-4">
+                Kompleksowe wykonawstwo • Pomiary • Modernizacje
+              </h2>
 
-            {/* SEO: Niewidoczny opis dla robotów, wzbogacony o intencję użytkownika */}
-            <p className="sr-only">
-              Profesjonalny elektryk oferujący instalacje elektryczne w domach jednorodzinnych na terenie Jeleniej Góry, Bolesławca i okolic. 
-              Specjalizacja: nowe budownictwo, wymiana instalacji, odbiory i pomiary elektryczne.
-            </p>
+              <div className="space-y-2 mb-8">
+                <p className="text-sm md:text-lg text-yellow-500 font-bold uppercase tracking-wider">
+                  Niemiecka precyzja (Normy VDE)
+                </p>
+                <p className="text-sm md:text-lg text-white/80 leading-relaxed max-w-xl">
+                  2 lata doświadczenia w Niemczech. Gwarantuję porządek w rozdzielnicy i najwyższe standardy bezpieczeństwa dla Twojej rodziny.
+                </p>
+              </div>
 
-            <div className="flex flex-col gap-2 mb-10">
-              <p className="text-lg md:text-xl text-yellow-500 font-semibold italic">
-                Niemiecka precyzja na Twojej budowie
-              </p>
-              <p className="text-base md:text-lg text-white/70 leading-relaxed max-w-xl">
-                2 lata doświadczenia przy projektach w Niemczech. 
-                Gwarantuję porządek w rozdzielnicy i bezpieczeństwo wg rygorystycznych norm VDE.
-              </p>
+              <Button
+                aria-label="Darmowa wycena"
+                className="w-full sm:w-auto bg-yellow-500 text-black hover:bg-yellow-400 px-8 py-6 text-base md:text-lg font-bold rounded-xl transition-all shadow-lg shadow-yellow-500/20 active:scale-95"
+                onClick={() => scrollTo("contact")}
+              >
+                Darmowa wycena
+              </Button>
             </div>
 
-            <Button
-              aria-label="Skontaktuj się i zarezerwuj termin"
-              className="cursor-pointer bg-yellow-500 text-black hover:bg-yellow-400 px-10 py-7 text-lg font-bold rounded-xl transition-all duration-300 hover:scale-105 shadow-lg shadow-yellow-500/20"
-              onClick={() => scrollTo("contact")}
-            >
-              Darmowa wycena dla Twojego domu
-            </Button>
+            {/* Statystyki z Twojego oryginału - teraz mają więcej oddechu */}
+            <div className="w-full pt-4 md:pt-0">
+              <HeroStats />
+            </div>
           </div>
-          <HeroStats />
         </div>
       </Section.Body>
     </Section>
