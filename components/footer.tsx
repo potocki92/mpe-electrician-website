@@ -61,6 +61,7 @@ export function Footer() {
           </p>
           <Link
             href="/admin"
+            rel="nofollow"
             className="text-xs text-muted-foreground/50 hover:text-muted-foreground flex items-center gap-1 transition-colors"
           >
             <Lock className="w-3 h-3" />
