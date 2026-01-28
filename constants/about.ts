@@ -1,31 +1,31 @@
-import { Shield, Sparkles, Award } from "lucide-react";
+import { ShieldCheck, Zap, Wand2 } from "lucide-react";
 
 export const ABOUT_CONTENT = {
   header: {
-    badge: "Dlaczego MPE?",
-    title: "Standard Pracy",
-    highlightedWord: "Standard",
+    badge: "Dlaczego warto?",
+    title: "Bezpieczne Instalacje Elektryczne",
+    highlightedWord: "Instalacje",
     description:
-      "Każda instalacja wykonana z precyzją i dbałością o bezpieczeństwo, którą wyniosłem z pracy w Niemczech.",
+      "Zapewniam profesjonalne wsparcie elektryczne we Wrocławiu i okolicach. Moim priorytetem jest Twoje bezpieczeństwo oraz estetyka wykonania każdej usługi.",
   },
   items: [
     {
-      icon: Shield,
-      title: "Precyzja VDE",
+      icon: ShieldCheck,
+      title: "Pomiary i Odbiory",
       description:
-        "Praca zgodna z najsurowszymi niemieckimi normami bezpieczeństwa. Każda instalacja wykonana z dbałością o szczegóły.",
+        "Wykonuję pełne pomiary elektryczne oraz protokoły niezbędne do ubezpieczenia domu lub odbioru budynku przez nadzór.",
     },
     {
-      icon: Sparkles,
-      title: "Czysty Montaż",
+      icon: Zap,
+      title: "Szybki Serwis i Awarie",
       description:
-        "Na każdej pracy używam odkurzacza przemysłowego. Zostawiam miejsce czyste, jakby nikogo nie było.",
+        "Od wymiany bezpieczników po modernizację starych rozdzielnic. Reaguję sprawnie, dbając o ciągłość zasilania w Twoim domu.",
     },
     {
-      icon: Award,
-      title: "Solidność",
+      icon: Wand2,
+      title: "Estetyka i Porządek",
       description:
-        "2 lata doświadczenia w Niemczech na profesjonalnych projektach. Europejskie standardy pracy.",
+        "Pracuję z użyciem odkurzacza przemysłowego, minimalizując pył. Instalacje prowadzę starannie, abyś nie musiał martwić się o wykończenie.",
     },
   ],
 };
