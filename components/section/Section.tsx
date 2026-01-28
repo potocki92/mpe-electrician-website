@@ -21,7 +21,7 @@ const SectionRoot = ({ children, ref, id, className }: SectionProps) => {
       ref={ref}
       id={id}
       className={cn(
-        "flex flex-col justify-center items-center py-24 bg-[#0a0a0a] overflow-hidden",
+        "flex flex-col justify-center items-center py-24 px-4 bg-[#0a0a0a] overflow-hidden",
         className,
       )}
     >
