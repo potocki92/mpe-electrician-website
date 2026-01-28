@@ -9,7 +9,6 @@ export function ContactPersonalDetails({
 }: ContactRegisteFormProps) {
   return (
     <div className="space-y-6">
-      {/* Imię */}
       <div>
         <label className="text-sm font-semibold text-white/70 block mb-2">
           Imię i nazwisko
@@ -27,7 +26,6 @@ export function ContactPersonalDetails({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* Telefon */}
         <div>
           <label className="text-sm font-semibold text-white/70 block mb-2">
             Telefon
@@ -45,7 +43,6 @@ export function ContactPersonalDetails({
           )}
         </div>
 
-        {/* Email */}
         <div>
           <label className="text-sm font-semibold text-white/70 block mb-2">
             Email
