@@ -4,7 +4,7 @@ import { AdminHeader } from "@/components/admin/AdminHeader";
 import { AdminTabs } from "@/components/admin/AdminTabs";
 import { LeadList } from "@/components/admin/leads/LeadList";
 import { LoginForm } from "@/components/admin/LoginForm";
-import { ServiceManager } from "@/components/admin/services/ServiceManager";
+import { ServiceManager } from "@/components/admin/services/ServiceTableManager";
 import {
   getAdminSession,
   getLeads,
@@ -138,10 +138,9 @@ export default function AdminPage() {
         {activeTab === "leads" && (
           <LeadList
             leads={leads}
-            onMutation={refreshAllData} // Przekazujemy funkcję odświeżania
             onStatusChange={async (id, status) => {
               await updateLeadStatus(id, status);
-              await refreshAllData(); // Po zmianie statusu odświeżamy wszystko (licznik też!)
+              await refreshAllData();
             }}
           />
         )}
