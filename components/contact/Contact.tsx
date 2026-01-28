@@ -18,7 +18,7 @@ export const Contact = () => {
         <Section.Description>{CONTACT_CONTENT.description}</Section.Description>
       </Section.Header>
       <Section.Body
-        className={`w-full max-w-2xl mx-auto sm:px-6 lg:px-8 relative transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
+        className={`w-full max-w-2xl mx-auto lg:px-8 relative transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
       >
         <ContactForm />
       </Section.Body>
