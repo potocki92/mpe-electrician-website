@@ -1,5 +1,6 @@
 import { contactFormSchema } from "@/components/contact/form-parts/contactSchema";
 import { LucideIcon } from "lucide-react";
+import { ReactNode } from "react";
 import { FieldErrors, UseFormRegister } from "react-hook-form";
 import z from "zod";
 
@@ -78,3 +79,10 @@ export interface SectionHeaderContent {
   highlightedWord?: string;
   description: string;
 }
+export type ColumnDef<T> = {
+  header: ReactNode;
+  accessorKey?: keyof T;
+  render?: (item: T, isExpanded?: boolean) => React.ReactNode;
+  className?: string;
+  cellClassName?: string;
+};
