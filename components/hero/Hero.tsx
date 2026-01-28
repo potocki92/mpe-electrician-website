@@ -21,11 +21,12 @@ export function Hero() {
               srcSet="/images/hero-tools-bg.png"
             />
             <Image
-              src="/images/hero-tools-bg-mobile.png"
-              alt="Tło z narzędziami elektrycznymi"
-              fill
-              className="object-cover opacity-60"
-              priority
+  src="/images/hero-tools-bg-mobile.png"
+  alt="Instalacje elektryczne – narzędzia elektryka"
+  fill
+  sizes="100vw"
+  className="object-cover opacity-60"
+  priority={false}
             />
           </picture>
           <div className="absolute inset-0 bg-linear-to-r from-black/80 via-black/50 to-transparent" />
@@ -35,13 +36,18 @@ export function Hero() {
         <div className="relative z-10 w-screen max-w-7xl mx-auto px-6 md:px-12 text-left">
           <div className="max-w-3xl">
             <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white mb-6 leading-tight">
-              Profesjonalne <br />
-              <span className="text-yellow-500">Instalacje Elektryczne</span>
+              Elektryk <br />
+              <span className="text-yellow-500">Dolnyśląsk</span>
             </h1>
 
-            <p className="text-xl md:text-2xl text-white mb-6 leading-relaxed font-medium">
-              Niemiecka Jakość w Twoim Domu
-            </p>
+            <h2 className="text-xl md:text-2xl text-white mb-6 leading-relaxed font-medium">
+  Niemiecka jakość instalacji elektrycznych
+</h2>
+            <p className="sr-only">
+  Elektryk oferujący instalacje elektryczne, montaż gniazdek,
+  oświetlenia, rozdzielnic oraz pomiary elektryczne
+  na terenie [miasto i okolice].
+</p>
 
             <p className="text-base md:text-lg text-white/70 mb-10 leading-relaxed max-w-xl">
               2 lata doświadczenia na projektach w Niemczech.
@@ -50,12 +56,12 @@ export function Hero() {
             </p>
 
             <Button
-              size="lg"
-              onClick={() => scrollTo("contact")}
+  aria-label="Skontaktuj się z elektrykiem"
               className="cursor-pointer bg-yellow-500 text-black hover:bg-yellow-400 px-10 py-7 text-lg font-bold rounded-xl transition-all duration-300 hover:scale-105 shadow-lg shadow-yellow-500/20"
-            >
-              Zarezerwuj termin
-            </Button>
+  onClick={() => scrollTo("contact")}
+>
+  Zarezerwuj termin
+</Button>
           </div>
           <HeroStats />
         </div>
