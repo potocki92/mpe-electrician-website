@@ -50,14 +50,14 @@ export function Navbar() {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8">
             {navLinks.map((link) => (
-              <button
-                key={link.id}
+              <a
+                href={`#${link.id}`}
                 onClick={() => scrollTo(link.id)}
                 className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors relative group cursor-pointer"
               >
                 {link.label}
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
-              </button>
+              </a>
             ))}
           </div>
 
@@ -77,13 +77,13 @@ export function Navbar() {
       >
         <div className="px-4 py-4 space-y-2">
           {navLinks.map((link) => (
-            <button
-              key={link.id}
+            <a
+              href={`#${link.id}`}
               onClick={() => scrollTo(link.id)}
               className="cursor-pointer block w-full text-left px-4 py-3 text-foreground hover:bg-secondary rounded-lg transition-colors"
             >
               {link.label}
-            </button>
+            </a>
           ))}
           <Button
             onClick={() => (window.location.href = "tel:+48123456789")}
