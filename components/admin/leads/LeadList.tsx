@@ -45,14 +45,15 @@ export function LeadList({
           <DataTable.Head columns={columns} />
           <DataTable.Body>
             <DataTable.Rows
+            expandMode="overlay"
               data={filteredLeads}
               columns={columns}
               renderSubComponent={(lead) => (
                 <div className="relative p-8 bg-[#0f0f0f]/50 border-y border-white/5 overflow-hidden">
                   <div className="absolute top-0 right-0 w-64 h-64 bg-yellow-500/3 blur-[50px] -z-10" />
 
-                  <div className="flex flex-col lg:flex-row gap-8 items-start max-w-screen-xl mx-auto">
-                    {/* MESSAGE */}
+                  <div className="flex flex-col lg:flex-row gap-8 items-start max-w-7-xl mx-auto">
+
                     <div className="flex-1 space-y-2 max-w-2xl">
                       <div className="flex items-center gap-2 text-yellow-500/40">
                         <div className="h-1px w-4 bg-yellow-500/30" />
@@ -66,7 +67,6 @@ export function LeadList({
                       </p>
                     </div>
 
-                    {/* FILE */}
                     {lead.file_url && (
                       <div className="shrink-0 w-full lg:w-64">
                         <div className="p-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
