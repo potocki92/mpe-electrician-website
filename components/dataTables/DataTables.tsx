@@ -5,8 +5,9 @@ import { ColumnDef } from "./types";
 interface DataTableProps<T> {
   data: T[];
   columns: ColumnDef<T>[];
-  renderSubComponent?: (item: T) => React.ReactNode; 
+  renderSubComponent?: (item: T) => React.ReactNode;
   getRowClassName?: (item: T) => string;
+  getRowProps?: (item: T) => React.HTMLAttributes<HTMLTableRowElement>;
 }
 
 export const DataTable = <T extends { id: string | number }>({
@@ -14,6 +15,7 @@ export const DataTable = <T extends { id: string | number }>({
   columns,
   renderSubComponent,
   getRowClassName,
+  getRowProps,
 }: DataTableProps<T>) => {
   const [expandedId, setExpandedId] = useState<T["id"] | null>(null);
 
@@ -32,7 +34,7 @@ export const DataTable = <T extends { id: string | number }>({
                 key={index}
                 className={cn(
                   "p-6 text-xs uppercase tracking-widest text-white/50",
-                  col.className
+                  col.className,
                 )}
               >
                 {col.header}
@@ -49,14 +51,18 @@ export const DataTable = <T extends { id: string | number }>({
                 <React.Fragment key={item.id}>
                   <tr
                     onClick={() => handleRowClick(item)}
+                    {...(getRowProps ? getRowProps(item) : {})}
                     className={cn(
                       "group transition-all duration-300 hover:bg-white/5",
                       renderSubComponent && "cursor-pointer",
-                      getRowClassName?.(item)
+                      getRowClassName?.(item),
                     )}
                   >
                     {columns.map((col, colIndex) => (
-                      <td key={colIndex} className={cn("p-6", col.cellClassName)}>
+                      <td
+                        key={colIndex}
+                        className={cn("p-6", col.cellClassName)}
+                      >
                         {col.render
                           ? col.render(item, isExpanded)
                           : col.accessorKey
@@ -65,7 +71,7 @@ export const DataTable = <T extends { id: string | number }>({
                       </td>
                     ))}
                   </tr>
-                  
+
                   {isExpanded && renderSubComponent && (
                     <tr className="bg-white/2">
                       <td
@@ -81,7 +87,10 @@ export const DataTable = <T extends { id: string | number }>({
             })
           ) : (
             <tr>
-              <td colSpan={columns.length} className="p-10 text-center text-white/20 italic">
+              <td
+                colSpan={columns.length}
+                className="p-10 text-center text-white/20 italic"
+              >
                 Brak rekordów do wyświetlenia
               </td>
             </tr>
