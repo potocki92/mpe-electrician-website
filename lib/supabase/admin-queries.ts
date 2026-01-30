@@ -42,7 +42,21 @@ export const updateLeadStatus = async (id: string, status: string) => {
     .from("leads")
     .update({ status })
     .eq("id", id)
-    .select(); 
+    .select();
 
   if (error) throw error;
 };
+
+export async function deleteLead(id: string) {
+  const supabase = createClient();
+  const { error } = await supabase
+    .from("leads") // upewnij się, że nazwa tabeli się zgadza
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    console.error("Błąd podczas usuwania:", error);
+    throw error;
+  }
+  return true;
+}
