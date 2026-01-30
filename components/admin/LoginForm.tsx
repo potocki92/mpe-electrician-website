@@ -1,5 +1,6 @@
+// components/admin/LoginForm.tsx
 "use client";
-import React from "react";
+import React, { useState } from "react"; // Dodajemy useState
 import { Lock, Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,24 +8,21 @@ import Link from "next/link";
 import { Brand } from "../brand";
 
 interface LoginFormProps {
-  password: string;
-  setPassword: (val: string) => void;
-  showPassword: boolean;
-  setShowPassword: (val: boolean) => void;
   error: string;
   isLoading: boolean;
-  onLogin: (e: React.FormEvent) => void;
+  onLogin: (password: string) => void;
 }
 
-export function LoginForm({
-  password,
-  setPassword,
-  showPassword,
-  setShowPassword,
-  error,
-  isLoading,
-  onLogin,
-}: LoginFormProps) {
+export function LoginForm({ error, isLoading, onLogin }: LoginFormProps) {
+  // Stan przeniesiony z AdminPage do wewnątrz komponentu
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onLogin(password);
+  };
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md">
@@ -33,32 +31,26 @@ export function LoginForm({
           <h1 className="text-2xl font-bold text-foreground">
             Panel Administracyjny
           </h1>
-          <p className="text-muted-foreground">MPE Instalacje Elektryczne</p>
         </div>
 
         <form
-          onSubmit={onLogin}
+          onSubmit={handleSubmit}
           className="bg-card border border-border rounded-2xl p-6 space-y-4"
         >
           <div className="space-y-2">
-            <p className="text-xs text-muted-foreground text-center">
-              Zaloguj jako:{" "}
-              <span className="font-semibold text-primary">
-                mateusz.potocki92@gmail.com
-              </span>
-            </p>
+            <label className="text-sm font-medium">Hasło</label>
             <div className="relative">
               <Input
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Wprowadź hasło administratora"
-                className="bg-background border-border pr-10"
+                placeholder="Wprowadź hasło"
+                className="bg-background pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
               >
                 {showPassword ? (
                   <EyeOff className="w-4 h-4" />
@@ -75,21 +67,20 @@ export function LoginForm({
 
           <Button
             type="submit"
-            className="relative z-10 cursor-pointer w-full"
-            disabled={isLoading}
+            className="w-full"
+            disabled={isLoading || !password}
           >
             <Lock className="w-4 h-4 mr-2" />
             {isLoading ? "Logowanie..." : "Zaloguj"}
           </Button>
         </form>
 
-        <div className="relative z-10 text-center mt-6">
+        <div className="text-center mt-6">
           <Link
             href="/"
-            className="text-sm text-muted-foreground hover:text-primary transition-colors"
+            className="text-sm text-muted-foreground hover:text-primary"
           >
-            <ArrowLeft className="w-4 h-4 inline mr-1" />
-            Powrót do strony głównej
+            <ArrowLeft className="w-4 h-4 inline mr-1" /> Powrót do strony
           </Link>
         </div>
       </div>
