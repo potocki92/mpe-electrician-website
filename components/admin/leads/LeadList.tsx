@@ -1,28 +1,51 @@
 "use client";
 import { useState } from "react";
-import { getLeadColumns } from "./LeadTableConfig";
 import { Lead } from "@/types/types";
-import { Eye, FileDown, Paperclip } from "lucide-react";
+import {
+  Eye,
+  FileDown,
+  Paperclip,
+  Archive,
+  RefreshCcw,
+  Mail,
+  Phone,
+  Calendar,
+  Edit3,
+  Tags,
+  Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DataTable } from "@/components/dataTables";
+import { Badge } from "@/components/ui/badge";
+import { GenericMobileList } from "@/components/genericMobileList/GenericMobileList";
+import { LeadStatusSelect } from "./LeadStatusSelect";
+import { cn } from "@/lib/utils";
 
-export function LeadList({
-  leads,
-  onStatusChange,
-}: {
+interface LeadListProps {
   leads: Lead[];
   onStatusChange: (id: string, status: string) => Promise<void>;
-}) {
+  onEdit?: (lead: Lead) => void;
+  onDelete?: (id: string) => Promise<void>; // Dodajemy obsługę usuwania
+}
+
+export const LeadList = ({ leads, onStatusChange, onEdit, onDelete }: LeadListProps) => {
   const [view, setView] = useState<"active" | "archived">("active");
 
   const filteredLeads = leads.filter((l) =>
     view === "active" ? l.status !== "archived" : l.status === "archived",
   );
 
-  const columns = getLeadColumns(onStatusChange, view === "archived");
+  const formatDate = (dateString: string) => {
+    if (!dateString) return "-";
+    return new Date(dateString).toLocaleDateString("pl-PL", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
 
   return (
     <div className="space-y-4">
+      {/* Przełącznik Widoku */}
       <div className="flex bg-muted/20 p-1 rounded-lg w-fit border border-white/5">
         <Button
           variant={view === "active" ? "secondary" : "ghost"}
@@ -40,83 +63,134 @@ export function LeadList({
         </Button>
       </div>
 
-      <DataTable className="block">
-        <DataTable.Table>
-          <DataTable.Head columns={columns} />
-          <DataTable.Body>
-            <DataTable.Rows
-            expandMode="overlay"
-              data={filteredLeads}
-              columns={columns}
-              renderSubComponent={(lead) => (
-                <div className="relative p-8 bg-[#0f0f0f]/50 border-y border-white/5 overflow-hidden">
-                  <div className="absolute top-0 right-0 w-64 h-64 bg-yellow-500/3 blur-[50px] -z-10" />
-
-                  <div className="flex flex-col lg:flex-row gap-8 items-start max-w-7-xl mx-auto">
-
-                    <div className="flex-1 space-y-2 max-w-2xl">
-                      <div className="flex items-center gap-2 text-yellow-500/40">
-                        <div className="h-1px w-4 bg-yellow-500/30" />
-                        <span className="text-[9px] font-black uppercase tracking-[0.15em]">
-                          Treść zapytania
-                        </span>
-                      </div>
-                      <p className="text-sm text-white/70 leading-relaxed font-light pl-4 border-l border-white/10 italic">
-                        {lead.message ||
-                          "Klient nie przesłał dodatkowej wiadomości."}
-                      </p>
-                    </div>
-
-                    {lead.file_url && (
-                      <div className="shrink-0 w-full lg:w-64">
-                        <div className="p-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
-                          <div className="flex items-center gap-2 mb-3">
-                            <Paperclip className="w-3 h-3 text-blue-400/70" />
-                            <span className="text-[9px] font-bold text-white/40 uppercase tracking-tight">
-                              Plik klienta
-                            </span>
-                          </div>
-
-                          <div className="space-y-2">
-                            <div className="text-[11px] text-white/60 truncate bg-black/20 px-2 py-1.5 rounded-md border border-white/5">
-                              {lead.file_url.split("/").pop()}
-                            </div>
-
-                            <div className="flex gap-1.5">
-                              <Button
-                                variant="ghost"
-                                className="flex-1 h-7 text-[10px] bg-white/5 text-white/80 rounded-lg gap-1"
-                                asChild
-                              >
-                                <a
-                                  href={lead.file_url}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                >
-                                  <Eye className="w-3 h-3" /> Podgląd
-                                </a>
-                              </Button>
-
-                              <Button
-                                className="flex-1 h-7 text-[10px] bg-yellow-600/80 hover:bg-yellow-600 text-white rounded-lg gap-1"
-                                asChild
-                              >
-                                <a href={lead.file_url} download>
-                                  <FileDown className="w-3 h-3" /> Pobierz
-                                </a>
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
+      {/* --- MOBILE VIEW (Z pełną funkcjonalnością) --- */}
+      <GenericMobileList
+        data={filteredLeads}
+        headerLabels={{ left: "Dane Klienta", right: "Data" }}
+        renderMain={(lead) => {
+          const isNew = lead.status === "new" || lead.status === "pending";
+          return (
+            <div className="relative space-y-1">
+              {isNew && (
+                <div className="absolute -left-3 top-1 flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-yellow-500"></span>
                 </div>
               )}
-            />
-          </DataTable.Body>
-        </DataTable.Table>
-      </DataTable>
+              <div className={cn("font-bold text-sm", isNew ? "text-yellow-500" : "text-white/90")}>
+                {lead.name}
+              </div>
+              <div className="flex flex-col gap-0.5 text-xs text-white/50">
+                <div className="flex items-center gap-1.5 italic">
+                  <Mail className="w-3 h-3" />
+                  <span className="truncate max-w-[150px]">{lead.email}</span>
+                </div>
+              </div>
+            </div>
+          );
+        }}
+        renderSecondary={(lead) => (
+          <div className="flex flex-col items-end gap-1 text-[10px] text-white/30">
+            <div className="flex items-center gap-1">
+              <Calendar className="w-3 h-3" />
+              {formatDate(lead.created_at)}
+            </div>
+            {lead.file_url && <Paperclip className="w-3 h-3 text-blue-400" />}
+          </div>
+        )}
+        renderActions={(lead) => (
+          <div className="flex flex-wrap items-center justify-between gap-2 w-full mt-2 pt-2 border-t border-white/5">
+            <div onClick={(e) => e.stopPropagation()}>
+              <LeadStatusSelect
+                status={lead.status}
+                onStatusChange={(newStatus) => onStatusChange(lead.id, newStatus)}
+              />
+            </div>
+            <div className="flex items-center gap-1">
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-8 w-8 p-0 text-white/60 hover:text-yellow-500"
+                onClick={(e) => { e.stopPropagation(); onEdit?.(lead); }}
+              >
+                <Edit3 className="w-4 h-4" />
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-8 w-8 p-0 text-white/60 hover:text-red-500"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if(confirm("Usunąć to zgłoszenie permanentnie?")) onDelete?.(lead.id);
+                }}
+              >
+                <Trash2 className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        )}
+        renderExpanded={(lead) => <LeadDetailsCard lead={lead} isMobile />}
+      />
+    </div>
+  );
+};
+
+// --- PRZYWRÓCONA KARTA SZCZEGÓŁÓW (Wiadomość + Pliki) ---
+function LeadDetailsCard({ lead, isMobile = false }: { lead: Lead; isMobile?: boolean }) {
+  return (
+    <div className={cn(
+      "relative bg-[#0f0f0f]/80 border-y border-white/5 overflow-hidden p-6 mt-2 rounded-xl",
+      (lead.status === 'new' || lead.status === 'pending') && "border-yellow-500/20 shadow-[inset_0_0_20px_rgba(234,179,8,0.05)]"
+    )}>
+      <div className="flex flex-col gap-6 w-full">
+        {/* Usługi */}
+        {lead.service_type && lead.service_type.length > 0 && (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-blue-400/60">
+              <Tags className="w-3 h-3" />
+              <span className="text-[9px] font-black uppercase tracking-widest">Usługi</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {lead.service_type.map((s, i) => (
+                <Badge key={i} variant="outline" className="bg-white/5 border-white/10 text-[10px]">{s}</Badge>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Treść wiadomości */}
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-yellow-500/60">
+            <div className="h-px w-4 bg-yellow-500/30" />
+            <span className="text-[9px] font-black uppercase tracking-widest">Wiadomość</span>
+          </div>
+          <p className="text-sm text-white/80 leading-relaxed pl-4 border-l border-white/10 italic">
+            {lead.message || "Brak treści."}
+          </p>
+        </div>
+
+        {/* Plik / Załącznik */}
+        {lead.file_url && (
+          <div className="pt-4 border-t border-white/5">
+            <div className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/10">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-blue-500/10 rounded-md">
+                  <Paperclip className="w-4 h-4 text-blue-400" />
+                </div>
+                <span className="text-[10px] font-bold text-white/40 uppercase">Dokumentacja / Zdjęcie</span>
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" variant="ghost" className="h-8 text-[10px]" asChild>
+                  <a href={lead.file_url} target="_blank" rel="noreferrer"><Eye className="w-3 h-3 mr-1" /> Podgląd</a>
+                </Button>
+                <Button size="sm" className="h-8 text-[10px] bg-yellow-600 hover:bg-yellow-500" asChild>
+                  <a href={lead.file_url} download><FileDown className="w-3 h-3 mr-1" /> Pobierz</a>
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
