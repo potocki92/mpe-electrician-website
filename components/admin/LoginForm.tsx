@@ -3,8 +3,8 @@ import React from "react";
 import { Lock, Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Avatar } from "@/components/brand";
 import Link from "next/link";
+import { Brand } from "../brand";
 
 interface LoginFormProps {
   password: string;
@@ -29,7 +29,7 @@ export function LoginForm({
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <Avatar />
+          <Brand />
           <h1 className="text-2xl font-bold text-foreground">
             Panel Administracyjny
           </h1>
