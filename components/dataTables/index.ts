@@ -1,12 +1,13 @@
-import { DataTableRoot } from "./DataTableRoot";
-import { DataTableTable } from "./DataTableTable";
-import { DataTableBody } from "./DataTableBody";
-import { DataTableController } from "./DataTableController";
-import { TableHead } from "./TableHeader";
 
-export const DataTable = Object.assign(DataTableRoot, {
-  Table: DataTableTable,
+import { TableHead } from "./TableHeader";
+import { TableData } from "./TableData";
+import { TableDataRoot } from "./TableDataRoot";
+import { TableDataBody } from "./TableDataBody";
+import { TableDataController } from "./TableDataController";
+
+export const DataTable = Object.assign(TableDataRoot, {
+  Table: TableData,
   Head: TableHead,
-  Body: DataTableBody,
-  Rows: DataTableController,
+  Body: TableDataBody,
+  Rows: TableDataController,
 });
