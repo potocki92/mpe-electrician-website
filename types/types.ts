@@ -86,3 +86,10 @@ export type ColumnDef<T> = {
   className?: string;
   cellClassName?: string;
 };
+
+export interface NavLinkProps {
+  id: string;
+  label: string;
+  className?: string;
+  isMobile?: boolean;
+}
