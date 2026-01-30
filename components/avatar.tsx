@@ -8,19 +8,16 @@ export const Avatar = () => {
         <div className="absolute inset-0 blur-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         <div>
           <Image
-            src="/images/logo.png"
+            src="/images/brand.png"
             alt="MPE"
-            width={40}
-            height={40}
+            width={30}
+            height={30}
             className="transition-all duration-300"
           />
         </div>
       </div>
 
       <div className="flex gap-1.5 items-center">
-        <span className="text-3xl font-extrabold tracking-tight text-primary font-sans">
-          MPE
-        </span>
         <div className="h-10 w-[1.5px] bg-primary/60 self-center" />
 
         <div className="flex text-left flex-col leading-[1.1]">
