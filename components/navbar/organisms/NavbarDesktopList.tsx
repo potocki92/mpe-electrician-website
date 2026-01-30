@@ -1,0 +1,20 @@
+import { NAVBAR_LINKS } from "@/constants/navbar";
+import { NavbarLink } from "@/components/navbar/atoms";
+import { useNavbarActions } from "@/hooks/useNavbarActions";
+
+export const NavbarDesktopList = () => {
+  const { handleSmoothScroll } = useNavbarActions();
+
+  return (
+    <div className="hidden md:flex items-center gap-8">
+      {NAVBAR_LINKS.map((link) => (
+        <NavbarLink
+          key={link.id}
+          href={`#${link.id}`}
+          {...link}
+          onClick={handleSmoothScroll(link.id)}
+        />
+      ))}
+    </div>
+  );
+};
