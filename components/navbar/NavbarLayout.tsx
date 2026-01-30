@@ -10,13 +10,15 @@ import {
   NavbarMenuToggle,
 } from "@/components/navbar/molecules";
 import { useNavbarActions } from "@/hooks/useNavbarActions";
+import { useIsMobile } from "@/hooks/useIsMobile";
 export const NavbarLayout = () => {
-  const { isScrolled } = useNavbar();
+  const { isScrolled, isMobileMenuOpen } = useNavbar();
   const { handleSmoothScroll } = useNavbarActions();
+  const isMobile = useIsMobile();
   return (
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
+        isScrolled || isMobileMenuOpen
           ? "bg-background/70 backdrop-blur-xl border-b border-border/50 shadow-lg shadow-black/5"
           : "bg-transparent"
       }`}
@@ -31,7 +33,7 @@ export const NavbarLayout = () => {
           </div>
         </div>
       </div>
-      <NavbarMobileDrawer />
+      {isMobile && isMobileMenuOpen && <NavbarMobileDrawer />}
     </nav>
   );
 };
