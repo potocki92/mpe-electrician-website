@@ -1,15 +1,18 @@
 "use client";
 import { useNavbar } from "@/hooks/useNavbar";
+import { NavbarLogo } from "@/components/navbar/atoms";
+import {
+  NavbarDesktopList,
+  NavbarMobileDrawer,
+} from "@/components/navbar/organisms";
 import {
   NavbarContactButton,
-  NavbarDesktopList,
-  NavbarLogo,
   NavbarMenuToggle,
-  NavbarMobileDrawer,
-} from "@/components/navbar";
-
+} from "@/components/navbar/molecules";
+import { useNavbarActions } from "@/hooks/useNavbarActions";
 export const NavbarLayout = () => {
   const { isScrolled } = useNavbar();
+  const { handleSmoothScroll } = useNavbarActions();
   return (
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
@@ -20,7 +23,7 @@ export const NavbarLayout = () => {
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20">
-          <NavbarLogo />
+          <NavbarLogo onClick={handleSmoothScroll("/")} />
           <NavbarDesktopList />
           <div className="z-10 flex items-center gap-3">
             <NavbarContactButton />
