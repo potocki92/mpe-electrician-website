@@ -1,8 +1,8 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
-import { Unlock, ArrowLeft } from "lucide-react";
+import { Unlock, ArrowLeft, LogOut, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Brand } from "../brand";
 
 interface AdminHeaderProps {
   onLogout: () => void;
@@ -10,30 +10,42 @@ interface AdminHeaderProps {
 
 export function AdminHeader({ onLogout }: AdminHeaderProps) {
   return (
-    <header className="sticky top-0 z-50 bg-card/80 backdrop-blur-xl border-b border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Image src="/images/logo.png" alt="MPE" width={40} height={40} />
-          <div>
-            <h1 className="text-lg font-bold text-foreground flex items-center gap-2">
-              <Unlock className="w-5 h-5 text-primary" />
-              Panel Administracyjny
-            </h1>
+    <header className="sticky top-0 z-50 bg-card/80 backdrop-blur-xl border-b border-white/5">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+        {/* Lewa strona: Brand i Tytuł */}
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="shrink-0 scale-90 sm:scale-100 origin-left">
+            <Brand />
           </div>
+          <div className="hidden xs:block h-8 w-[1px] bg-white/10 mx-1" />
+          <h1 className="text-sm sm:text-lg font-bold text-foreground flex items-center gap-2 truncate">
+            <Unlock className="w-4 h-4 text-primary shrink-0" />
+            <span className="hidden sm:inline">Panel Administracyjny</span>
+            <span className="sm:hidden">Admin</span>
+          </h1>
         </div>
-        <div className="flex items-center gap-3">
+
+        {/* Prawa strona: Akcje */}
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <Link href="/">
-            <Button variant="ghost" size="sm" className="cursor-pointer">
-              <ArrowLeft className="w-4 h-4 mr-2" /> Strona główna
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-9 px-2 sm:px-3 text-white/70 hover:text-white"
+            >
+              <Home className="w-4 h-4 sm:mr-2" />
+              <span className="hidden sm:inline text-xs">Strona główna</span>
             </Button>
           </Link>
+
           <Button
             variant="outline"
             size="sm"
             onClick={onLogout}
-            className="cursor-pointer"
+            className="h-9 px-2 sm:px-4 border-white/10 bg-white/5 hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/20 transition-colors"
           >
-            Wyloguj
+            <LogOut className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline text-xs">Wyloguj</span>
           </Button>
         </div>
       </div>
