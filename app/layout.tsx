@@ -64,8 +64,8 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: "/images/logo.png",
-    apple: "/images/logo.png",
+    icon: "/images/brand.png",
+    apple: "/images/brand.png",
   },
 };
 
@@ -78,7 +78,7 @@ export default function RootLayout({
     "@context": "https://schema.org",
     "@type": "Electrician",
     name: "MPE Instalacje Elektryczne",
-    image: `${process.env.URL!}/logo.png"`,
+    image: `${process.env.URL!}/brand.png"`,
     url: process.env.URL!,
     telephone: "+48XXXXXXXXX",
     address: {
