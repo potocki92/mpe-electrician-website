@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { HeroHeading } from "../atoms/HeroHeading";
-import { ArrowRight, MapPin } from "lucide-react"; // Opcjonalnie: ikony dodają profesjonalizmu
+import { HeroHeading } from "@/components/hero/atoms";
+import { ArrowRight, MapPin } from "lucide-react";
 
 interface HeroContentProps {
   onActionClick: () => void;
@@ -8,7 +8,6 @@ interface HeroContentProps {
 
 export const HeroContent = ({ onActionClick }: HeroContentProps) => (
   <header className="max-w-3xl w-full flex flex-col items-start text-left gap-8 md:gap-10">
-    
     <div className="space-y-6">
       <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-yellow-500 text-xs md:text-sm font-bold uppercase tracking-wider">
         <MapPin className="w-3 h-3 md:w-4 md:h-4" />
@@ -35,8 +34,9 @@ export const HeroContent = ({ onActionClick }: HeroContentProps) => (
           Niemiecka precyzja (Normy VDE)
         </p>
         <p className="text-sm md:text-lg text-zinc-300 font-normal leading-relaxed">
-          Gwarantuję porządek w rozdzielnicy i najwyższe standardy bezpieczeństwa. 
-          Twój dom zasługuje na instalację, o którą nie będziesz musiał się martwić przez lata.
+          Gwarantuję porządek w rozdzielnicy i najwyższe standardy
+          bezpieczeństwa. Twój dom zasługuje na instalację, o którą nie będziesz
+          musiał się martwić przez lata.
         </p>
       </div>
     </div>
