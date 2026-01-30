@@ -87,9 +87,10 @@ export type ColumnDef<T> = {
   cellClassName?: string;
 };
 
-export interface NavLinkProps {
-  id: string;
+export interface NavbarLinkProps {
+  href: string;
   label: string;
+  variant?: "desktop" | "mobile";
   className?: string;
-  isMobile?: boolean;
+  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }
