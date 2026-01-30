@@ -1,6 +1,11 @@
-import { Button } from "@/components/ui/button";
-import { HeroHeading } from "@/components/hero/atoms";
-import { ArrowRight, MapPin } from "lucide-react";
+import {
+  HeroAccentText,
+  HeroCta,
+  HeroDescription,
+  HeroEyebrow,
+  HeroHeading,
+  HeroLocationBadge,
+} from "@/components/hero/atoms";
 import { HERO_CONTENT } from "@/constants/hero";
 
 interface HeroContentProps {
@@ -10,50 +15,27 @@ interface HeroContentProps {
 export const HeroContent = ({ onActionClick }: HeroContentProps) => (
   <header className="max-w-3xl w-full flex flex-col items-start text-left gap-8 md:gap-10">
     <div className="space-y-6">
-      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-yellow-500 text-xs md:text-sm font-bold uppercase tracking-wider">
-        <MapPin className="w-3 h-3 md:w-4 md:h-4" />
-        {HERO_CONTENT.location}
-      </div>
-
+      <HeroLocationBadge>{HERO_CONTENT.location}</HeroLocationBadge>
       <HeroHeading>
         {HERO_CONTENT.titleMain}
         <span className="block text-yellow-500 mt-2">
           {HERO_CONTENT.titleAccent}
         </span>
       </HeroHeading>
-
-      <div className="border-l-4 border-yellow-500 pl-4 md:pl-6 ml-1">
-        <p className="text-lg md:text-2xl text-white/90 font-medium leading-relaxed">
-          {HERO_CONTENT.descriptionMain}
-        </p>
-      </div>
+      <HeroAccentText>{HERO_CONTENT.descriptionMain}</HeroAccentText>
     </div>
 
     <div className="space-y-6 max-w-xl">
       <div className="space-y-3">
-        <p className="text-xs md:text-sm text-yellow-500 font-bold uppercase tracking-[0.2em] opacity-90">
-          {HERO_CONTENT.badgeText}
-        </p>
-        <p className="text-sm md:text-lg text-zinc-300 font-normal leading-relaxed">
-          {HERO_CONTENT.descriptionSub}
-        </p>
+        <HeroEyebrow>{HERO_CONTENT.badgeText}</HeroEyebrow>
+        <HeroDescription>{HERO_CONTENT.descriptionSub}</HeroDescription>
       </div>
     </div>
 
-    <div className="w-full sm:w-auto pt-2">
-      <Button
-        aria-label={HERO_CONTENT.ctaText}
-        onClick={onActionClick}
-        className="group relative w-full sm:w-auto h-14 sm:h-16 px-8 text-base sm:text-lg font-bold bg-yellow-500 text-black hover:bg-yellow-400 rounded-xl transition-all shadow-[0_0_20px_-5px_rgba(234,179,8,0.4)] hover:shadow-[0_0_30px_-5px_rgba(234,179,8,0.6)] active:scale-[0.98]"
-      >
-        <span className="flex items-center justify-center gap-3">
-          {HERO_CONTENT.ctaText}
-          <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-        </span>
-      </Button>
-      <p className="mt-3 text-xs text-zinc-500 text-center sm:text-left pl-1">
-        {HERO_CONTENT.ctaSubText}
-      </p>
-    </div>
+    <HeroCta
+      label={HERO_CONTENT.ctaText}
+      subLabel={HERO_CONTENT.ctaSubText}
+      onClick={onActionClick}
+    />
   </header>
 );
