@@ -1,7 +1,7 @@
 "use client";
 
 import { useNavbar } from "@/hooks/useNavbar";
-import { Avatar } from "../avatar";
+import { Brand } from "../brand";
 
 export const NavbarLogo = () => {
   const { closeMobileMenu } = useNavbar();
@@ -14,7 +14,7 @@ export const NavbarLogo = () => {
       }}
       className="flex items-center gap-2 sm:gap-3 group shrink-0"
     >
-      <Avatar />
+      <Brand />
     </button>
   );
 };
