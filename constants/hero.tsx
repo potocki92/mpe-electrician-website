@@ -17,3 +17,15 @@ export const HERO_STATS = [
     label: "Bezpieczeństwa",
   },
 ];
+
+export const HERO_CONTENT = {
+  location: "Jelenia Góra • Bolesławiec",
+  titleMain: "Instalacje Elektryczne",
+  titleAccent: "w Domach Jednorodzinnych",
+  descriptionMain: "Kompleksowe Wykonawstwo • Pomiary • Modernizacje",
+  badgeText: "Niemiecka precyzja (Normy VDE)",
+  descriptionSub:
+    "Gwarantuję porządek w rozdzielnicy i najwyższe standardy bezpieczeństwa. Twój dom zasługuje na instalację, o którą nie będziesz musiał się martwić przez lata.",
+  ctaText: "Darmowa wycena",
+  ctaSubText: "Bez zobowiązań • Odpowiedź w 24h",
+};
