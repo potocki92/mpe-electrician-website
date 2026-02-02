@@ -1,9 +1,9 @@
 import { SectionHeaderContent } from "@/types/types";
 
 export const CONTACT_CONTENT: SectionHeaderContent = {
-  badge: "Rezerwacja",
-  title: "Odbierz bezpłatną ",
-  highlightedWord: "wycenę instalacji",
+  badge: "Kontakt",
+  title: "Zaprojektujmy Twoją ",
+  highlightedWord: "oszczędną instalację",
   description:
-    "Wypełnij formularz, a skontaktuję się z Tobą w ciągu 24 godzin.",
+    "Odpowiedz na kilka pytań, a przygotuję dla Ciebie darmową i niezobowiązującą wycenę w 24h.",
 };
