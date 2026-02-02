@@ -1,31 +1,35 @@
-import { ShieldCheck, Zap, Wand2 } from "lucide-react";
-
 export const ABOUT_CONTENT = {
   header: {
-    badge: "Dlaczego warto?",
-    title: "Bezpieczne Instalacje Elektryczne",
-    highlightedWord: "Instalacje",
+    badge: "Profesjonalne Usługi Elektryczne",
+    title: "Standard Wykonania i Bezpieczeństwo Instalacji",
+    highlightedWord: "Standard",
     description:
-      "Zapewniam profesjonalne wsparcie elektryczne we Wrocławiu i okolicach. Moim priorytetem jest Twoje bezpieczeństwo oraz estetyka wykonania każdej usługi.",
+      "Dostarczam kompleksowe rozwiązania elektroinstalacyjne w Bolesławcu i okolicach, łącząc wieloletnie doświadczenie z nowoczesną technologią. Moje realizacje to gwarancja bezawaryjności i pełnej zgodności z normami PN-EN.",
   },
   items: [
     {
-      icon: ShieldCheck,
-      title: "Pomiary i Odbiory",
+      iconPath: "/images/dokumentacja.png",
+      title: "Dokumentacja i Odbiory",
       description:
-        "Wykonuję pełne pomiary elektryczne oraz protokoły niezbędne do ubezpieczenia domu lub odbioru budynku przez nadzór.",
+        "Przygotowuję pełną dokumentację powykonawczą oraz protokoły pomiarowe niezbędne do ubezpieczenia nieruchomości i odbiorów budowlanych.",
     },
     {
-      icon: Zap,
-      title: "Szybki Serwis i Awarie",
+      iconPath: "/images/terminowosc.png",
+      title: "Gwarancja Terminowości",
       description:
-        "Od wymiany bezpieczników po modernizację starych rozdzielnic. Reaguję sprawnie, dbając o ciągłość zasilania w Twoim domu.",
+        "Szanuję Twój czas. Każdy etap prac realizowany jest zgodnie z ustalonym harmonogramem, przy zachowaniu najwyższej dyscypliny pracy.",
     },
     {
-      icon: Wand2,
-      title: "Estetyka i Porządek",
+      iconPath: "/images/wycena.png",
+      title: "Transparentna Wycena",
       description:
-        "Pracuję z użyciem odkurzacza przemysłowego, minimalizując pył. Instalacje prowadzę starannie, abyś nie musiał martwić się o wykończenie.",
+        "Otrzymasz szczegółowy kosztorys bez ukrytych opłat. Doradzam w doborze optymalnych materiałów, łącząc jakość z efektywnością kosztową.",
+    },
+    {
+      iconPath: "/images/estetyka.png",
+      title: "Czysty Montaż",
+      description:
+        "Prace prowadzimy w systemie bezpyłowym z użyciem profesjonalnych odciągów przemysłowych. Estetyka instalacji jest dla nas równie ważna, co jej sprawność.",
     },
   ],
 };
