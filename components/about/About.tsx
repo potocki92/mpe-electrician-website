@@ -20,7 +20,7 @@ export const About = () => {
         </Section.Description>
       </Section.Header>
 
-      <Section.Body className="max-w-6xl grid grid-cols-1 md:grid-cols-3 gap-6">
+      <Section.Body className="max-w-7xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {ABOUT_CONTENT.items.map((feature, index) => (
           <AboutCard
             key={feature.title}
