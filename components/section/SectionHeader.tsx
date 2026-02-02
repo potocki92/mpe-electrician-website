@@ -9,7 +9,10 @@ interface SectionHeaderProps {
 export const SectionHeader = ({ children, className }: SectionHeaderProps) => {
   return (
     <div
-      className={cn("text-center mb-12 flex flex-col items-center", className)}
+      className={cn(
+        "text-center m-12 mt-0 flex flex-col items-center",
+        className,
+      )}
     >
       {children}
     </div>
