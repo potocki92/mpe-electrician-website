@@ -19,7 +19,7 @@ export const Hero = () => {
         <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 flex flex-col items-start sm:pt-20">
           <HeroContent onActionClick={handleScrollToContact} />
 
-          <div className="w-full mt-12 md:mt-8">
+          <div className="w-full">
             <HeroStats />
           </div>
         </div>
