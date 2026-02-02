@@ -30,6 +30,12 @@ export const UNITS_ARRAY = [
 ] as const;
 
 export type SERVICE_UNITS = (typeof UNITS_ARRAY)[number];
+export enum SERVICE_TYPE {
+  SINGLE = "single",
+  PACKAGE = "package",
+  COMPLEX = "complex",
+}
+
 export interface Service {
   id: string;
   title: string;
@@ -39,6 +45,8 @@ export interface Service {
   unit: SERVICE_UNITS;
   is_active: boolean;
   sort_order: number;
+  type: SERVICE_TYPE;
+  is_featured: boolean;
 }
 
 export interface TabConfig {
