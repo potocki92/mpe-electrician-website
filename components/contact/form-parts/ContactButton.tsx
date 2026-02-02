@@ -15,7 +15,7 @@ export const ContactButton = ({ isSubmitting }: { isSubmitting: boolean }) => {
         </span>
       ) : (
         <>
-          <Send className="w-5 h-5 mr-2" /> Wyślij wiadomość
+          <Send className="w-5 h-5 mr-2" /> Poproś o kosztorys w 24h
         </>
       )}
     </Button>
