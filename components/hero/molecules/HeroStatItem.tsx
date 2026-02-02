@@ -1,7 +1,7 @@
-import { ReactNode } from "react";
+import Image from "next/image";
 
 interface HeroStatItemProps {
-  icon: ReactNode;
+  icon: string;
   value: string;
   label: string;
 }
@@ -9,10 +9,16 @@ interface HeroStatItemProps {
 export const HeroStatItem = ({ icon, value, label }: HeroStatItemProps) => {
   return (
     <div className="flex items-center justify-start gap-4 px-6 py-5 group hover:bg-white/2 transition-colors h-full">
-      <div className="shrink-0 p-3 rounded-xl text-yellow-500 group-hover:scale-110 transition-transform duration-300">
-        {icon}
+      <div className="shrink-0 rounded-xl text-yellow-500 group-hover:scale-110 transition-transform duration-300">
+        <Image
+          width={64}
+          height={64}
+          className="stroke-[1.5]"
+          alt={value}
+          src={icon}
+        />
       </div>
-      
+
       <div className="flex flex-col justify-center min-w-0">
         <span className="text-[17px] font-bold tracking-tight text-white leading-tight truncate">
           {value}
