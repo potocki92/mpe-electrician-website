@@ -1,31 +1,32 @@
-import { ShieldCheck, CalendarCheck, Shield } from "lucide-react";
+import { ShieldCheck, HardHat, ReceiptText } from "lucide-react";
 
 export const HERO_STATS = [
   {
-    icon: <ShieldCheck className="w-10 h-10 text-yellow-500" />,
-    value: "100%",
-    label: "Precyzja VDE",
+    icon: <ShieldCheck className="w-8 h-8 stroke-[1.5]" />,
+    value: "Czysty Montaż",
+    label: "Bez pyłu i gruzu",
   },
   {
-    icon: <CalendarCheck className="w-10 h-10 text-yellow-500" />,
-    value: "+2 lata",
-    label: "DOŚWIADCZENIA",
+    icon: <HardHat className="w-8 h-8 stroke-[1.5]" />,
+    value: "Uprawnienia SEP",
+    label: "Eksploatacja i Dozór",
   },
   {
-    icon: <Shield className="w-10 h-10 text-yellow-500" />,
-    value: "Gwarancja",
-    label: "Bezpieczeństwa",
+    icon: <ReceiptText className="w-8 h-8 stroke-[1.5]"/>,
+    value: "Pełna Gwarancja",
+    label: "Faktura i ubezpieczenie",
   },
 ];
 
 export const HERO_CONTENT = {
-  location: "Jelenia Góra • Bolesławiec",
-  titleMain: "Instalacje Elektryczne",
-  titleAccent: "w Domach Jednorodzinnych",
-  descriptionMain: "Kompleksowe Wykonawstwo • Pomiary • Modernizacje",
-  badgeText: "Niemiecka precyzja (Normy VDE)",
+  location: "Jelenia Góra • Bolesławiec • Okolice",
+  titleMain: "Nowoczesne Instalacje",
+  titleAccent: "Dla Twojego Domu",
+  descriptionMain:
+    "Kompleksowe Wykonawstwo • Inteligentne Rozwiązania • Pomiary",
+  badgeText: "Standardy 2025 (Normy PN-HD 60364)",
   descriptionSub:
-    "Gwarantuję porządek w rozdzielnicy i najwyższe standardy bezpieczeństwa. Twój dom zasługuje na instalację, o którą nie będziesz musiał się martwić przez lata.",
-  ctaText: "Darmowa wycena",
-  ctaSubText: "Bez zobowiązań • Odpowiedź w 24h",
+    "Budujesz dom? Zadbaj o instalację, która będzie bezpieczna, estetyczna i gotowa na przyszłość. Gwarantuję czysty montaż i pełną dokumentację do odbioru budynku.",
+  ctaText: "Poproś o darmową wycenę",
+  ctaSubText: "Analiza projektu w 24h • Bez zobowiązań",
 };
