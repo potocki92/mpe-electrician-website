@@ -1,4 +1,6 @@
-import { Check, ChevronDown, X, Sparkles } from "lucide-react";
+"use client";
+
+import { Check, ChevronDown, X, Sparkles, Layers } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Popover,
@@ -14,48 +16,71 @@ export function ContactServiceSelect({
   toggleService,
   errors,
 }: ContactServiceSelectProps) {
+  // Rozdzielamy usługi na kategorie na podstawie pola 'type' z bazy danych
+  const packages = services.filter(
+    (s) => s.type === "package" || s.type === "complex"
+  );
+  const singleServices = services.filter(
+    (s) => s.type === "single" || !s.type
+  );
+
+  // Funkcja obsługująca wybór z logiką "tylko jeden pakiet"
+  const handleSelection = (title: string, isPackage: boolean) => {
+    if (isPackage) {
+      // Jeśli wybieramy pakiet, najpierw usuwamy wszystkie inne aktywne pakiety
+      packages.forEach(pkg => {
+        if (selectedServices.includes(pkg.title) && pkg.title !== title) {
+          toggleService(pkg.title);
+        }
+      });
+    }
+    toggleService(title);
+  };
+
   return (
     <div className="space-y-2">
       <label className="text-sm font-semibold text-white/70 block">
-        Wybrany zakres prac:
+        Wybierz zakres prac:
       </label>
+      
       <Popover>
         <PopoverTrigger asChild>
-          <div className="flex min-h-[55px] w-full items-center justify-between rounded-xl border border-white/10 bg-black/20 px-4 py-2 cursor-pointer hover:border-yellow-500/50 hover:bg-black/30 transition-all group">
+          <div className="flex min-h-[55px] w-full items-center justify-between rounded-xl border border-white/10 bg-black/20 px-4 py-2 cursor-pointer hover:border-yellow-500/50 hover:bg-black/30 transition-all group shadow-inner">
             <div className="flex flex-wrap gap-2">
               {selectedServices.length > 0 ? (
-                selectedServices.map((s) => {
-                  // Sprawdzamy czy to pakiet kompleksowy
-                  const isPackage =
-                    s.includes("KOMPLEKSOWO") || s.includes("PAKIET");
+                selectedServices.map((serviceTitle) => {
+                  const serviceObj = services.find(s => s.title === serviceTitle);
+                  const isPackage = serviceObj?.type === "package" || serviceObj?.type === "complex";
 
                   return (
                     <Badge
-                      key={s}
+                      key={serviceTitle}
                       className={cn(
-                        "font-bold border-none pl-2 pr-1 py-1 transition-colors",
+                        "font-bold border-none pl-2 pr-1 py-1 transition-all animate-in zoom-in-95",
                         isPackage
-                          ? "bg-blue-600 text-white hover:bg-blue-700" // Inny kolor dla pakietu
-                          : "bg-yellow-500 text-black hover:bg-yellow-600",
+                          ? "bg-blue-600 text-white shadow-[0_0_10px_rgba(37,99,235,0.3)]" 
+                          : "bg-yellow-500 text-black",
                       )}
                     >
                       <span className="flex items-center gap-1">
-                        {isPackage && <Sparkles className="w-3 h-3" />}
-                        {s}
+                        {(isPackage || serviceObj?.is_featured) && (
+                          <Sparkles className="w-3 h-3 animate-pulse" />
+                        )}
+                        {serviceTitle}
                       </span>
                       <X
-                        className="w-3 h-3 ml-1 cursor-pointer hover:scale-120 transition-transform"
+                        className="w-4 h-4 ml-1 cursor-pointer hover:scale-125 transition-transform p-0.5 rounded-full hover:bg-black/10"
                         onClick={(e) => {
                           e.stopPropagation();
-                          toggleService(s);
+                          toggleService(serviceTitle);
                         }}
                       />
                     </Badge>
                   );
                 })
               ) : (
-                <span className="text-white/30 text-sm">
-                  Wybierz usługi z listy lub kliknij w cennik powyżej...
+                <span className="text-white/30 text-sm italic">
+                  Kliknij, aby wybrać ofertę...
                 </span>
               )}
             </div>
@@ -63,35 +88,90 @@ export function ContactServiceSelect({
           </div>
         </PopoverTrigger>
 
-        <PopoverContent className="w-[--radix-popover-trigger-width] bg-[#121212] border-white/10 p-2 shadow-2xl backdrop-blur-xl">
-          <div className="max-h-64 overflow-y-auto custom-scrollbar space-y-1 text-white">
-            <p className="px-3 py-2 text-[10px] uppercase font-black text-white/30 tracking-widest">
-              Dostępne usługi jednostkowe
-            </p>
-            {services.map((s) => {
-              const isSelected = selectedServices.includes(s.title);
-              return (
-                <div
-                  key={s.id}
-                  onClick={() => toggleService(s.title)}
-                  className={cn(
-                    "flex items-center justify-between p-3 rounded-lg text-sm cursor-pointer transition-all border border-transparent",
-                    isSelected
-                      ? "bg-yellow-500/10 text-yellow-500 border-yellow-500/20 font-medium"
-                      : "text-white/60 hover:bg-white/5 hover:text-white",
-                  )}
-                >
-                  <span>{s.title}</span>
-                  {isSelected && <Check className="w-4 h-4" />}
-                </div>
-              );
-            })}
+        <PopoverContent 
+  className="w-[--radix-popover-trigger-width] bg-[#0F0F0F] border-white/10 p-2 shadow-2xl backdrop-blur-2xl rounded-xl z-[9999]"
+  align="start"
+>
+  {/* Usunięto max-h i overflow-y-auto, dodano h-auto */}
+  <div className="h-auto space-y-4 p-1 text-white">
+    
+    {/* SEKCJA PAKIETÓW */}
+    {packages.length > 0 && (
+      <div className="space-y-1">
+        <div className="px-3 py-2 flex items-center justify-between bg-blue-400/5 rounded-t-lg">
+          <p className="text-[10px] uppercase font-black text-blue-400 tracking-widest flex items-center gap-2">
+            <Sparkles className="w-3 h-3" /> Rekomendowane Pakiety
+          </p>
+          <span className="text-[9px] text-blue-400/50 italic">Wybierz jeden</span>
+        </div>
+        {packages.map((s) => {
+          const isSelected = selectedServices.includes(s.title);
+          return (
+            <div
+              key={s.id}
+              onClick={() => handleSelection(s.title, true)}
+              className={cn(
+                "flex items-center justify-between p-3 rounded-lg text-sm cursor-pointer transition-all border group",
+                isSelected
+                  ? "bg-blue-600/20 text-blue-400 border-blue-600/30 font-bold"
+                  : "text-white/80 border-transparent hover:bg-blue-600/10 hover:border-blue-600/20 hover:text-blue-400",
+              )}
+            >
+              <div className="flex flex-col">
+                <span>{s.title}</span>
+                {s.description && (
+                  <span className="text-[10px] text-white/40 font-normal group-hover:text-blue-400/60 leading-tight mt-0.5">
+                    {s.description}
+                  </span>
+                )}
+              </div>
+              <div className={cn(
+                "w-4 h-4 rounded-full border flex items-center justify-center transition-all",
+                isSelected ? "border-blue-400 bg-blue-400" : "border-white/20 group-hover:border-blue-400/50"
+              )}>
+                {isSelected && <Check className="w-3 h-3 text-black" />}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    )}
+
+    {/* SEKCJA USŁUG POJEDYNCZYCH */}
+    <div className="space-y-1">
+      <p className="px-3 py-2 text-[10px] uppercase font-black text-white/30 tracking-widest flex items-center gap-2 border-t border-white/5 pt-4">
+        <Layers className="w-3 h-3" /> Usługi jednostkowe
+      </p>
+      {singleServices.map((s) => {
+        const isSelected = selectedServices.includes(s.title);
+        return (
+          <div
+            key={s.id}
+            onClick={() => handleSelection(s.title, false)}
+            className={cn(
+              "flex items-center justify-between p-3 rounded-lg text-sm cursor-pointer transition-all border",
+              isSelected
+                ? "bg-yellow-500/10 text-yellow-500 border-yellow-500/20 font-medium"
+                : "text-white/60 border-transparent hover:bg-white/5 hover:text-white",
+            )}
+          >
+            <span>{s.title}</span>
+            <div className={cn(
+              "w-4 h-4 rounded border flex items-center justify-center transition-all",
+              isSelected ? "border-yellow-500 bg-yellow-500" : "border-white/20"
+            )}>
+              {isSelected && <Check className="w-3 h-3 text-black" />}
+            </div>
           </div>
-        </PopoverContent>
+        );
+      })}
+    </div>
+  </div>
+</PopoverContent>
       </Popover>
 
       {errors.serviceType && (
-        <p className="text-xs text-destructive mt-1 font-medium">
+        <p className="text-[11px] text-red-500 mt-1 font-medium animate-in fade-in slide-in-from-top-1">
           {errors.serviceType.message}
         </p>
       )}
