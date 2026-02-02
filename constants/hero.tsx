@@ -1,18 +1,16 @@
-import { ShieldCheck, HardHat, ReceiptText } from "lucide-react";
-
 export const HERO_STATS = [
   {
-    icon: <ShieldCheck className="w-8 h-8 stroke-[1.5]" />,
+    icon: "images/hero/czystosc_i_montaz.png",
     value: "Czysty Montaż",
     label: "Bez pyłu i gruzu",
   },
   {
-    icon: <HardHat className="w-8 h-8 stroke-[1.5]" />,
+    icon: "images/hero/uprawnienia_sep.png",
     value: "Uprawnienia SEP",
     label: "Eksploatacja i Dozór",
   },
   {
-    icon: <ReceiptText className="w-8 h-8 stroke-[1.5]"/>,
+    icon: "images/hero/gwarancja.png",
     value: "Pełna Gwarancja",
     label: "Faktura i ubezpieczenie",
   },
