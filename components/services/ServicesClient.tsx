@@ -8,6 +8,7 @@ import { SERVICE_CONTENT } from "@/constants/service";
 import { ServicesSummary } from "./ServicesSummary";
 import { useEffect } from "react";
 import { useState } from "react";
+import { ServicesComplexPackages } from "./ServicesComplexPackages";
 
 type ServiceProps = {
   services: Service[];
@@ -17,15 +18,10 @@ export const ServicesClient = ({ services }: ServiceProps) => {
   const [isDesktop, setIsDesktop] = useState<boolean | null>(null);
 
   useEffect(() => {
-    // Funkcja sprawdzająca szerokość
     const checkIsDesktop = () => {
-      setIsDesktop(window.innerWidth >= 768); // 768px to standardowy breakpoint 'md' w Tailwind
+      setIsDesktop(window.innerWidth >= 768);
     };
-
-    // Sprawdź przy montowaniu
     checkIsDesktop();
-
-    // Dodaj listener na zmianę rozmiaru okna
     window.addEventListener("resize", checkIsDesktop);
     return () => window.removeEventListener("resize", checkIsDesktop);
   }, []);
@@ -42,20 +38,30 @@ export const ServicesClient = ({ services }: ServiceProps) => {
           </Section.Description>
         </Section.Header>
         <Section.Body>
-          {isDesktop === true && (
-            <ServicesDesktopTable
-              services={services}
-              selectedServices={selectedServices}
-              toggleService={toggleService}
-            />
-          )}
-          {isDesktop === false && (
-            <ServicesMobileList
-              services={services}
-              selectedServices={selectedServices}
-              toggleService={toggleService}
-            />
-          )}
+          <ServicesComplexPackages />
+
+          <div className="my-12">
+            <div className="flex items-center gap-4 mb-12">
+              <div className="h-px bg-white/10 grow" />
+              <h3 className="text-white/50 uppercase tracking-widest text-[10px] font-black whitespace-nowrap">
+                Szczegółowy cennik usług jednostkowych
+              </h3>
+              <div className="h-px bg-white/10 grow" />
+            </div>
+            {isDesktop ? (
+              <ServicesDesktopTable
+                services={services}
+                selectedServices={selectedServices}
+                toggleService={toggleService}
+              />
+            ) : (
+              <ServicesMobileList
+                services={services}
+                selectedServices={selectedServices}
+                toggleService={toggleService}
+              />
+            )}
+          </div>
           {isDesktop !== null && (
             <ServicesSummary selectedCount={selectedServices.length} />
           )}
