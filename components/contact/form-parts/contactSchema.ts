@@ -8,4 +8,7 @@ export const contactFormSchema = z.object({
   preferredDate: z.date().optional(),
   message: z.string().optional(),
   file: z.any().optional(),
+  privacyPolicy: z.boolean().refine((val) => val === true, {
+    message: "Musisz zaakceptować politykę prywatności",
+  }),
 });
