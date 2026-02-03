@@ -1,5 +1,27 @@
-import { SectionHeaderContent } from "@/types/types";
+import { ContactStepConfig, SectionHeaderContent } from "@/types/types";
 
+export enum ContactStep {
+  SERVICES = 1,
+  DETAILS = 2,
+  CONTACT = 3,
+}
+export const CONTACT_STEPS_CONFIG: ContactStepConfig[] = [
+  {
+    step: ContactStep.SERVICES,
+    legend: "Wybór usług i terminu realizacji",
+    fields: ["serviceType", "preferredDate"],
+  },
+  {
+    step: ContactStep.DETAILS,
+    legend: "Szczegóły zgłoszenia i załączniki",
+    fields: ["message", "file"],
+  },
+  {
+    step: ContactStep.CONTACT,
+    legend: "Dane kontaktowe i zgody",
+    fields: ["name", "email", "phone", "privacyPolicy"],
+  },
+];
 export const CONTACT_CONTENT: SectionHeaderContent = {
   badge: "Kontakt",
   title: "Zaprojektujmy Twoją ",
