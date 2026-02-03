@@ -15,7 +15,6 @@ import {
   Download,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { LeadItemProps } from "@/types/types";
 import { LeadBadge } from "./LeadBadge";
 import { LeadStatusSelect } from "./LeadStatusSelect";
 import { LeadContactInfo } from "./LeadContactInfo";
@@ -27,6 +26,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { LeadItemProps } from "@/types/types";
 
 export function LeadItem({
   lead,
