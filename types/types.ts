@@ -91,6 +91,15 @@ export interface Service {
   is_featured: boolean;
 }
 
+export type NavigationVariants = "desktop" | "mobile";
+export interface NavbarLinkProps {
+  href: string;
+  label: string;
+  variant?: NavigationVariants;
+  className?: string;
+  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+}
+
 export interface ContactServiceSelectProps {
   services: Service[];
   selectedServices: string[];
