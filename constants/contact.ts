@@ -30,3 +30,24 @@ export const CONTACT_CONTENT: SectionHeaderContent = {
   description:
     "Odpowiedz na kilka pytań, a przygotuję dla Ciebie darmową i niezobowiązującą wycenę w 24h.",
 };
+
+export const PERSONAL_FIELDS = [
+  {
+    id: "name",
+    label: "Imię i nazwisko",
+    placeholder: "Podaj imię i nazwisko",
+    fullWidth: true,
+  },
+  {
+    id: "phone",
+    label: "Telefon",
+    placeholder: "+48 123 456 789",
+    fullWidth: false,
+  },
+  {
+    id: "email",
+    label: "Email",
+    placeholder: "jan@example.com",
+    fullWidth: false,
+  },
+] as const;
