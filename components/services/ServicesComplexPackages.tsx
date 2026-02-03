@@ -3,13 +3,14 @@ import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { PACKAGES } from "@/constants/service";
+import { COMPLEX } from "@/constants/contact";
 
 export function ServicesComplexPackages() {
   const { setServices, selectedServices } = useServiceContext();
 
   const handleSelectPackage = (name: string) => {
     // Sprawdzamy, czy ten pakiet jest już zaznaczony
-    const packageTitle = `KOMPLEKSOWO: ${name}`;
+    const packageTitle = `${COMPLEX}: ${name}`;
 
     // Jeśli klikniemy w już zaznaczony - odznaczamy. Jeśli w inny - zaznaczamy tylko ten.
     if (selectedServices.includes(packageTitle)) {
@@ -38,7 +39,7 @@ export function ServicesComplexPackages() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
         {PACKAGES.map((pkg) => {
           const isSelected = selectedServices.includes(
-            `KOMPLEKSOWO: ${pkg.title}`,
+            `${COMPLEX}: ${pkg.title}`,
           );
 
           return (
