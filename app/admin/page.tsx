@@ -15,19 +15,18 @@ import {
   updateLeadStatus,
 } from "@/lib/supabase/admin-queries";
 import { getAdminServices } from "@/lib/supabase/services-queries";
-import { activeLeadsCount } from "@/lib/utils";
-import { Lead, TabConfig } from "@/types/types";
+import { AdminTabId, Lead, Service, TabConfig } from "@/types/types";
 
 export default function AdminPage() {
   const { user, isLoading, error, login, logout } = useAdminAuth();
   const [leads, setLeads] = useState<Lead[]>([]);
-  const [services, setServices] = useState<any[]>([]);
-  const [activeTab, setActiveTab] = useState<"leads" | "services">("leads");
+  const [services, setServices] = useState<Service[]>([]);
+  const [activeTab, setActiveTab] = useState<AdminTabId>("leads");
   const [editingLead, setEditingLead] = useState<Lead | null>(null);
+
   const handleDeleteLead = async (id: string) => {
     try {
       await deleteLead(id);
-      // Po udanym usunięciu odświeżamy dane
       await refreshData();
     } catch (err) {
       alert("Nie udało się usunąć zgłoszenia.");
@@ -43,10 +42,11 @@ export default function AdminPage() {
   useEffect(() => {
     refreshData();
   }, [refreshData]);
+
   const newLeadsCount = leads.filter(
     (l) => l.status === "new" || l.status === "pending",
   ).length;
-  const tabs: TabConfig[] = [
+  const tabs: TabConfig<AdminTabId>[] = [
     {
       id: "leads",
       label: "Zgłoszenia",
@@ -92,10 +92,9 @@ export default function AdminPage() {
               leads={leads}
               onEdit={async (lead) => {
                 setEditingLead(lead);
-                // Jeśli status jest "nowy", zmień go na "przeczytany/w trakcie"
                 if (lead.status === "new" || lead.status === "pending") {
                   await updateLeadStatus(lead.id, "processing");
-                  refreshData(); // Odśwież listy i liczniki
+                  refreshData();
                 }
               }}
               onStatusChange={async (id, s) => {
