@@ -1,34 +1,34 @@
 "use client";
 
-import { ChevronDown, X, Sparkles, Layers } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Sparkles, Layers } from "lucide-react";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useServices } from "@/hooks/useServices";
-import { useServiceSelection } from "@/hooks/useServiceSelection";
+import { SERVICE_TYPE } from "@/types/types";
 import { ContactServiceSectionLabel } from "../atoms/ContactServiceSectionLabel";
 import { ContactServiceList } from "../molecules/ContactServiceList";
-import { SERVICE_TYPE } from "@/types/types";
 import { ContactServiceSelectTrigger } from "../molecules/ContactServiceSelectTrigger";
+import { ContactServiceRecommendationBanner } from "../molecules/ContactServiceRecommendationBanner";
+import { useServiceRecommendations } from "@/hooks/useServiceRecommendations";
+import { useContactServiceLogic } from "@/hooks/useContactServiceLogic";
 
 export const ContactServiceSelect = () => {
-  const { services, packages, singles } = useServices();
-  const { isSelected, selectService, selectedServices, removeService } =
-    useServiceSelection();
+  const {
+    packages,
+    singles,
+    services,
+    selectedServices,
+    handleSelect,
+    checkIsSelectedById,
+  } = useContactServiceLogic();
 
-  const handleSelect = (id: string, isPackage: boolean) => {
-    const service = services.find((s) => s.id === id);
-    if (service) {
-      selectService(service.title, isPackage);
-    }
-  };
-  const checkIsSelectedById = (id: string) => {
-    const service = services.find((s) => s.id === id);
-    return service ? isSelected(service.title) : false;
-  };
+  const { shouldRecommend, recommendedPackage } = useServiceRecommendations(
+    selectedServices,
+    services,
+  );
+
   return (
     <div className="space-y-2 w-full">
       <label className="text-sm font-semibold text-white/70 block px-1">
@@ -37,7 +37,7 @@ export const ContactServiceSelect = () => {
 
       <Popover>
         <PopoverTrigger asChild>
-            <ContactServiceSelectTrigger/>
+          <ContactServiceSelectTrigger />
         </PopoverTrigger>
 
         <PopoverContent
@@ -45,6 +45,13 @@ export const ContactServiceSelect = () => {
           align="center"
           sideOffset={8}
         >
+          {shouldRecommend && recommendedPackage && (
+            <ContactServiceRecommendationBanner
+              service={recommendedPackage}
+              onSelect={() => handleSelect(recommendedPackage.id, true)}
+            />
+          )}
+
           <ContactServiceSectionLabel icon={<Sparkles className="w-3 h-3" />}>
             Rekomendowane pakiety
           </ContactServiceSectionLabel>
@@ -53,7 +60,8 @@ export const ContactServiceSelect = () => {
             variant={SERVICE_TYPE.PACKAGE}
             isSelected={checkIsSelectedById}
             onSelect={handleSelect}
-          />{" "}
+          />
+
           <ContactServiceSectionLabel
             icon={<Layers className="w-3 h-3" />}
             className="text-white/30 border-t border-white/5 mt-4"
