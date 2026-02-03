@@ -1,11 +1,10 @@
-// components/admin/LoginForm.tsx
 "use client";
-import React, { useState } from "react"; // Dodajemy useState
+import React, { useState } from "react";
 import { Lock, Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
-import { Brand } from "../brand";
+import { Brand } from "../brand/molecules/Brand";
 
 interface LoginFormProps {
   error: string;
@@ -14,7 +13,6 @@ interface LoginFormProps {
 }
 
 export function LoginForm({ error, isLoading, onLogin }: LoginFormProps) {
-  // Stan przeniesiony z AdminPage do wewnątrz komponentu
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
