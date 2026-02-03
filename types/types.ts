@@ -1,4 +1,5 @@
-import { contactFormSchema } from "@/components/contact/form-parts/contactSchema";
+import { ContactFormSchema } from "@/components/contact/form-parts/contactSchema";
+import { ContactStep } from "@/constants/contact";
 import { LucideIcon } from "lucide-react";
 import { ReactNode } from "react";
 import { FieldErrors, UseFormRegister } from "react-hook-form";
@@ -79,7 +80,7 @@ export interface ContactRegisteFormProps {
   register: UseFormRegister<ContactFormData>;
   errors?: FieldErrors<ContactFormData>;
 }
-export type ContactFormData = z.infer<typeof contactFormSchema>;
+export type ContactFormData = z.infer<typeof ContactFormSchema>;
 export type SubmitStatusType = "idle" | "success" | "error";
 export interface SectionHeaderContent {
   badge?: string;
@@ -102,3 +103,9 @@ export interface NavbarLinkProps {
   className?: string;
   onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }
+
+export type ContactStepConfig = {
+  step: ContactStep;
+  legend: string;
+  fields: (keyof ContactFormData)[];
+};
