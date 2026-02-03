@@ -6,7 +6,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { SERVICE_TYPE } from "@/types/types";
+import { ServiceType } from "@/types/types";
 import { ContactServiceSectionLabel } from "../atoms/ContactServiceSectionLabel";
 import { ContactServiceList } from "../molecules/ContactServiceList";
 import { ContactServiceSelectTrigger } from "../molecules/ContactServiceSelectTrigger";
@@ -57,7 +57,7 @@ export const ContactServiceSelect = () => {
           </ContactServiceSectionLabel>
           <ContactServiceList
             services={packages}
-            variant={SERVICE_TYPE.PACKAGE}
+            variant={ServiceType.PACKAGE}
             isSelected={checkIsSelectedById}
             onSelect={handleSelect}
           />
@@ -70,7 +70,7 @@ export const ContactServiceSelect = () => {
           </ContactServiceSectionLabel>
           <ContactServiceList
             services={singles}
-            variant={SERVICE_TYPE.SINGLE}
+            variant={ServiceType.SINGLE}
             isSelected={checkIsSelectedById}
             onSelect={handleSelect}
           />
