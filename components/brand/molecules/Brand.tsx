@@ -1,0 +1,23 @@
+import { cn } from "@/lib/utils";
+import { BrandLogo, BrandSeparator, BrandText } from "@/components/brand/atoms";
+
+interface BrandProps {
+  className?: string;
+}
+
+export const Brand = ({ className }: BrandProps) => {
+  return (
+    <div
+      className={cn(
+        "cursor-pointer group relative flex items-center gap-3 select-none",
+        className,
+      )}
+    >
+      <BrandLogo />
+      <div className="flex items-center gap-2.5">
+        <BrandSeparator />
+        <BrandText />
+      </div>
+    </div>
+  );
+};
