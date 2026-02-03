@@ -1,9 +1,9 @@
 import { ContactInputLabel } from "../atoms/ContactIInputLabel";
 import { ContactTextarea } from "../atoms/ContactTextarea";
-import { ContactRegisteFormProps } from "@/types/types";
 import { ContactInputError } from "../atoms/ContactInputError";
+import { ContactRegisterFormProps } from "@/types/types";
 
-interface ContactMessageProps extends ContactRegisteFormProps {
+interface ContactMessageProps extends ContactRegisterFormProps {
   error?: any;
 }
 
