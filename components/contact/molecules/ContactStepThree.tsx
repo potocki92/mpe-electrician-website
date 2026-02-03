@@ -1,5 +1,5 @@
 import { ContactPersonalDetails } from "@/components/contact";
-import { ContactPrivacyCheckbox } from "../form-parts/ContactPrivacyCheckbox";
+import { ContactPrivacyCheckbox } from "./ContactPrivacyCheckbox";
 import { ContactSectionTitle } from "../atoms/ContactSectionTitle";
 import { ContactFieldset } from "../atoms/ContactFieldset";
 import { useFormContext } from "react-hook-form";
