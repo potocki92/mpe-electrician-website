@@ -54,7 +54,7 @@ export interface TabConfig {
   id: string;
   label: string;
   icon: LucideIcon;
-  count?: ReactNode; // Zmieniamy na ReactNode, aby wspierać badge i animacje
+  count?: ReactNode;
 }
 export interface AdminTabsProps {
   tabs: TabConfig[];
