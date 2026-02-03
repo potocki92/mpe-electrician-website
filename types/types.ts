@@ -2,8 +2,15 @@ import { ContactFormSchema } from "@/components/contact/contactSchema";
 import { ContactStep } from "@/constants/contact";
 import { LucideIcon } from "lucide-react";
 import { ReactNode } from "react";
-import { FieldErrors, UseFormRegister } from "react-hook-form";
+import { FieldErrors, UseFormRegister, FieldValues } from "react-hook-form";
 import z from "zod";
+
+export type LeadStatus =
+  | "new"
+  | "pending"
+  | "contacted"
+  | "archived"
+  | "rejected";
 
 export interface Lead {
   id: string;
@@ -14,14 +21,39 @@ export interface Lead {
   preferred_date: string | null;
   message: string | null;
   file_url: string | null;
-  status: string;
+  status: LeadStatus;
   created_at: string;
 }
+
 export interface LeadItemProps {
   lead: Lead;
   isArchivedView: boolean;
-  onStatusChange: (id: string, status: string) => void;
+  onStatusChange: (id: string, status: LeadStatus) => void;
 }
+export type ContactFormData = z.infer<typeof ContactFormSchema>;
+
+export interface BaseFormProps<T extends FieldValues = ContactFormData> {
+  register: UseFormRegister<T>;
+  errors?: FieldErrors<T>;
+}
+
+export type ContactRegisterFormProps = BaseFormProps<ContactFormData>;
+
+export type AdminTabId = "leads" | "services";
+
+export interface TabConfig<T extends string = string> {
+  id: T;
+  label: string;
+  icon: LucideIcon;
+  count?: ReactNode;
+}
+
+export interface AdminTabsProps<T extends string = string> {
+  tabs: TabConfig<T>[];
+  activeTab: T;
+  setActiveTab: (id: T) => void;
+}
+
 export const UNITS_ARRAY = [
   "szt.",
   "mb.",
@@ -30,12 +62,21 @@ export const UNITS_ARRAY = [
   "roboczogodzina",
 ] as const;
 
-export type SERVICE_UNITS = (typeof UNITS_ARRAY)[number];
-export enum SERVICE_TYPE {
+export type ServiceUnit = (typeof UNITS_ARRAY)[number];
+
+export enum ServiceType {
   SINGLE = "single",
   PACKAGE = "package",
   COMPLEX = "complex",
 }
+
+export type SubmitStatus = "idle" | "success" | "error";
+
+export type ContactStepConfig = {
+  step: ContactStep;
+  legend: string;
+  fields: Array<keyof ContactFormData>;
+};
 
 export interface Service {
   id: string;
@@ -43,69 +84,24 @@ export interface Service {
   description: string;
   price_from: number;
   price_to: number | null;
-  unit: SERVICE_UNITS;
+  unit: ServiceUnit;
   is_active: boolean;
   sort_order: number;
-  type: SERVICE_TYPE;
+  type: ServiceType;
   is_featured: boolean;
 }
 
-export interface TabConfig {
-  id: string;
-  label: string;
-  icon: LucideIcon;
-  count?: ReactNode;
-}
-export interface AdminTabsProps {
-  tabs: TabConfig[];
-  activeTab: string;
-  setActiveTab: (id: any) => void;
-}
-export interface ThankYouModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
-
-export interface FileUploadProps {
-  value?: File;
-  onChange: (file: File | null) => void;
-}
 export interface ContactServiceSelectProps {
   services: Service[];
   selectedServices: string[];
   toggleService: (title: string) => void;
   errors: FieldErrors<ContactFormData>;
 }
-export interface ContactRegisteFormProps {
-  register: UseFormRegister<ContactFormData>;
-  errors?: FieldErrors<ContactFormData>;
-}
-export type ContactFormData = z.infer<typeof ContactFormSchema>;
-export type SubmitStatusType = "idle" | "success" | "error";
-export interface SectionHeaderContent {
-  badge?: string;
-  title: string;
-  highlightedWord?: string;
-  description: string;
-}
+
 export type ColumnDef<T> = {
   header: ReactNode;
   accessorKey?: keyof T;
   render?: (item: T, isExpanded?: boolean) => React.ReactNode;
   className?: string;
   cellClassName?: string;
-};
-
-export interface NavbarLinkProps {
-  href: string;
-  label: string;
-  variant?: "desktop" | "mobile";
-  className?: string;
-  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
-}
-
-export type ContactStepConfig = {
-  step: ContactStep;
-  legend: string;
-  fields: (keyof ContactFormData)[];
 };
