@@ -1,3 +1,4 @@
+import { ContactStep } from "@/constants/contact";
 import { Lead } from "@/types/types";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -20,3 +21,20 @@ export function formatDate(dateString: string) {
     minute: "2-digit",
   });
 }
+
+export const trackContactStep = (step: ContactStep) => {
+  if (typeof window === "undefined") return;
+
+  window.dataLayer?.push({
+    event: "contact_step_view",
+    step,
+  });
+};
+
+export const trackContactSubmit = () => {
+  if (typeof window === "undefined") return;
+
+  window.dataLayer?.push({
+    event: "contact_submit_success",
+  });
+};
