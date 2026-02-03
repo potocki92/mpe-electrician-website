@@ -6,7 +6,7 @@ export * from "./atoms/ContactButton";
 export * from "./molecules/ContactCalendar";
 export * from "./atoms/ContactErrorStatus";
 export * from "./organisms/ContactFileUpload";
-export * from "./form-parts/ContactMessage";
+export * from "./molecules/ContactMessage";
 export * from "./form-parts/ContactPersonalDetails";
 export * from "./organisms/ContactServiceSelect";
 export * from "./form-parts/contactSchema";
