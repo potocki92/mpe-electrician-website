@@ -1,5 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { UseFormRegisterReturn, FieldError } from "react-hook-form";
+import { ContactInputError } from "../atoms/ContactInputError";
+import { ContactInputLabel } from "../atoms/ContactIInputLabel";
 
 interface ContactFormFieldProps {
   label: string;
@@ -18,20 +20,14 @@ export const ContactFormField = ({
 }: ContactFormFieldProps) => {
   return (
     <div className="w-full">
-      <label className="text-sm font-semibold text-white/70 block mb-2">
-        {label}
-      </label>
+      <ContactInputLabel>{label}</ContactInputLabel>
       <Input
         {...registration}
         type={type}
         placeholder={placeholder}
         className="bg-background/50 border-white/10 focus:border-yellow-500/50 transition-colors"
       />
-      {error && (
-        <p className="text-destructive text-xs mt-1 animate-in slide-in-from-top-1">
-          {error.message}
-        </p>
-      )}
+      <ContactInputError inputError={error} />
     </div>
   );
 };
