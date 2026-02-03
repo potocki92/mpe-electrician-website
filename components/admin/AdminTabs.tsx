@@ -3,7 +3,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AdminTabsProps } from "@/types/types";
 
-export function AdminTabs({ tabs, activeTab, setActiveTab }: AdminTabsProps) {
+export const AdminTabs = <T extends string>({
+  tabs,
+  activeTab,
+  setActiveTab,
+}: AdminTabsProps<T>) => {
   return (
     <div className="flex gap-2 mb-8 border-b border-border pb-4 overflow-x-auto">
       {tabs.map((tab) => {
@@ -19,15 +23,14 @@ export function AdminTabs({ tabs, activeTab, setActiveTab }: AdminTabsProps) {
           >
             <Icon className="w-4 h-4 mr-2" />
             {tab.label}
-            <Badge
-              variant={"secondary"}
-              className="ml-2"
-            >
-              {tab.count}
-            </Badge>
+            {tab.count !== undefined && (
+              <Badge variant="secondary" className="ml-2">
+                {tab.count}
+              </Badge>
+            )}
           </Button>
         );
       })}
     </div>
   );
-}
+};
