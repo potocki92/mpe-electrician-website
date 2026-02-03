@@ -1,10 +1,10 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { SERVICE_TYPE } from "@/types/types";
+import { ServiceType } from "@/types/types";
 
 type ServiceCheckIconProps = {
   active: boolean;
-  variant: SERVICE_TYPE;
+  variant: ServiceType;
 };
 export const ServiceCheckIcon = ({
   active,
@@ -18,7 +18,7 @@ export const ServiceCheckIcon = ({
     <div
       className={cn(
         "w-4 h-4 rounded flex items-center justify-center",
-        variant === SERVICE_TYPE.PACKAGE
+        variant === ServiceType.PACKAGE
           ? "bg-blue-400 border-blue-400"
           : "bg-yellow-500 border-yellow-500",
       )}
