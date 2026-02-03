@@ -10,4 +10,4 @@ export * from "./form-parts/ContactMessage";
 export * from "./form-parts/ContactPersonalDetails";
 export * from "./organisms/ContactServiceSelect";
 export * from "./form-parts/contactSchema";
-export * from "./form-parts/ContactFormField";
+export * from "./molecules/ContactFormField";
