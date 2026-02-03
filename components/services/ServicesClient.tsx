@@ -9,12 +9,11 @@ import { ServicesSummary } from "./ServicesSummary";
 import { useEffect } from "react";
 import { useState } from "react";
 import { ServicesComplexPackages } from "./ServicesComplexPackages";
+import { useServices } from "@/hooks/useServices";
 
-type ServiceProps = {
-  services: Service[];
-};
-export const ServicesClient = ({ services }: ServiceProps) => {
+export const ServicesClient = () => {
   const { selectedServices, toggleService } = useServiceContext();
+  const { singles } = useServices();
   const [isDesktop, setIsDesktop] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -50,13 +49,13 @@ export const ServicesClient = ({ services }: ServiceProps) => {
             </div>
             {isDesktop ? (
               <ServicesDesktopTable
-                services={services}
+                services={singles}
                 selectedServices={selectedServices}
                 toggleService={toggleService}
               />
             ) : (
               <ServicesMobileList
-                services={services}
+                services={singles}
                 selectedServices={selectedServices}
                 toggleService={toggleService}
               />
