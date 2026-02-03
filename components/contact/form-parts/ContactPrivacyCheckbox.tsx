@@ -1,5 +1,5 @@
 "use client";
-import { UseFormRegister, FieldErrors } from "react-hook-form";
+import { UseFormRegister } from "react-hook-form";
 import { ContactFormData } from "@/types/types";
 
 interface PrivacyProps {
