@@ -1,5 +1,6 @@
 import { ContactStepConfig, SectionHeaderContent } from "@/types/types";
 
+export const COMPLEX = "KOMPLEKSOWO";
 export enum ContactStep {
   SERVICES = 1,
   DETAILS = 2,
