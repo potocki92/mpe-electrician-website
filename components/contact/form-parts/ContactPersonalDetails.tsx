@@ -1,5 +1,5 @@
 import { ContactRegisteFormProps } from "@/types/types";
-import { ContactFormField } from "./ContactFormField";
+import { ContactFormField } from "../molecules/ContactFormField";
 
 export const ContactPersonalDetails = ({
   register,
