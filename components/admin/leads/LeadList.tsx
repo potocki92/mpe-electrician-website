@@ -5,10 +5,7 @@ import {
   Eye,
   FileDown,
   Paperclip,
-  Archive,
-  RefreshCcw,
   Mail,
-  Phone,
   Calendar,
   Edit3,
   Tags,
@@ -24,7 +21,7 @@ interface LeadListProps {
   leads: Lead[];
   onStatusChange: (id: string, status: string) => Promise<void>;
   onEdit?: (lead: Lead) => void;
-  onDelete?: (id: string) => Promise<void>; // Dodajemy obsługę usuwania
+  onDelete?: (id: string) => Promise<void>;
 }
 
 export const LeadList = ({ leads, onStatusChange, onEdit, onDelete }: LeadListProps) => {
@@ -45,7 +42,6 @@ export const LeadList = ({ leads, onStatusChange, onEdit, onDelete }: LeadListPr
 
   return (
     <div className="space-y-4">
-      {/* Przełącznik Widoku */}
       <div className="flex bg-muted/20 p-1 rounded-lg w-fit border border-white/5">
         <Button
           variant={view === "active" ? "secondary" : "ghost"}
@@ -63,7 +59,6 @@ export const LeadList = ({ leads, onStatusChange, onEdit, onDelete }: LeadListPr
         </Button>
       </div>
 
-      {/* --- MOBILE VIEW (Z pełną funkcjonalnością) --- */}
       <GenericMobileList
         data={filteredLeads}
         headerLabels={{ left: "Dane Klienta", right: "Data" }}
@@ -135,7 +130,6 @@ export const LeadList = ({ leads, onStatusChange, onEdit, onDelete }: LeadListPr
   );
 };
 
-// --- PRZYWRÓCONA KARTA SZCZEGÓŁÓW (Wiadomość + Pliki) ---
 function LeadDetailsCard({ lead, isMobile = false }: { lead: Lead; isMobile?: boolean }) {
   return (
     <div className={cn(
@@ -143,7 +137,6 @@ function LeadDetailsCard({ lead, isMobile = false }: { lead: Lead; isMobile?: bo
       (lead.status === 'new' || lead.status === 'pending') && "border-yellow-500/20 shadow-[inset_0_0_20px_rgba(234,179,8,0.05)]"
     )}>
       <div className="flex flex-col gap-6 w-full">
-        {/* Usługi */}
         {lead.service_type && lead.service_type.length > 0 && (
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-blue-400/60">
@@ -158,7 +151,6 @@ function LeadDetailsCard({ lead, isMobile = false }: { lead: Lead; isMobile?: bo
           </div>
         )}
 
-        {/* Treść wiadomości */}
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-yellow-500/60">
             <div className="h-px w-4 bg-yellow-500/30" />
@@ -169,7 +161,6 @@ function LeadDetailsCard({ lead, isMobile = false }: { lead: Lead; isMobile?: bo
           </p>
         </div>
 
-        {/* Plik / Załącznik */}
         {lead.file_url && (
           <div className="pt-4 border-t border-white/5">
             <div className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/10">
