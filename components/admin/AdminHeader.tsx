@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Unlock, ArrowLeft, LogOut, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Brand } from "../brand";
+import { Brand } from "../brand/molecules/Brand";
 
 interface AdminHeaderProps {
   onLogout: () => void;
