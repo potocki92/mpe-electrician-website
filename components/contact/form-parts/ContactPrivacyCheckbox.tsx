@@ -4,10 +4,9 @@ import { ContactFormData } from "@/types/types";
 
 interface PrivacyProps {
   register: UseFormRegister<ContactFormData>;
-  errors: FieldErrors<ContactFormData>;
 }
 
-export const ContactPrivacyCheckbox = ({ register, errors }: PrivacyProps) => {
+export const ContactPrivacyCheckbox = ({ register }: PrivacyProps) => {
   return (
     <div className="space-y-2 mt-6">
       <div className="flex items-start gap-3 group cursor-pointer">
@@ -28,11 +27,6 @@ export const ContactPrivacyCheckbox = ({ register, errors }: PrivacyProps) => {
           <span className="text-primary/80">*</span>
         </label>
       </div>
-      {errors.privacyPolicy && (
-        <p className="text-[10px] text-red-500 font-medium ml-7 animate-in fade-in slide-in-from-top-1">
-          {errors.privacyPolicy.message as string}
-        </p>
-      )}
     </div>
   );
 };
