@@ -1,9 +1,9 @@
-import { Service, SERVICE_TYPE } from "@/types/types";
+import { Service, ServiceType } from "@/types/types";
 import { ContactServiceListItem } from "./ContactServiceListItem";
 
 type ContactServiceListProps = {
   services: Service[];
-  variant: SERVICE_TYPE;
+  variant: ServiceType;
   isSelected: (s: Service["id"]) => boolean;
   onSelect: (s: Service["id"], isPackage: boolean) => void;
 };
@@ -22,7 +22,7 @@ export const ContactServiceList = ({
           description={s.description}
           selected={isSelected(s.id)}
           variant={variant}
-          onClick={() => onSelect(s.id, variant === SERVICE_TYPE.PACKAGE)}
+          onClick={() => onSelect(s.id, variant === ServiceType.PACKAGE)}
         />
       ))}
     </div>
