@@ -5,6 +5,7 @@ import { Contact } from "@/components/contact/Contact";
 import { About } from "@/components/about/organisms";
 import { Navbar } from "@/components/navbar/Navbar";
 import { Footer } from "@/components/footer";
+import { WhatsAppButton } from "@/components/whatsapp/molecules";
 
 export default function Home() {
   return (
@@ -16,7 +17,7 @@ export default function Home() {
       <Services />
       <Contact />
       <Footer />
-      {/* <WhatsAppButton /> */}
+      <WhatsAppButton />
     </main>
   );
 }
