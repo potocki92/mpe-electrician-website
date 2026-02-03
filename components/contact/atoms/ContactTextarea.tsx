@@ -1,4 +1,5 @@
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import { ComponentProps } from "react";
 
 export const ContactTextarea = ({
@@ -7,6 +8,13 @@ export const ContactTextarea = ({
 }: ComponentProps<typeof Textarea>) => (
   <Textarea
     {...props}
-    className={`bg-black/20 border-white/10 rounded-xl min-h-[150px] focus:border-yellow-500/50 transition-all resize-none ${className}`}
+    className={cn(
+      "bg-black/20 border-white/10 rounded-xl transition-all resize-none",
+      "min-h-[200px] text-base md:min-h-[150px] md:text-sm",
+      "focus:border-yellow-500/50",
+      "w-full block",
+      "break-all whitespace-pre-wrap overflow-wrap-anywhere",
+      className,
+    )}
   />
 );
