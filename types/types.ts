@@ -1,4 +1,4 @@
-import { ContactFormSchema } from "@/components/contact/form-parts/contactSchema";
+import { ContactFormSchema } from "@/components/contact/contactSchema";
 import { ContactStep } from "@/constants/contact";
 import { LucideIcon } from "lucide-react";
 import { ReactNode } from "react";
