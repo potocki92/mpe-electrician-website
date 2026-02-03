@@ -20,7 +20,7 @@ export const ContactForm = () => {
   const { step, nextStep, prevStep, resetSteps, totalSteps } = useContactSteps(
     form.trigger,
   );
-  const { submit, isSuccess, resetSubmitState } = useContactFormSubmit();
+  const { submit } = useContactFormSubmit();
   const onSubmit = async (data: ContactFormData) => {
     const ok = await submit(data);
     if (ok) {
@@ -28,15 +28,6 @@ export const ContactForm = () => {
       resetSteps();
     }
   };
-  // const onFormSubmit = async (data: ContactFormData) => {
-  //   const success = await onSubmit(data);
-  //   if (success) {
-  //     setShowModal(true);
-  //     reset();
-  //     setServices([]);
-  //     setStep(1);
-  //   }
-  // };
 
   return (
     <>
