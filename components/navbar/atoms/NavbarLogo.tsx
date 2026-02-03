@@ -1,6 +1,7 @@
 "use client";
 
-import { Brand } from "@/components/brand/molecules/Brand";
+import { Brand } from "@/components/brand/molecules";
+
 interface NavbarLogoProps {
   onClick: (e: React.MouseEvent) => void;
 }
