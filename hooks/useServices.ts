@@ -21,5 +21,11 @@ export function useServices() {
     loadServices();
   }, []);
 
-  return { services, isLoading };
+  return {
+    services,
+    packages: services.filter(
+      (s) => s.type === "package" || s.type === "complex",
+    ),
+    singles: services.filter((s) => s.type === "single" || !s.type),
+  };
 }
