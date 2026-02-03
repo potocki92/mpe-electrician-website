@@ -1,3 +1,4 @@
+import { COMPLEX } from "@/constants/contact";
 import { useServiceContext } from "@/context/ServiceContext";
 
 export const useServiceSelection = () => {
@@ -5,14 +6,16 @@ export const useServiceSelection = () => {
 
   const isSelected = (title: string) =>
     selectedServices.includes(title) ||
-    selectedServices.includes(`KOMPLEKSOWO: ${title}`);
+    selectedServices.includes(`${COMPLEX}: ${title}`);
 
   const selectService = (title: string, isPackage: boolean) => {
-    const formatted = isPackage ? `KOMPLEKSOWO: ${title}` : title;
+    const formatted = isPackage ? `${COMPLEX}: ${title}` : title;
 
-    if (isPackage) {
+    const alreadySelected = selectedServices.includes(formatted);
+
+    if (isPackage && !alreadySelected) {
       selectedServices
-        .filter((s) => s.startsWith("KOMPLEKSOWO:"))
+        .filter((s) => s.startsWith(`${COMPLEX}:`))
         .forEach(toggleService);
     }
 
