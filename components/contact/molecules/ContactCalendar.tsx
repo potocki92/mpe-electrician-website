@@ -1,10 +1,5 @@
 "use client";
 
-import { format } from "date-fns";
-import { pl } from "date-fns/locale";
-import { Calendar as CalendarIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
   Popover,
@@ -22,7 +17,7 @@ interface ContactCalendarProps {
 export const ContactCalendar = ({ value, onChange }: ContactCalendarProps) => {
   return (
     <div className="space-y-2">
-      <ContactCalendarLabel>Preferowany termin (opcjonalnie)</ContactCalendarLabel>
+      <ContactCalendarLabel>Preferowany termin (opcjonalnie):</ContactCalendarLabel>
       <Popover>
         <PopoverTrigger asChild>
           <ContactCalendarTrigger value={value} />
