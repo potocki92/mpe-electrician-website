@@ -9,15 +9,17 @@ import { WhatsAppButton } from "@/components/whatsapp/molecules";
 
 export default function Home() {
   return (
-    <main className="min-h-screen">
+    <>
       {/* <AvailabilityBar /> */}
       <Navbar />
-      <Hero />
-      <About />
-      <Services />
-      <Contact />
+      <main className="min-h-screen">
+        <Hero />
+        <About />
+        <Services />
+        <Contact />
+      </main>
       <Footer />
       <WhatsAppButton />
-    </main>
+    </>
   );
 }
