@@ -125,3 +125,8 @@ export type SectionHeaderContent = {
   highlightedWord: string;
   description: string;
 };
+
+export type FileUploadProps = {
+  value?: File;
+  onChange: (file: File | null) => void;
+};
