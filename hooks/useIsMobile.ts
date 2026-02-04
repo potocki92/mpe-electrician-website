@@ -9,7 +9,7 @@ export const useIsMobile = (breakpoint: number = 768) => {
       setIsMobile(window.innerWidth < breakpoint);
     };
 
-    checkMobile(); // Sprawdź przy montowaniu
+    checkMobile();
     window.addEventListener("resize", checkMobile);
 
     return () => window.removeEventListener("resize", checkMobile);
