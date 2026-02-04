@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils";
 import { ServiceType } from "@/types/types";
-import { SectionTooltip } from "./Tooltip";
-import { CheckIcon } from "./CheckIcon";
+import { ServiceSelect } from "../service-select"
 
 type ItemProps = {
   title: string;
@@ -18,7 +17,7 @@ export const Item = ({
   onClick,
 }: ItemProps) => {
   return (
-    <SectionTooltip content={description}>
+    <ServiceSelect.Tooltip content={description}>
       <div
         onClick={onClick}
         className={cn(
@@ -39,8 +38,8 @@ export const Item = ({
           )}
         </div>
 
-        <CheckIcon active={selected} variant={variant} />
+        <ServiceSelect.CheckIcon active={selected} variant={variant} />
       </div>
-    </SectionTooltip>
+    </ServiceSelect.Tooltip>
   );
 };
