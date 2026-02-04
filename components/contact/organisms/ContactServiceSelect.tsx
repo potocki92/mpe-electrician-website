@@ -18,7 +18,7 @@ export const ContactServiceSelect = () => {
   const {
     packages,
     singles,
-    services,
+    allServices,
     selectedServices,
     handleSelect,
     checkIsSelectedById,
@@ -26,7 +26,7 @@ export const ContactServiceSelect = () => {
 
   const { shouldRecommend, recommendedPackage } = useServiceRecommendations(
     selectedServices,
-    services,
+    allServices,
   );
 
   return (
@@ -35,6 +35,13 @@ export const ContactServiceSelect = () => {
         Wybierz zakres prac:
       </label>
 
+      {shouldRecommend && recommendedPackage && (
+        <ContactServiceRecommendationBanner
+          service={recommendedPackage}
+          onSelect={(id) => handleSelect(id)}
+        />
+      )}
+      
       <Popover>
         <PopoverTrigger asChild>
           <ContactServiceSelectTrigger />
@@ -45,13 +52,6 @@ export const ContactServiceSelect = () => {
           align="center"
           sideOffset={8}
         >
-          {shouldRecommend && recommendedPackage && (
-            <ContactServiceRecommendationBanner
-              service={recommendedPackage}
-              onSelect={() => handleSelect(recommendedPackage.id, true)}
-            />
-          )}
-
           <ContactServiceSectionLabel icon={<Sparkles className="w-3 h-3" />}>
             Rekomendowane pakiety
           </ContactServiceSectionLabel>
