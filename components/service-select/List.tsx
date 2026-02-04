@@ -1,5 +1,5 @@
 import { Service, ServiceType } from "@/types/types";
-import { Item } from "./Item";
+import { ServiceSelect } from "../service-select"
 
 type ListProps = {
   services: Service[];
@@ -16,7 +16,7 @@ export const List = ({
   return (
     <div className="space-y-1">
       {services.map((s) => (
-        <Item
+        <ServiceSelect.Item
           key={s.id}
           title={s.title}
           description={s.description}
