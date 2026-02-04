@@ -4,25 +4,17 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { useServices } from "@/hooks/useServices";
 
-export function ServicesComplexPackages() {
+export const ServicesComplexPackages = () => {
   const { setServices, selectedServices } = useServiceContext();
   const { services, packages } = useServices();
 
   const handleSelectPackage = (id: string) => {
     const serviceFromDb = services.find((s) => s.id === id);
     if (!serviceFromDb) return;
-
-    // Jeśli klikniemy w już zaznaczony - odznaczamy. Jeśli w inny - zaznaczamy tylko ten.
     if (selectedServices.includes(serviceFromDb.id)) {
       setServices([]);
     } else {
       setServices([serviceFromDb.id]);
-      // Przewijamy do kontaktu tylko przy wyborze
-      setTimeout(() => {
-        document
-          .getElementById("contact")
-          ?.scrollIntoView({ behavior: "smooth" });
-      }, 300);
     }
   };
 
@@ -54,7 +46,6 @@ export function ServicesComplexPackages() {
                   : "bg-white/3 border-white/5 hover:border-white/20 hover:bg-white/5",
               )}
             >
-              {/* Efekt poświaty w rogu dla zaznaczonej karty */}
               {isSelected && (
                 <div className="absolute -top-12 -right-12 w-24 h-24 bg-yellow-500/20 blur-3xl rounded-full" />
               )}
@@ -115,4 +106,4 @@ export function ServicesComplexPackages() {
       </div>
     </div>
   );
-}
+};
