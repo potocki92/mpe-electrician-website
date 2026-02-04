@@ -1,11 +1,15 @@
 import { AvailabilityBar } from "@/components/availability-bar";
-import { Hero } from "@/components/hero/organisms/Hero";
-import { Services } from "@/components/services/Services";
-import { Contact } from "@/components/contact/Contact";
-import { About } from "@/components/about/organisms";
 import { Navbar } from "@/components/navbar/Navbar";
-import { Footer } from "@/components/footer";
-import { WhatsAppButton } from "@/components/whatsapp/molecules";
+import { Hero } from "@/components/hero/organisms/Hero";
+import dynamic from "next/dynamic";
+const About = dynamic(() => import("@/components/about/organisms").then(mod => mod.About));
+const Services = dynamic(() => import("@/components/services/Services").then(mod => mod.Services));
+const Contact = dynamic(() => import("@/components/contact/Contact").then(mod => mod.Contact), {
+  ssr: false,
+});
+const Footer = dynamic(() => import("@/components/footer").then(mod => mod.Footer));
+const WhatsAppButton = dynamic(() => import("@/components/whatsapp/molecules").then(mod => mod.WhatsAppButton));
+
 
 export default function Home() {
   return (
