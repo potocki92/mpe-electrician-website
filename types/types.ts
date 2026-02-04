@@ -17,7 +17,7 @@ export interface Lead {
   name: string;
   phone: string;
   email: string;
-  service_type: string[];
+  service_type: number[];
   preferred_date: string | null;
   message: string | null;
   file_url: string | null;
