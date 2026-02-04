@@ -14,7 +14,13 @@ import { ContactServiceRecommendationBanner } from "../molecules/ContactServiceR
 import { useServiceRecommendations } from "@/hooks/useServiceRecommendations";
 import { useContactServiceLogic } from "@/hooks/useContactServiceLogic";
 
-export const ContactServiceSelect = () => {
+export const ContactServiceSelect = ({
+  value,
+  onChange,
+}: {
+  value: number[];
+  onChange: (val: string[]) => void;
+}) => {
   const {
     packages,
     singles,
@@ -24,6 +30,15 @@ export const ContactServiceSelect = () => {
     checkIsSelectedById,
   } = useContactServiceLogic();
 
+  const onServiceClick = (id: string) => {
+    const isSelected = selectedServices.includes(id);
+    const updatedServices = isSelected
+      ? selectedServices.filter((s) => s !== id)
+      : [...selectedServices, id];
+
+    onChange(updatedServices);
+    handleSelect(id);
+  };
   const { shouldRecommend, recommendedPackage } = useServiceRecommendations(
     selectedServices,
     allServices,
@@ -38,10 +53,10 @@ export const ContactServiceSelect = () => {
       {shouldRecommend && recommendedPackage && (
         <ContactServiceRecommendationBanner
           service={recommendedPackage}
-          onSelect={(id) => handleSelect(id)}
+          onSelect={(id) => onServiceClick(id)}
         />
       )}
-      
+
       <Popover>
         <PopoverTrigger asChild>
           <ContactServiceSelectTrigger />
@@ -59,7 +74,7 @@ export const ContactServiceSelect = () => {
             services={packages}
             variant={ServiceType.PACKAGE}
             isSelected={checkIsSelectedById}
-            onSelect={handleSelect}
+            onSelect={onServiceClick}
           />
 
           <ContactServiceSectionLabel
@@ -72,7 +87,7 @@ export const ContactServiceSelect = () => {
             services={singles}
             variant={ServiceType.SINGLE}
             isSelected={checkIsSelectedById}
-            onSelect={handleSelect}
+            onSelect={onServiceClick}
           />
         </PopoverContent>
       </Popover>
