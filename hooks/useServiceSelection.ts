@@ -1,31 +1,47 @@
-import { COMPLEX } from "@/constants/contact";
 import { useServiceContext } from "@/context/ServiceContext";
+import { useServices } from "./useServices";
+import { ServiceType } from "@/types/types";
 
 export const useServiceSelection = () => {
-  const { selectedServices, toggleService } = useServiceContext();
+  const { selectedServices, setServices } = useServiceContext();
+  const { services } = useServices();
 
-  const isSelected = (title: string) =>
-    selectedServices.includes(title) ||
-    selectedServices.includes(`${COMPLEX}: ${title}`);
+  const handleSelection = (id: string) => {
+    const clickedService = services.find((s) => s.id === id);
+    if (!clickedService) return;
 
-  const selectService = (title: string, isPackage: boolean) => {
-    const formatted = isPackage ? `${COMPLEX}: ${title}` : title;
+    const isAlreadySelected = selectedServices.includes(id);
 
-    const alreadySelected = selectedServices.includes(formatted);
-
-    if (isPackage && !alreadySelected) {
-      selectedServices
-        .filter((s) => s.startsWith(`${COMPLEX}:`))
-        .forEach(toggleService);
+    // LOGIKA DLA PAKIETÓW (COMPLEX / PACKAGE)
+    if (clickedService.type === ServiceType.COMPLEX || clickedService.type === ServiceType.PACKAGE) {
+      if (isAlreadySelected) {
+        setServices([]); // Odznaczamy pakiet -> czyścimy wszystko
+      } else {
+        setServices([id]); // Wybieramy nowy pakiet -> zastępuje wszystko inne
+      }
+      return;
     }
 
-    toggleService(formatted);
+    // LOGIKA DLA USŁUG JEDNOSTKOWYCH (SINGLE)
+    if (isAlreadySelected) {
+      setServices(selectedServices.filter((sid) => sid !== id));
+    } else {
+      // Przy dodawaniu singla: usuwamy wszelkie pakiety z listy
+      const onlyOtherSingles = selectedServices.filter((sid) => {
+        const s = services.find((srv) => srv.id === sid);
+        return s?.type === ServiceType.SINGLE;
+      });
+      setServices([...onlyOtherSingles, id]);
+    }
   };
 
   return {
     selectedServices,
-    isSelected,
-    selectService,
-    removeService: toggleService,
+    handleSelection,
+    isSelected: (id: string) => selectedServices.includes(id),
+    // Funkcja do usuwania konkretnych ID (np. kliknięcie w "X" na badge'u)
+    removeServices: (ids: string[]) => {
+      setServices(selectedServices.filter(sid => !ids.includes(sid)));
+    }
   };
 };
