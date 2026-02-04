@@ -1,9 +1,8 @@
-import { ContactPersonalDetails } from "@/components/contact";
-import { ContactPrivacyCheckbox } from "./ContactPrivacyCheckbox";
-import { ContactSectionTitle } from "../atoms/ContactSectionTitle";
-import { ContactFieldset } from "../atoms/ContactFieldset";
+import { ContactSectionTitle } from "@/components/contact/atoms/ui";
+import { ContactFieldset } from "@/components/contact/atoms/form";
 import { useFormContext } from "react-hook-form";
 import { ContactFormData } from "@/types/types";
+import { ContactPersonalDetails, ContactPrivacyCheckbox } from "@/components/contact/molecules/form/";
 
 const ContactStepThree = () => {
   const { register } = useFormContext<ContactFormData>();

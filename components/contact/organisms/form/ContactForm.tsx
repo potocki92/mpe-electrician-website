@@ -1,14 +1,21 @@
 "use client";
 import { useState } from "react";
-import { FormProvider, useForm, useWatch } from "react-hook-form";
+import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ContactFormData } from "@/types/types";
-import { ContactFormSchema, ContactThankYouModal } from "@/components/contact";
+import {
+  ContactFormSchema,
+  ContactThankYouModal,
+} from "@/components/contact/organisms/form";
 import { useContactSteps } from "@/hooks/useContactSteps";
-import { ContactStepIndicator } from "../atoms/ContactStepIndicator";
-import { ContactStepNavigation } from "../molecules/ContactStepNavigation";
-import { ContactStepOne, ContactStepThree, ContactStepTwo } from "../molecules";
+import { ContactStepIndicator } from "@/components/contact/atoms/ui";
+import {
+  ContactStepOne,
+  ContactStepThree,
+  ContactStepTwo,
+} from "@/components/contact/molecules/steps";
 import { useContactSubmit } from "@/hooks/useContactSubmit";
+import { ContactStepNavigation } from "@/components/contact/molecules/navigation";
 
 export const ContactForm = () => {
   const [showModal, setShowModal] = useState(false);

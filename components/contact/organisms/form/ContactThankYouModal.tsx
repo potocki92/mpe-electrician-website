@@ -1,8 +1,8 @@
 "use client";
+import { Button } from "@/components/ui/button";
 import { CheckCircle, Sparkles, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "../ui/button";
 
 export const ContactThankYouModal = ({
   isOpen,

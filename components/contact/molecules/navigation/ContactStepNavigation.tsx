@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ContactButton } from "@/components/contact";
+import { ContactButton } from "@/components/contact/atoms/ui";
 
 export const ContactStepNavigation = ({
   step,

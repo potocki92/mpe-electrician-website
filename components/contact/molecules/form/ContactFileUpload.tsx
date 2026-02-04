@@ -1,9 +1,9 @@
 "use client";
 import { useState, useEffect } from "react";
 import { FileUploadProps } from "@/types/types";
-import { ContactFileUploadLabel } from "../atoms/ContactFileUploadLabel";
-import { ContactFileUploadDropzone } from "../atoms/ContactFileUploadDropzone";
-import { ContactFilePreview } from "../molecules/ContactFilePreview";
+import { ContactFileUploadLabel } from "@/components/contact/atoms/form";
+import { ContactFileUploadDropzone } from "@/components/contact/atoms/form";
+import { ContactFilePreview } from "./ContactFilePreview";
 
 export const ContactFileUpload = ({ value, onChange }: FileUploadProps) => {
   const [preview, setPreview] = useState<string | null>(null);
@@ -38,4 +38,4 @@ export const ContactFileUpload = ({ value, onChange }: FileUploadProps) => {
       )}
     </div>
   );
-}
+};

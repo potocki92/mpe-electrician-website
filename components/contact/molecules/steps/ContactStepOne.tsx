@@ -1,8 +1,9 @@
 import { Controller, useFormContext } from "react-hook-form";
-import { ContactCalendar, ContactServiceSelect } from "@/components/contact";
-import { ContactSectionTitle } from "../atoms/ContactSectionTitle";
-import { ContactFieldset } from "../atoms/ContactFieldset";
+import { ContactSectionTitle } from "@/components/contact/atoms/ui";
+import { ContactFieldset } from "@/components/contact/atoms/form";
 import { ContactFormData } from "@/types/types";
+import { ContactServiceSelect } from "@/components/contact/organisms/service";
+import { ContactCalendar } from "@/components/contact/molecules/navigation";
 
 const ContactStepOne = () => {
   const { control } = useFormContext<ContactFormData>();

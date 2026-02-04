@@ -6,8 +6,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { ContactCalendarLabel } from "../atoms/ContactCalendarLabel";
-import { ContactCalendarTrigger } from "../atoms/ContactCalendarTrigger";
+import { ContactCalendarLabel, ContactCalendarTrigger } from "@/components/contact/atoms/calendar";
 
 interface ContactCalendarProps {
   value: Date | undefined;

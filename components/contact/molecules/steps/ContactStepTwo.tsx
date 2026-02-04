@@ -1,8 +1,9 @@
 import { Controller, useFormContext } from "react-hook-form";
-import { ContactFileUpload, ContactMessage } from "@/components/contact";
-import { ContactSectionTitle } from "../atoms/ContactSectionTitle";
-import { ContactFieldset } from "../atoms/ContactFieldset";
+import { ContactSectionTitle } from "@/components/contact/atoms/ui";
+import { ContactFieldset } from "@/components/contact/atoms/form";
 import { ContactFormData } from "@/types/types";
+import { ContactMessage } from "@/components/contact/molecules/form";
+import { ContactFileUpload } from "@/components/contact/molecules/form";
 
 const ContactStepTwo = () => {
   const { register, control } = useFormContext<ContactFormData>();

@@ -1,7 +1,6 @@
-import { ContactInput } from "../atoms/ContactInput";
-import { ContactInputError } from "../atoms/ContactInputError";
-import { ContactInputLabel } from "../atoms/ContactIInputLabel";
+
 import { UseFormRegisterReturn, FieldError } from "react-hook-form";
+import { ContactInput, ContactInputError, ContactInputLabel } from "@/components/contact/atoms/form";
 
 interface ContactFormFieldProps {
   label: string;

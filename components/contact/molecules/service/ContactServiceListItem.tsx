@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils";
-import { ServiceCheckIcon } from "../atoms/ContactServiceCheckIcon";
 import { ServiceType } from "@/types/types";
-import { ContactServiceTooltip } from "../atoms/ContactServiceTooltip";
+import { ContactServiceTooltip, ServiceCheckIcon } from "@/components/contact/atoms/service";
 
 type ContactServiceListItemProps = {
   title: string;

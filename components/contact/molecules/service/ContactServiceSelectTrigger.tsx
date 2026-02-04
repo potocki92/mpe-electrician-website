@@ -1,10 +1,10 @@
 import { useServiceSelection } from "@/hooks/useServiceSelection";
 import { cn } from "@/lib/utils";
-import { ContactServiceBadge } from "../atoms/ContactServiceBadge";
 import { ChevronDown } from "lucide-react";
 import { forwardRef } from "react";
 import { useServices } from "@/hooks/useServices";
 import { ServiceType } from "@/types/types";
+import { ContactServiceBadge } from "@/components/contact/atoms/service";
 
 export const ContactServiceSelectTrigger = forwardRef<
   HTMLDivElement,

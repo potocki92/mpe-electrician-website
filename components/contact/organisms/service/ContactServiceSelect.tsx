@@ -7,10 +7,9 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ServiceType } from "@/types/types";
-import { ContactServiceSectionLabel } from "../atoms/ContactServiceSectionLabel";
-import { ContactServiceList } from "../molecules/ContactServiceList";
-import { ContactServiceSelectTrigger } from "../molecules/ContactServiceSelectTrigger";
-import { ContactServiceRecommendationBanner } from "../molecules/ContactServiceRecommendationBanner";
+import { ContactServiceSectionLabel } from "@/components/contact/atoms/service";
+import { ContactServiceList, ContactServiceSelectTrigger } from "@/components/contact/molecules/service";
+import { ContactServiceRecommendationBanner } from "@/components/contact/molecules/service";
 import { useServiceRecommendations } from "@/hooks/useServiceRecommendations";
 import { useContactServiceLogic } from "@/hooks/useContactServiceLogic";
 
