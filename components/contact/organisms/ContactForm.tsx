@@ -1,31 +1,41 @@
 "use client";
 import { useState } from "react";
-import { FormProvider, useForm } from "react-hook-form";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ContactFormData } from "@/types/types";
 import { ContactFormSchema, ContactThankYouModal } from "@/components/contact";
 import { useContactSteps } from "@/hooks/useContactSteps";
 import { ContactStepIndicator } from "../atoms/ContactStepIndicator";
 import { ContactStepNavigation } from "../molecules/ContactStepNavigation";
-import { useContactFormSubmit } from "@/hooks/useContactFormSubmit";
 import { ContactStepOne, ContactStepThree, ContactStepTwo } from "../molecules";
+import { useContactSubmit } from "@/hooks/useContactSubmit";
 
 export const ContactForm = () => {
   const [showModal, setShowModal] = useState(false);
 
   const form = useForm<ContactFormData>({
     resolver: zodResolver(ContactFormSchema),
+    defaultValues: {
+      serviceType: [],
+      preferredDate: undefined,
+      message: "",
+      name: "",
+      email: "",
+      phone: "",
+      privacyPolicy: undefined,
+    },
   });
 
   const { step, nextStep, prevStep, resetSteps, totalSteps } = useContactSteps(
     form.trigger,
   );
-  const { submit } = useContactFormSubmit();
-  const onSubmit = async (data: ContactFormData) => {
-    const ok = await submit(data);
+  const { onSubmit, isSubmitting } = useContactSubmit();
+  const handleFormSubmit = async (data: ContactFormData) => {
+    const ok = await onSubmit(data);
     if (ok) {
       form.reset();
       resetSteps();
+      setShowModal(true);
     }
   };
 
@@ -45,13 +55,19 @@ export const ContactForm = () => {
         </h2>
         <ContactStepIndicator step={step} totalSteps={totalSteps} />
         <FormProvider {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+          <form
+            onSubmit={form.handleSubmit(handleFormSubmit, (errors) =>
+              console.log("Błędy walidacji:", errors),
+            )}
+            className="space-y-8"
+          >
             {step === 1 && <ContactStepOne />}
             {step === 2 && <ContactStepTwo />}
             {step === 3 && <ContactStepThree />}
 
             <ContactStepNavigation
               step={step}
+              isSubmitting={isSubmitting}
               nextStep={nextStep}
               prevStep={prevStep}
             />
