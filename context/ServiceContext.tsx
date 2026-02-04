@@ -3,8 +3,8 @@ import { createContext, useContext, useState, ReactNode } from "react";
 
 interface ServiceContextType {
   selectedServices: string[];
-  toggleService: (title: string) => void;
-  setServices: (titles: string[]) => void;
+  toggleService: (id: string) => void;
+  setServices: (ids: string[]) => void;
 }
 
 const ServiceContext = createContext<ServiceContextType | undefined>(undefined);
@@ -12,13 +12,13 @@ const ServiceContext = createContext<ServiceContextType | undefined>(undefined);
 export function ServiceProvider({ children }: { children: ReactNode }) {
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
 
-  const toggleService = (title: string) => {
+  const toggleService = (id: string) => {
     setSelectedServices((prev) =>
-      prev.includes(title) ? prev.filter((t) => t !== title) : [...prev, title]
+      prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id]
     );
   };
 
-  const setServices = (titles: string[]) => setSelectedServices(titles);
+  const setServices = (ids: string[]) => setSelectedServices(ids);
 
   return (
     <ServiceContext.Provider value={{ selectedServices, toggleService, setServices }}>
