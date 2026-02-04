@@ -1,10 +1,10 @@
 import { resend } from "./resend";
-import { Lead } from "@/types/types";
+import { Lead, Service } from "@/types/types";
 import { EMAIL_CONFIG } from "./constants";
 import { getAdminEmailHtml } from "./templates/AdminTemplate";
 import { getClientEmailHtml } from "./templates/ClientTemplate";
 
-export async function sendLeadEmails(lead: Lead) {
+export const sendLeadEmails = async (lead: Lead, serviceNames: string[]) => {
   // Mapowanie danych (jeśli nazwy pól z formularza różnią się od Lead)
   const leadData = {
     ...lead,
@@ -20,7 +20,7 @@ export async function sendLeadEmails(lead: Lead) {
       to: EMAIL_CONFIG.adminEmail,
       replyTo: lead.email,
       subject: `⚡ NOWY LEAD: ${lead.name}`,
-      html: getAdminEmailHtml(leadData),
+      html: getAdminEmailHtml(leadData, serviceNames),
     }),
 
     // Email do Klienta
@@ -28,7 +28,7 @@ export async function sendLeadEmails(lead: Lead) {
       from: EMAIL_CONFIG.fromClient,
       to: lead.email,
       subject: "Potwierdzenie zapytania - MPE Instalacje",
-      html: getClientEmailHtml(leadData),
+      html: getClientEmailHtml(leadData, serviceNames),
     }),
   ]);
-}
+};
