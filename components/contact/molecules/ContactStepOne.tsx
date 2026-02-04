@@ -10,7 +10,13 @@ const ContactStepOne = () => {
     <ContactFieldset legend="Wybór usług i preferowanej daty">
       <ContactSectionTitle>W czym możemy pomóc?</ContactSectionTitle>
 
-      <ContactServiceSelect />
+      <Controller
+        control={control}
+        name="serviceType"
+        render={({ field }) => (
+          <ContactServiceSelect value={field.value} onChange={field.onChange} />
+        )}
+      />
 
       <div className="mt-8">
         <Controller
