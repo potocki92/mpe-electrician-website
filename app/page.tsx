@@ -4,9 +4,7 @@ import { Hero } from "@/components/hero/organisms/Hero";
 import dynamic from "next/dynamic";
 const About = dynamic(() => import("@/components/about/organisms").then(mod => mod.About));
 const Services = dynamic(() => import("@/components/services/Services").then(mod => mod.Services));
-const Contact = dynamic(() => import("@/components/contact/Contact").then(mod => mod.Contact), {
-  ssr: false,
-});
+const Contact = dynamic(() => import("@/components/contact/Contact").then(mod => mod.Contact));
 const Footer = dynamic(() => import("@/components/footer").then(mod => mod.Footer));
 const WhatsAppButton = dynamic(() => import("@/components/whatsapp/molecules").then(mod => mod.WhatsAppButton));
 
