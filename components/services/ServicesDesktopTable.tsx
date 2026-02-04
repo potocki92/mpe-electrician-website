@@ -6,18 +6,19 @@ import {
   ServiceTitle,
 } from "@/components/services";
 import { DataTable } from "../dataTables";
+import { useServiceSelection } from "@/hooks/useServiceSelection";
 
 interface ServicesDesktopTableProps {
   services: Service[];
   selectedServices: string[];
-  toggleService: (title: string) => void;
+  toggleService: (id: string) => void;
 }
 
-export function ServicesDesktopTable({
+export const ServicesDesktopTable = ({
   services,
-  selectedServices,
   toggleService,
-}: ServicesDesktopTableProps) {
+}: ServicesDesktopTableProps) => {
+  const { selectedServices, handleSelection, isSelected } = useServiceSelection();
   const columns: ColumnDef<Service>[] = [
     {
       header: "Usługa",
@@ -25,7 +26,7 @@ export function ServicesDesktopTable({
         <ServiceTitle
           title={item.title}
           isExpanded={isExpanded}
-          isSelected={selectedServices.includes(item.title)}
+          isSelected={isSelected(item.id)}
         />
       ),
     },
@@ -45,10 +46,10 @@ export function ServicesDesktopTable({
       cellClassName: "text-right",
       render: (item) => (
         <ServicesSelectButton
-          isSelected={selectedServices.includes(item.title)}
+          isSelected={selectedServices.includes(item.id)}
           onClick={(e) => {
             e.stopPropagation();
-            toggleService(item.title);
+            handleSelection(item.id);
           }}
         />
       ),
@@ -68,7 +69,7 @@ export function ServicesDesktopTable({
               itemType: "https://schema.org/Service",
             })}
             getRowClassName={(item) =>
-              selectedServices.includes(item.title)
+              isSelected(item.id)
                 ? "bg-yellow-500/10 shadow-[inset_4px_0_0_0_#eab308]"
                 : ""
             }
@@ -80,4 +81,4 @@ export function ServicesDesktopTable({
       </DataTable.Table>
     </DataTable>
   );
-}
+};
