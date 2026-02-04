@@ -3,10 +3,11 @@ import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
   try {
-    const { lead } = await req.json();
+    const { lead, serviceNames } = await req.json();
+
     if (!lead) return NextResponse.json({ error: "No data" }, { status: 400 });
 
-    const results = await sendLeadEmails(lead);
+    const results = await sendLeadEmails(lead, serviceNames);
 
     return NextResponse.json({
       success: true,
