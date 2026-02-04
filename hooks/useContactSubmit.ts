@@ -2,12 +2,15 @@
 import { useState } from "react";
 import { leadsService } from "@/lib/supabase/leads-service";
 import { format } from "date-fns";
-import { ContactFormData, SubmitStatusType } from "@/types/types";
+import { ContactFormData, SubmitStatus } from "@/types/types";
+import { useServiceContext } from "@/context/ServiceContext";
+import { useServices } from "./useServices";
 
-export function useContactSubmit() {
+export const useContactSubmit = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<SubmitStatusType>("idle");
-
+  const [submitStatus, setSubmitStatus] = useState<SubmitStatus>("idle");
+  const { setServices } = useServiceContext();
+  const { services } = useServices();
   const onSubmit = async (data: ContactFormData) => {
     setIsSubmitting(true);
     setSubmitStatus("idle");
@@ -19,27 +22,37 @@ export function useContactSubmit() {
       }
 
       const leadPayload = {
-        name: data.name,
-        phone: data.phone,
-        email: data.email,
-        service_type: data.serviceType,
-        message: data.message || "",
-        file_url: fileUrl,
-        preferred_date: data.preferredDate
-          ? format(data.preferredDate, "yyyy-MM-dd")
-          : null,
+        lead: {
+          name: data.name,
+          phone: data.phone,
+          email: data.email,
+          service_type: data.serviceType,
+          message: data.message || "",
+          file_url: fileUrl,
+          preferred_date: data.preferredDate
+            ? format(data.preferredDate, "yyyy-MM-dd")
+            : null,
+        },
+        serviceNames: data.serviceType.map((id) => {
+          const s = services.find((item) => String(item.id) === String(id));
+          return s ? s.title : id;
+        }),
       };
 
-      await leadsService.createLead(leadPayload);
+      console.log(leadPayload.lead);
+
+      await leadsService.createLead(leadPayload.lead as any);
 
       await fetch("/api/send-notification", {
         method: "POST",
-        body: JSON.stringify({ lead: { ...leadPayload, photoUrl: fileUrl } }),
+        body: JSON.stringify({ ...leadPayload, photoUrl: fileUrl }),
       });
 
+      setServices([]);
       setSubmitStatus("success");
       return true;
     } catch (err) {
+      console.error("Błąd wysyłania formularza:", err);
       setSubmitStatus("error");
       return false;
     } finally {
@@ -47,5 +60,11 @@ export function useContactSubmit() {
     }
   };
 
-  return { isSubmitting, submitStatus, onSubmit };
-}
+  return {
+    isSubmitting,
+    submitStatus,
+    onSubmit,
+    isSuccess: submitStatus === "success",
+    resetStatus: () => setSubmitStatus("idle"),
+  };
+};
