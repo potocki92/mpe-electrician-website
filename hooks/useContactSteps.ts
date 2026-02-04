@@ -8,15 +8,17 @@ export const useContactSteps = (trigger: UseFormTrigger<ContactFormData>) => {
   const currentStepConfig = CONTACT_STEPS_CONFIG.find((s) => s.step === step)!;
 
   const nextStep = async () => {
-    const isValid = await trigger(currentStepConfig.fields);
+    const fieldsToValidate = currentStepConfig.fields;
+    const isValid = await trigger(fieldsToValidate as any);
 
-    if (!isValid) return;
-
-    const nextIndex =
-      CONTACT_STEPS_CONFIG.findIndex((s) => s.step === step) + 1;
-
-    const next = CONTACT_STEPS_CONFIG[nextIndex];
-    if (next) setStep(next.step);
+    if (isValid) {
+      const nextIndex =
+        CONTACT_STEPS_CONFIG.findIndex((s) => s.step === step) + 1;
+      const next = CONTACT_STEPS_CONFIG[nextIndex];
+      if (next) setStep(next.step);
+    } else {
+      console.log("Walidacja nie przeszła dla:", fieldsToValidate);
+    }
   };
 
   const prevStep = () => {
