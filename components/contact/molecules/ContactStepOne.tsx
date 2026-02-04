@@ -13,10 +13,6 @@ const ContactStepOne = () => {
       <ContactServiceSelect />
 
       <div className="mt-8">
-        <label className="block text-sm font-medium mb-4 text-gray-300">
-          Preferowana data realizacji
-        </label>
-
         <Controller
           control={control}
           name="preferredDate"
