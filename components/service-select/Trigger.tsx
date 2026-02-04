@@ -4,7 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { forwardRef } from "react";
 import { useServices } from "@/hooks/service/useServices";
 import { ServiceType } from "@/types/types";
-import { ServiceBadge } from "./Badge";
+import { ServiceSelect } from "../service-select";
 
 export const Trigger = forwardRef<
   HTMLDivElement,
@@ -35,7 +35,7 @@ export const Trigger = forwardRef<
           if (!service) return null;
 
           return (
-            <ServiceBadge
+            <ServiceSelect.Badge
               key={service.id}
               title={service.title}
               isPackage={service.type === ServiceType.COMPLEX}
