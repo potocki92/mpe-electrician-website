@@ -89,6 +89,10 @@ export interface Service {
   sort_order: number;
   type: ServiceType;
   is_featured: boolean;
+  icon?: string;
+  features?: string[];
+  excludes?: string[]; // ❗ KLUCZ
+  replaces?: string[]; // opcjonalne
 }
 
 export type NavigationVariants = "desktop" | "mobile";
@@ -113,4 +117,11 @@ export type ColumnDef<T> = {
   render?: (item: T, isExpanded?: boolean) => React.ReactNode;
   className?: string;
   cellClassName?: string;
+};
+
+export type SectionHeaderContent = {
+  badge: string;
+  title: string;
+  highlightedWord: string;
+  description: string;
 };
