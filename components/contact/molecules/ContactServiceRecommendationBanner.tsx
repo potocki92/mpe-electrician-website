@@ -2,7 +2,7 @@ import { Service } from "@/types/types";
 
 type Props = {
   service: Service;
-  onSelect: () => void;
+  onSelect: (id: string) => void;
 };
 
 export const ContactServiceRecommendationBanner = ({
@@ -18,7 +18,7 @@ export const ContactServiceRecommendationBanner = ({
       </p>
 
       <button
-        onClick={onSelect}
+        onClick={() => onSelect(service.id)}
         className="cursor-pointer mt-3 text-xs font-bold text-blue-400 hover:underline"
       >
         Wybierz pakiet „{service.title}”
