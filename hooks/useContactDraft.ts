@@ -4,7 +4,7 @@ import { ContactFormData } from "@/types/types";
 
 const STORAGE_KEY = "contact_form_draft";
 
-export function useContactDraft() {
+export const useContactDraft = () => {
   const { watch, reset } = useFormContext<ContactFormData>();
 
   useEffect(() => {
