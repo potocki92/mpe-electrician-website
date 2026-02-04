@@ -1,12 +1,12 @@
-import { useServiceSelection } from "@/hooks/useServiceSelection";
+import { useServiceSelection } from "@/hooks/service/useServiceSelection";
 import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
 import { forwardRef } from "react";
-import { useServices } from "@/hooks/useServices";
+import { useServices } from "@/hooks/service/useServices";
 import { ServiceType } from "@/types/types";
-import { ContactServiceBadge } from "@/components/contact/atoms/service";
+import { ServiceBadge } from "./Badge";
 
-export const ContactServiceSelectTrigger = forwardRef<
+export const Trigger = forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => {
@@ -35,7 +35,7 @@ export const ContactServiceSelectTrigger = forwardRef<
           if (!service) return null;
 
           return (
-            <ContactServiceBadge
+            <ServiceBadge
               key={service.id}
               title={service.title}
               isPackage={service.type === ServiceType.COMPLEX}
@@ -49,4 +49,4 @@ export const ContactServiceSelectTrigger = forwardRef<
     </div>
   );
 });
-ContactServiceSelectTrigger.displayName = "ContactServiceSelectTrigger";
+Trigger.displayName = "ContactServiceSelectTrigger";

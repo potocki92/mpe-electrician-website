@@ -5,7 +5,7 @@ type Props = {
   onSelect: (id: string) => void;
 };
 
-export const ContactServiceRecommendationBanner = ({
+export const Banner = ({
   service,
   onSelect,
 }: Props) => {

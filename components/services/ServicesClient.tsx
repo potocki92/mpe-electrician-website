@@ -9,7 +9,7 @@ import { ServicesSummary } from "./ServicesSummary";
 import { useEffect } from "react";
 import { useState } from "react";
 import { ServicesComplexPackages } from "./ServicesComplexPackages";
-import { useServices } from "@/hooks/useServices";
+import { useServices } from "@/hooks/service/useServices";
 
 export const ServicesClient = () => {
   const { selectedServices, toggleService } = useServiceContext();

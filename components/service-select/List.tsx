@@ -1,22 +1,22 @@
 import { Service, ServiceType } from "@/types/types";
-import { ContactServiceListItem } from "./ContactServiceListItem";
+import { Item } from "./Item";
 
-type ContactServiceListProps = {
+type ListProps = {
   services: Service[];
   variant: ServiceType;
   isSelected: (s: Service["id"]) => boolean;
   onSelect: (s: Service["id"], isPackage: boolean) => void;
 };
-export const ContactServiceList = ({
+export const List = ({
   services,
   variant,
   isSelected,
   onSelect,
-}: ContactServiceListProps) => {
+}: ListProps) => {
   return (
     <div className="space-y-1">
       {services.map((s) => (
-        <ContactServiceListItem
+        <Item
           key={s.id}
           title={s.title}
           description={s.description}

@@ -6,7 +6,7 @@ import {
   ServiceTitle,
 } from "@/components/services";
 import { DataTable } from "../dataTables";
-import { useServiceSelection } from "@/hooks/useServiceSelection";
+import { useServiceSelection } from "@/hooks/service/useServiceSelection";
 
 interface ServicesDesktopTableProps {
   services: Service[];
@@ -18,7 +18,8 @@ export const ServicesDesktopTable = ({
   services,
   toggleService,
 }: ServicesDesktopTableProps) => {
-  const { selectedServices, handleSelection, isSelected } = useServiceSelection();
+  const { selectedServices, handleSelection, isSelected } =
+    useServiceSelection();
   const columns: ColumnDef<Service>[] = [
     {
       header: "Usługa",

@@ -1,1 +1,1 @@
-export * from "./ContactServiceSelect";
+export * from "../../../service-select/Select";

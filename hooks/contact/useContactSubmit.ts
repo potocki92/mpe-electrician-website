@@ -4,7 +4,7 @@ import { leadsService } from "@/lib/supabase/leads-service";
 import { format } from "date-fns";
 import { ContactFormData, SubmitStatus } from "@/types/types";
 import { useServiceContext } from "@/context/ServiceContext";
-import { useServices } from "./useServices";
+import { useServices } from "../service/useServices";
 
 export const useContactSubmit = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);

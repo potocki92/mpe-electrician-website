@@ -7,13 +7,11 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ServiceType } from "@/types/types";
-import { ContactServiceSectionLabel } from "@/components/contact/atoms/service";
-import { ContactServiceList, ContactServiceSelectTrigger } from "@/components/contact/molecules/service";
-import { ContactServiceRecommendationBanner } from "@/components/contact/molecules/service";
-import { useServiceRecommendations } from "@/hooks/useServiceRecommendations";
-import { useContactServiceLogic } from "@/hooks/useContactServiceLogic";
+import { useServiceRecommendations } from "@/hooks/service/useServiceRecommendations";
+import { useContactServiceLogic } from "@/hooks/contact/useContactServiceLogic";
+import { ServiceSelect } from "../service-select"
 
-export const ContactServiceSelect = ({
+export const ServiceSelectRoot = ({
   value,
   onChange,
 }: {
@@ -50,7 +48,7 @@ export const ContactServiceSelect = ({
       </label>
 
       {shouldRecommend && recommendedPackage && (
-        <ContactServiceRecommendationBanner
+        <ServiceSelect.Banner
           service={recommendedPackage}
           onSelect={(id) => onServiceClick(id)}
         />
@@ -58,7 +56,7 @@ export const ContactServiceSelect = ({
 
       <Popover>
         <PopoverTrigger asChild>
-          <ContactServiceSelectTrigger />
+          <ServiceSelect.Trigger />
         </PopoverTrigger>
 
         <PopoverContent
@@ -66,23 +64,23 @@ export const ContactServiceSelect = ({
           align="center"
           sideOffset={8}
         >
-          <ContactServiceSectionLabel icon={<Sparkles className="w-3 h-3" />}>
+          <ServiceSelect.Label icon={<Sparkles className="w-3 h-3" />}>
             Rekomendowane pakiety
-          </ContactServiceSectionLabel>
-          <ContactServiceList
+          </ServiceSelect.Label>
+          <ServiceSelect.List
             services={packages}
             variant={ServiceType.PACKAGE}
             isSelected={checkIsSelectedById}
             onSelect={onServiceClick}
           />
 
-          <ContactServiceSectionLabel
+          <ServiceSelect.Label
             icon={<Layers className="w-3 h-3" />}
             className="text-white/30 border-t border-white/5 mt-4"
           >
             Usługi jednostkowe
-          </ContactServiceSectionLabel>
-          <ContactServiceList
+          </ServiceSelect.Label>
+          <ServiceSelect.List
             services={singles}
             variant={ServiceType.SINGLE}
             isSelected={checkIsSelectedById}

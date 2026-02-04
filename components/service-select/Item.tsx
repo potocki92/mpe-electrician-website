@@ -1,23 +1,24 @@
 import { cn } from "@/lib/utils";
 import { ServiceType } from "@/types/types";
-import { ContactServiceTooltip, ServiceCheckIcon } from "@/components/contact/atoms/service";
+import { SectionTooltip } from "./Tooltip";
+import { CheckIcon } from "./CheckIcon";
 
-type ContactServiceListItemProps = {
+type ItemProps = {
   title: string;
   description: string;
   selected: boolean;
   variant: ServiceType;
   onClick: () => void;
 };
-export const ContactServiceListItem = ({
+export const Item = ({
   title,
   description,
   selected,
   variant,
   onClick,
-}: ContactServiceListItemProps) => {
+}: ItemProps) => {
   return (
-    <ContactServiceTooltip content={description}>
+    <SectionTooltip content={description}>
       <div
         onClick={onClick}
         className={cn(
@@ -38,8 +39,8 @@ export const ContactServiceListItem = ({
           )}
         </div>
 
-        <ServiceCheckIcon active={selected} variant={variant} />
+        <CheckIcon active={selected} variant={variant} />
       </div>
-    </ContactServiceTooltip>
+    </SectionTooltip>
   );
 };

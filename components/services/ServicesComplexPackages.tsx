@@ -2,7 +2,7 @@ import { useServiceContext } from "@/context/ServiceContext";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import { useServices } from "@/hooks/useServices";
+import { useServices } from "@/hooks/service/useServices";
 
 export const ServicesComplexPackages = () => {
   const { setServices, selectedServices } = useServiceContext();

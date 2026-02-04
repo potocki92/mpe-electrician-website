@@ -4,14 +4,14 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-type ContactServceTooltipProps = {
+type TooltipProps = {
   content: string;
   children: React.ReactNode;
 };
-export const ContactServiceTooltip = ({
+export const SectionTooltip = ({
   content,
   children,
-}: ContactServceTooltipProps) => {
+}: TooltipProps) => {
   return (
     <Tooltip delayDuration={200}>
       <TooltipTrigger asChild>

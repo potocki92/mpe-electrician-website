@@ -1,12 +1,7 @@
 "use client";
 
-import {
-  createContext,
-  useState,
-  ReactNode,
-  useCallback,
-} from "react";
-import { useScrollPosition } from "@/hooks/useScrollPosition";
+import { createContext, useState, ReactNode, useCallback } from "react";
+import { useScrollPosition } from "@/hooks/scroll/useScrollPosition";
 
 type NavbarContextType = {
   isScrolled: boolean;
@@ -15,7 +10,9 @@ type NavbarContextType = {
   closeMobileMenu: () => void;
 };
 
-export const NavbarContext = createContext<NavbarContextType | undefined>(undefined);
+export const NavbarContext = createContext<NavbarContextType | undefined>(
+  undefined,
+);
 
 export const NavbarProvider = ({ children }: { children: ReactNode }) => {
   const isScrolled = useScrollPosition();

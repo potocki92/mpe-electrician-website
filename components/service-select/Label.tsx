@@ -1,16 +1,16 @@
 import { cn } from "@/lib/utils";
 
-type ContactServiceSectionLabelProps = {
+type SectionLabelProps = {
   icon: React.ReactNode;
   children: string;
   className?: string;
 };
 
-export const ContactServiceSectionLabel = ({
+export const SectionLabel = ({
   icon,
   children,
   className,
-}: ContactServiceSectionLabelProps) => {
+}: SectionLabelProps) => {
   return (
     <p
       className={cn(

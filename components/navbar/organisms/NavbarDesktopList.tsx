@@ -1,6 +1,6 @@
 import { NAVBAR_LINKS } from "@/constants/navbar";
 import { NavbarLink } from "@/components/navbar/atoms";
-import { useNavbarActions } from "@/hooks/useNavbarActions";
+import { useNavbarActions } from "@/hooks/navbar/useNavbarActions";
 
 export const NavbarDesktopList = () => {
   const { handleSmoothScroll } = useNavbarActions();

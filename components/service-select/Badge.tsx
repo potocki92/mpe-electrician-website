@@ -2,16 +2,16 @@ import { X, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
-type ContactServiceBadgeProps = {
+type ServiceBadgeProps = {
   title: string;
   isPackage?: boolean;
   onRemove?: () => void;
 };
-export const ContactServiceBadge = ({
+export const ServiceBadge = ({
   title,
   isPackage,
   onRemove,
-}: ContactServiceBadgeProps) => {
+}: ServiceBadgeProps) => {
   return (
     <Badge
       variant="secondary"

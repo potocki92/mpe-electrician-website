@@ -7,14 +7,14 @@ import {
   ContactFormSchema,
   ContactThankYouModal,
 } from "@/components/contact/organisms/form";
-import { useContactSteps } from "@/hooks/useContactSteps";
+import { useContactSteps } from "@/hooks/contact/useContactSteps";
 import { ContactStepIndicator } from "@/components/contact/atoms/ui";
 import {
   ContactStepOne,
   ContactStepThree,
   ContactStepTwo,
 } from "@/components/contact/molecules/steps";
-import { useContactSubmit } from "@/hooks/useContactSubmit";
+import { useContactSubmit } from "@/hooks/contact/useContactSubmit";
 import { ContactStepNavigation } from "@/components/contact/molecules/navigation";
 
 export const ContactForm = () => {

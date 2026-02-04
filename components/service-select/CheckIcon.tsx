@@ -2,14 +2,14 @@ import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ServiceType } from "@/types/types";
 
-type ServiceCheckIconProps = {
+type CheckIconProps = {
   active: boolean;
   variant: ServiceType;
 };
-export const ServiceCheckIcon = ({
+export const CheckIcon = ({
   active,
   variant,
-}: ServiceCheckIconProps) => {
+}: CheckIconProps) => {
   if (!active) {
     return <div className="w-4 h-4 rounded border border-white/20" />;
   }

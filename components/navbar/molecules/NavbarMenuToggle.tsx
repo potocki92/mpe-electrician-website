@@ -1,4 +1,4 @@
-import { useNavbar } from "@/hooks/useNavbar";
+import { useNavbar } from "@/hooks/navbar/useNavbar";
 import { Menu, X } from "lucide-react";
 
 export const NavbarMenuToggle = () => {

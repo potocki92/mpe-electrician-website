@@ -2,8 +2,8 @@ import { Controller, useFormContext } from "react-hook-form";
 import { ContactSectionTitle } from "@/components/contact/atoms/ui";
 import { ContactFieldset } from "@/components/contact/atoms/form";
 import { ContactFormData } from "@/types/types";
-import { ContactServiceSelect } from "@/components/contact/organisms/service";
 import { ContactCalendar } from "@/components/contact/molecules/navigation";
+import { ServiceSelect } from "@/components/service-select";
 
 const ContactStepOne = () => {
   const { control } = useFormContext<ContactFormData>();
@@ -15,7 +15,7 @@ const ContactStepOne = () => {
         control={control}
         name="serviceType"
         render={({ field }) => (
-          <ContactServiceSelect value={field.value} onChange={field.onChange} />
+          <ServiceSelect value={field.value} onChange={field.onChange} />
         )}
       />
 

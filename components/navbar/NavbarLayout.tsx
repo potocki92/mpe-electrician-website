@@ -1,5 +1,5 @@
 "use client";
-import { useNavbar } from "@/hooks/useNavbar";
+import { useNavbar } from "@/hooks/navbar/useNavbar";
 import { NavbarLogo } from "@/components/navbar/atoms";
 import {
   NavbarDesktopList,
@@ -9,7 +9,7 @@ import {
   NavbarContactButton,
   NavbarMenuToggle,
 } from "@/components/navbar/molecules";
-import { useNavbarActions } from "@/hooks/useNavbarActions";
+import { useNavbarActions } from "@/hooks/navbar/useNavbarActions";
 import { useIsMobile } from "@/hooks/useIsMobile";
 export const NavbarLayout = () => {
   const { isScrolled, isMobileMenuOpen } = useNavbar();

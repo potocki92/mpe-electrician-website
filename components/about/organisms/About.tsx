@@ -3,7 +3,7 @@
 import { Section } from "@/components/section";
 import { AboutCard } from "@/components/about/molecules";
 import { ABOUT_CONTENT } from "@/constants/about";
-import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { useScrollReveal } from "@/hooks/scroll/useScrollReveal";
 
 export const About = () => {
   const { isVisible, ref } = useScrollReveal(0.1);
