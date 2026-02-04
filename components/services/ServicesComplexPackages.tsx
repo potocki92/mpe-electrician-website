@@ -2,21 +2,21 @@ import { useServiceContext } from "@/context/ServiceContext";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import { PACKAGES } from "@/constants/service";
-import { COMPLEX } from "@/constants/contact";
+import { useServices } from "@/hooks/useServices";
 
 export function ServicesComplexPackages() {
   const { setServices, selectedServices } = useServiceContext();
+  const { services, packages } = useServices();
 
-  const handleSelectPackage = (name: string) => {
-    // Sprawdzamy, czy ten pakiet jest już zaznaczony
-    const packageTitle = `${COMPLEX}: ${name}`;
+  const handleSelectPackage = (id: string) => {
+    const serviceFromDb = services.find((s) => s.id === id);
+    if (!serviceFromDb) return;
 
     // Jeśli klikniemy w już zaznaczony - odznaczamy. Jeśli w inny - zaznaczamy tylko ten.
-    if (selectedServices.includes(packageTitle)) {
+    if (selectedServices.includes(serviceFromDb.id)) {
       setServices([]);
     } else {
-      setServices([packageTitle]);
+      setServices([serviceFromDb.id]);
       // Przewijamy do kontaktu tylko przy wyborze
       setTimeout(() => {
         document
@@ -37,15 +37,15 @@ export function ServicesComplexPackages() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
-        {PACKAGES.map((pkg) => {
-          const isSelected = selectedServices.includes(
-            `${COMPLEX}: ${pkg.title}`,
-          );
-
+        {packages.map((pkg) => {
+          const serviceFromDb = services.find((s) => s.id === pkg.id);
+          const isSelected = serviceFromDb
+            ? selectedServices.includes(serviceFromDb.id)
+            : false;
           return (
             <article
-              key={pkg.title}
-              onClick={() => handleSelectPackage(pkg.title)}
+              key={pkg.id}
+              onClick={() => handleSelectPackage(pkg.id)}
               className={cn(
                 "group relative cursor-pointer p-6 rounded-2xl transition-all duration-500 overflow-hidden",
                 "border backdrop-blur-sm",
@@ -61,12 +61,14 @@ export function ServicesComplexPackages() {
 
               <div className="flex justify-between items-start mb-4">
                 <div className={cn("flex items-center gap-4-500")}>
-                  <Image
-                    alt={pkg.title}
-                    width={64}
-                    height={64}
-                    src={pkg.icon}
-                  />
+                  {pkg.icon && (
+                    <Image
+                      alt={pkg.title}
+                      width={64}
+                      height={64}
+                      src={pkg.icon}
+                    />
+                  )}
                   <h3
                     className={cn(
                       "text-xl font-bold text-white tracking-tight leading-tight group-hover:text-yellow-500 transition-colors",
@@ -90,10 +92,10 @@ export function ServicesComplexPackages() {
                   isSelected ? "text-white/80" : "text-white/40",
                 )}
               >
-                {pkg.desc}
+                {pkg.description}
               </p>
               <div className="flex flex-wrap gap-1.5 mt-4">
-                {pkg.features.map((feat) => (
+                {pkg.features?.map((feat) => (
                   <span
                     key={feat}
                     className={cn(
