@@ -1,9 +1,9 @@
 "use client";
 import { useState, useEffect } from "react";
 import { getServices } from "@/lib/supabase/services-queries";
-import { Service } from "@/types/types";
+import { Service, ServiceType } from "@/types/types";
 
-export function useServices() {
+export const useServices = () => {
   const [services, setServices] = useState<Service[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -24,8 +24,8 @@ export function useServices() {
   return {
     services,
     packages: services.filter(
-      (s) => s.type === "package" || s.type === "complex",
+      (s) => s.type === ServiceType.PACKAGE || s.type === ServiceType.COMPLEX,
     ),
-    singles: services.filter((s) => s.type === "single" || !s.type),
+    singles: services.filter((s) => s.type === ServiceType.SINGLE || !s.type),
   };
-}
+};
