@@ -38,4 +38,4 @@ export const ContactFileUpload = ({ value, onChange }: FileUploadProps) => {
       )}
     </div>
   );
-};
+}
