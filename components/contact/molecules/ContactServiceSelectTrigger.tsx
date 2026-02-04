@@ -3,13 +3,15 @@ import { cn } from "@/lib/utils";
 import { ContactServiceBadge } from "../atoms/ContactServiceBadge";
 import { ChevronDown } from "lucide-react";
 import { forwardRef } from "react";
-import { COMPLEX } from "@/constants/contact";
+import { useServices } from "@/hooks/useServices";
+import { ServiceType } from "@/types/types";
 
 export const ContactServiceSelectTrigger = forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => {
-  const { selectedServices, removeService } = useServiceSelection();
+  const { selectedServices, removeServices } = useServiceSelection();
+  const { services } = useServices();
 
   return (
     <div
@@ -28,16 +30,16 @@ export const ContactServiceSelectTrigger = forwardRef<
           </span>
         )}
 
-        {selectedServices.map((serviceTitle) => {
-          const isComplex = serviceTitle.startsWith(`${COMPLEX}:`);
-          const displayTitle = serviceTitle.replace(`${COMPLEX}: `, "");
+        {selectedServices.map((serviceId) => {
+          const service = services.find((s) => s.id === serviceId);
+          if (!service) return null;
 
           return (
             <ContactServiceBadge
-              key={serviceTitle}
-              title={displayTitle}
-              isPackage={isComplex}
-              onRemove={() => removeService(serviceTitle)}
+              key={service.id}
+              title={service.title}
+              isPackage={service.type === ServiceType.COMPLEX}
+              onRemove={() => removeServices([service.id])}
             />
           );
         })}
