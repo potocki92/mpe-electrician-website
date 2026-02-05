@@ -145,4 +145,5 @@ export interface FieldConfig<T> {
   placeholder?: string;
   type?: string;
   gridSpan?: GridSpan;
+  autoComplete?: string;
 }
