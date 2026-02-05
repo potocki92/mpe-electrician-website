@@ -16,6 +16,7 @@ import { FormFileField } from "@/components/molecules/form/FormFileField";
 import { FormCheckboxField } from "@/components/molecules/form/FormCheckboxField.tsx";
 import { SubmitButton } from "@/components/atoms/form/SubmitButton";
 import { FieldWrapper } from "@/components/atoms/form/FieldWrapper";
+import { FieldGrid } from "./FieldGrid";
 
 // 1. Definiujemy propsy z generykiem T
 interface FormProps<T extends FieldValues> {
@@ -59,6 +60,7 @@ type FormComponent = typeof FormRoot & {
   Field: typeof FormField;
   Submit: typeof SubmitButton;
   FieldWrapper: typeof FieldWrapper;
+  Grid: typeof FieldGrid;
 };
 
 // 4. Przypisujemy komponenty statyczne do bazy
@@ -79,6 +81,7 @@ Form.TextareaField = FormTextareaField;
 Form.Field = FormField;
 Form.Submit = SubmitButton;
 Form.FieldWrapper = FieldWrapper;
+Form.Grid = FieldGrid;
 
 // 5. Eksportujemy ostateczny produkt
 export { Form };
