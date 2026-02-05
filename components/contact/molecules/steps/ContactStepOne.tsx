@@ -3,13 +3,15 @@ import { ContactSectionTitle } from "@/components/contact/atoms/ui";
 import { ContactFieldset } from "@/components/contact/atoms/form";
 import { ContactFormData } from "@/types/types";
 import { ContactCalendar } from "@/components/contact/molecules/navigation";
-import { ServiceSelect } from "@/components/service-select";
+import { ServiceSelect } from "@/components/organisms/ServiceSelect";
+
 
 const ContactStepOne = () => {
   const { control } = useFormContext<ContactFormData>();
   return (
     <ContactFieldset legend="Wybór usług i preferowanej daty">
       <ContactSectionTitle>W czym możemy pomóc?</ContactSectionTitle>
+
 
       <Controller
         control={control}
