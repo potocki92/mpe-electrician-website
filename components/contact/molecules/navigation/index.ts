@@ -1,2 +1,2 @@
 export * from "./ContactCalendar";
-export * from "./ContactStepNavigation";
+export * from "../../../molecules/step/StepNavigation";
