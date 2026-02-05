@@ -10,30 +10,25 @@ export const ServiceSelect = ({
   value,
   onChange,
 }: {
-  value: number[];
+  value: string[];
   onChange: (val: string[]) => void;
 }) => {
   const { packages, singles, allServices, selectedServices, handleSelect } =
     useContactServiceLogic();
 
-  // Rekomendacje
   const { shouldRecommend, recommendedPackage } = useServiceRecommendations(
     selectedServices,
     allServices,
   );
 
-  // Funkcja mostkująca logikę hooka z React Hook Form
   const onServiceClick = (id: string) => {
-    // 1. Odpalasz logikę biznesową (np. zaznaczanie zależności w hooku)
     handleSelect(id);
 
-    // 2. Obliczasz nowy stan dla Controller (RHF)
     const isSelected = selectedServices.includes(id);
     const updatedServices = isSelected
       ? selectedServices.filter((s) => s !== id)
       : [...selectedServices, id];
 
-    // 3. Informujesz Controller o zmianie
     onChange(updatedServices);
   };
 
