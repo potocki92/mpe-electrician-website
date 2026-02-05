@@ -37,17 +37,20 @@ export const PERSONAL_FIELDS = [
     label: "Imię i nazwisko",
     placeholder: "Podaj imię i nazwisko",
     fullWidth: true,
+    autoComplete: "name",
   },
   {
     id: "phone",
     label: "Telefon",
     placeholder: "+48 123 456 789",
     fullWidth: false,
+    autoComplete: "tel",
   },
   {
     id: "email",
     label: "Email",
     placeholder: "jan@example.com",
     fullWidth: false,
+    autoComplete: "email",
   },
 ] as const;
