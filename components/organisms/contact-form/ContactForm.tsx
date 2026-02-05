@@ -10,7 +10,7 @@ import { ContactThankYouModal } from "@/components/molecules/ContactThankYouModa
 import { ContactFormData } from "@/types/types";
 import { ContactFormSchema } from "./contactSchema";
 import { useContactSteps } from "@/hooks/contact/useContactSteps";
-import { useContactSubmit } from "@/hooks/contact/useContactSubmit";
+import { useContactSubmit } from "@/hooks/contact/useSubmit";
 
 import { StepOne, StepTwo, StepThree } from "./steps";
 import { useStepRender } from "@/hooks/useStepRender";
