@@ -130,3 +130,10 @@ export type FileUploadProps = {
   value?: File;
   onChange: (file: File | null) => void;
 };
+
+export interface StepContextType {
+  step: number;
+  totalSteps: number;
+  nextStep: () => void;
+  prevStep: () => void;
+}
