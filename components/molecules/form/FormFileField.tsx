@@ -1,8 +1,9 @@
 "use client";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
-import { Form } from "@/components/molecules/form";
 import { FilePreview } from "./FilePreview";
+import { FileUploadLabel } from "@/components/atoms/form/FileUploadLabel";
+import { FileUploadDropzone } from "@/components/atoms/form/FileUploadDropzone";
 
 interface FormFileFieldProps {
   label: string;
@@ -32,10 +33,10 @@ export const FormFileField = ({
 
   return (
     <div className={cn("space-y-2 w-full", className)}>
-      <Form.FileUploadLabel>{label}</Form.FileUploadLabel>
+      <FileUploadLabel>{label}</FileUploadLabel>
 
       {!value ? (
-        <Form.FileUploadDropzone onFileSelect={onChange} />
+        <FileUploadDropzone onFileSelect={onChange} />
       ) : (
         <FilePreview
           fileName={value.name}
