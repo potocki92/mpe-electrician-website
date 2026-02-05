@@ -5,6 +5,7 @@ import { ContactPersonalDetails } from "../ContactPersonalDetails";
 import { Form } from "@/components/molecules/form";
 import { Step } from "@/components/molecules/step";
 import { STEP_CONTENT } from "@/constants/steps";
+import { PERSONAL_FIELDS } from "@/constants/contact";
 
 const { TITLE, LEGEND, PRIVACY } = STEP_CONTENT.STEP_THREE;
 const ContactStepThree = () => {
@@ -16,8 +17,8 @@ const ContactStepThree = () => {
     <Form.Fieldset legend={LEGEND}>
       <Step.Title>{TITLE}</Step.Title>
 
-      <ContactPersonalDetails register={register} errors={errors} />
-      <FormCheckboxField
+      <Form.Grid fields={PERSONAL_FIELDS} register={register} errors={errors} />
+      <Form.CheckboxField
         id="privacy"
         className="mt-6"
         registration={register("privacyPolicy")}
