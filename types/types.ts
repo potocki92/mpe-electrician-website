@@ -137,3 +137,12 @@ export interface StepContextType {
   nextStep: () => void;
   prevStep: () => void;
 }
+
+export type GridSpan = "full" | "half";
+export interface FieldConfig<T> {
+  id: keyof T;
+  label: string;
+  placeholder?: string;
+  type?: string;
+  gridSpan?: GridSpan;
+}
