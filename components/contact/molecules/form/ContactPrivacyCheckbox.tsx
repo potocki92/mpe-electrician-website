@@ -1,6 +1,6 @@
 import { UseFormRegister } from "react-hook-form";
 import { ContactFormData } from "@/types/types";
-import { ContactCheckbox } from "@/components/contact/atoms/form/ContactCheckbox";
+import { ContactCheckbox } from "@/components/atoms/form/ContactCheckbox";
 
 interface PrivacyProps {
   register: UseFormRegister<ContactFormData>;
