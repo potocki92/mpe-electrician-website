@@ -1,7 +1,9 @@
 "use client";
 import { UseFormRegisterReturn, FieldError } from "react-hook-form";
 import { cn } from "@/lib/utils";
-import { Form } from "@/components/molecules/form";
+import { InputLabel } from "@/components/atoms/form/InputLabel";
+import { FormTextarea } from "@/components/atoms/form/Textarea";
+import { ErrorMessage } from "@/components/atoms/form/ErrorMessage";
 
 interface FormTextareaFieldProps {
   label: string;
@@ -20,9 +22,9 @@ export const FormTextareaField = ({
 }: FormTextareaFieldProps) => {
   return (
     <div className={cn("w-full flex flex-col gap-1.5", className)}>
-      <Form.InputLabel>{label}</Form.InputLabel>
-      <Form.Textarea {...registration} placeholder={placeholder} />
-      {error && <Form.ErrorMessage errorMessage={error} />}
+      <InputLabel>{label}</InputLabel>
+      <FormTextarea {...registration} placeholder={placeholder} />
+      {error && <ErrorMessage errorMessage={error} />}
     </div>
   );
 };
