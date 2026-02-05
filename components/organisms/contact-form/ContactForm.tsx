@@ -3,18 +3,17 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form } from "@/components/molecules/form";
 import { ContactFormData } from "@/types/types";
-import {
-  ContactFormSchema,
-  ContactThankYouModal,
-} from "@/components/contact/organisms/form";
 import { useContactSteps } from "@/hooks/contact/useContactSteps";
 import { useContactSubmit } from "@/hooks/contact/useContactSubmit";
 import { ContactStepIndicator } from "@/components/contact/atoms/ui";
 import { ContactStepNavigation } from "@/components/contact/molecules/navigation";
 import { useState } from "react";
-import ContactStepOne from "./ContactStepOne";
-import ContactStepTwo from "./ContactStepTwo";
-import ContactStepThree from "./ContactStepThree";
+import ContactStepOne from "../../molecules/step/ContactStepOne";
+import ContactStepTwo from "../../molecules/step/ContactStepTwo";
+import ContactStepThree from "../../molecules/step/ContactStepThree";
+import { ContactFormSchema } from "./contactSchema";
+import { ContactThankYouModal } from "@/components/molecules/ContactThankYouModal";
+import { Step } from "@/components/molecules/step";
 export const ContactForm = () => {
   const [showModal, setShowModal] = useState(false);
   const form = useForm<ContactFormData>({
@@ -50,10 +49,7 @@ export const ContactForm = () => {
         onClose={() => setShowModal(false)}
       />
 
-      <section
-        aria-labelledby="contact-form-title"
-        className="max-w-2xl mx-auto p-8 mb-15 bg-white/5 border border-white/10 rounded-3xl backdrop-blur-sm shadow-2xl"
-      >
+      <Step aria-labelledby="contact-form-title">
         <h2 id="contact-form-title" className="sr-only">
           Formularz kontaktowy
         </h2>
@@ -79,7 +75,7 @@ export const ContactForm = () => {
             prevStep={prevStep}
           />
         </Form>
-      </section>
+      </Step>
     </>
   );
 };
