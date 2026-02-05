@@ -3,7 +3,7 @@
 import { Sparkles, Layers } from "lucide-react";
 import { ServiceType } from "@/types/types";
 import { useServiceRecommendations } from "@/hooks/service/useServiceRecommendations";
-import { useContactServiceLogic } from "@/hooks/contact/useContactServiceLogic";
+import { useContactServiceLogic } from "@/hooks/contact/useServiceLogic";
 import { Select } from "@/components/molecules/select";
 import { Label } from "../atoms/form/Label";
 export const ServiceSelect = ({
