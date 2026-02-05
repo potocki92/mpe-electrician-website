@@ -1,7 +1,8 @@
 "use client";
 import { UseFormRegisterReturn, FieldError } from "react-hook-form";
 import { cn } from "@/lib/utils";
-import { Form } from "@/components/molecules/form";
+import { Checkbox } from "@/components/atoms/form/Checkbox";
+import { ErrorMessage } from "@/components/atoms/form/ErrorMessage";
 
 interface FormCheckboxFieldProps {
   id: string;
@@ -22,7 +23,7 @@ export const FormCheckboxField = ({
     <div className={cn("space-y-2", className)}>
       <div className="flex items-start gap-3 group">
         <div className="relative flex items-center h-5">
-          <Form.Checkbox id={id} {...registration} />
+          <Checkbox id={id} {...registration} />
         </div>
         <label
           htmlFor={id}
@@ -31,7 +32,7 @@ export const FormCheckboxField = ({
           {label}
         </label>
       </div>
-      {error && <Form.ErrorMessage errorMessage={error} />}
+      {error && <ErrorMessage errorMessage={error} />}
     </div>
   );
 };
