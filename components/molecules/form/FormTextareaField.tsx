@@ -22,8 +22,12 @@ export const FormTextareaField = ({
 }: FormTextareaFieldProps) => {
   return (
     <div className={cn("w-full flex flex-col gap-1.5", className)}>
-      <InputLabel>{label}</InputLabel>
-      <FormTextarea {...registration} placeholder={placeholder} />
+      <InputLabel htmlFor={registration.name}>{label}</InputLabel>
+      <FormTextarea
+        id={registration.name}
+        {...registration}
+        placeholder={placeholder}
+      />
       {error && <ErrorMessage errorMessage={error} />}
     </div>
   );
