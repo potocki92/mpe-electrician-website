@@ -13,6 +13,7 @@ import { useContactSteps } from "@/hooks/contact/useContactSteps";
 import { useContactSubmit } from "@/hooks/contact/useContactSubmit";
 
 import { StepOne, StepTwo, StepThree } from "./steps";
+import { useStepRender } from "@/hooks/useStepRender";
 
 export const ContactForm = () => {
   const [showModal, setShowModal] = useState(false);
@@ -34,18 +35,11 @@ export const ContactForm = () => {
 
   const { onSubmit, isSubmitting } = useContactSubmit();
 
-  const renderStep = useMemo(() => {
-    switch (stepControls.step) {
-      case 1:
-        return <StepOne />;
-      case 2:
-        return <StepTwo />;
-      case 3:
-        return <StepThree />;
-      default:
-        return null;
-    }
-  }, [stepControls.step]);
+  const { renderStep } = useStepRender(stepControls.step, {
+    1: <StepOne />,
+    2: <StepTwo />,
+    3: <StepThree />,
+  });
 
   const handleFormSubmit = async (data: ContactFormData) => {
     const ok = await onSubmit(data);
@@ -77,7 +71,7 @@ export const ContactForm = () => {
         >
           <Step.Content>
             <Step.Transition stepKey={stepControls.step}>
-              {renderStep}
+              {renderStep()}
             </Step.Transition>
           </Step.Content>
 
