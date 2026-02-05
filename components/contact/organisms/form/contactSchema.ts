@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const ContactFormSchema = z.object({
-  serviceType: z.array(z.number()).default([]),
+  serviceType: z.array(z.string()).default([]),
   preferredDate: z.date().optional(),
   message: z.string().optional(),
   file: z.any().optional(),
