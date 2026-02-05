@@ -1,6 +1,6 @@
 "use client";
 import { StepButton } from "@/components/atoms/step/Button";
-import { Title } from "@/components/atoms/step/StepTitle";
+import { Title } from "@/components/atoms/step/Title";
 import { StepNavigation } from "./StepNavigation";
 import { StepIndicator } from "./StepIndicator";
 import { StepContent } from "./StepContent";
