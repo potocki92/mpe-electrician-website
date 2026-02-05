@@ -1,9 +1,9 @@
 "use client";
-import { useScrollReveal } from "@/hooks/scroll/useScrollReveal";
 import { Section } from "@/components/section";
 import { CONTACT_CONTENT } from "@/constants/contact";
 import { ContactForm } from "@/components/contact/organisms/form";
 import { ContactBackground } from "@/components/contact/atoms/ui";
+import { useScrollReveal } from "@/hooks/scroll/useScrollReveal";
 
 export const Contact = () => {
   const { isVisible, ref } = useScrollReveal(0.1);
