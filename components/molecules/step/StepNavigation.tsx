@@ -1,38 +1,55 @@
-import { Button } from "@/components/ui/button";
-import { ContactButton } from "@/components/contact/atoms/ui";
+"use client";
+import { memo } from "react";
+import { useFormContext } from "react-hook-form";
+import { Send } from "lucide-react";
+import { StepButton } from "@/components/atoms/step/Button";
+import { useStep } from "@/context/StepContext";
 
-export const ContactStepNavigation = ({
-  step,
-  isSubmitting,
-  nextStep,
-  prevStep,
-}: any) => {
+export const StepNavigation = memo(() => {
+  const { step, totalSteps, nextStep, prevStep } = useStep();
+  const {
+    formState: { isSubmitting, isValid },
+  } = useFormContext();
+
+  const isFirstStep = step === 1;
+  const isLastStep = step === totalSteps;
+  const isSubmitDisabled = isSubmitting || !isValid;
+
   return (
-    <div className="flex gap-4 pt-4">
-      {step > 1 && (
-        <Button
+    <div className="flex flex-col-reverse sm:flex-row items-stretch gap-4 mt-8">
+      {!isFirstStep && (
+        <StepButton
           type="button"
-          variant="outline"
           onClick={prevStep}
-          className="flex-1"
+          className="flex-1 border-white/10 text-white"
         >
           Wstecz
-        </Button>
+        </StepButton>
       )}
 
-      {step < 3 ? (
-        <Button
+      {!isLastStep ? (
+        <StepButton
           type="button"
           onClick={nextStep}
-          className="flex-1 bg-yellow-500 hover:bg-yellow-600 text-black font-bold"
+          className="flex-1 bg-yellow-500 text-black"
         >
           Dalej
-        </Button>
+        </StepButton>
       ) : (
-        <div className="flex-1">
-          <ContactButton isSubmitting={isSubmitting} />
-        </div>
+        <StepButton
+          type="submit"
+          isLoading={isSubmitting}
+          disabled={isSubmitDisabled}
+          className="flex-1 bg-yellow-500 text-black disabled:opacity-50"
+        >
+          <span className="flex items-center justify-center gap-2">
+            <Send className="w-4 h-4" />
+            Poproś o kosztorys w 24h
+          </span>
+        </StepButton>
       )}
     </div>
   );
-};
+});
+
+StepNavigation.displayName = "StepNavigation";
