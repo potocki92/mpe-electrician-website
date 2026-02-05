@@ -1,23 +1,25 @@
 "use client";
+import { useState, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+
 import { Form } from "@/components/molecules/form";
+import { Step } from "@/components/molecules/step";
+import { ContactThankYouModal } from "@/components/molecules/ContactThankYouModal";
+
 import { ContactFormData } from "@/types/types";
+import { ContactFormSchema } from "./contactSchema";
 import { useContactSteps } from "@/hooks/contact/useContactSteps";
 import { useContactSubmit } from "@/hooks/contact/useContactSubmit";
-import { ContactStepIndicator } from "@/components/contact/atoms/ui";
-import { ContactStepNavigation } from "@/components/contact/molecules/navigation";
-import { useState } from "react";
-import ContactStepOne from "../../molecules/step/ContactStepOne";
-import ContactStepTwo from "../../molecules/step/ContactStepTwo";
-import ContactStepThree from "../../molecules/step/ContactStepThree";
-import { ContactFormSchema } from "./contactSchema";
-import { ContactThankYouModal } from "@/components/molecules/ContactThankYouModal";
-import { Step } from "@/components/molecules/step";
+
+import { StepOne, StepTwo, StepThree } from "./steps";
+
 export const ContactForm = () => {
   const [showModal, setShowModal] = useState(false);
+
   const form = useForm<ContactFormData>({
     resolver: zodResolver(ContactFormSchema),
+    mode: "onChange",
     defaultValues: {
       serviceType: [],
       preferredDate: undefined,
@@ -28,16 +30,28 @@ export const ContactForm = () => {
       privacyPolicy: undefined,
     },
   });
+  const stepControls = useContactSteps(form.trigger);
 
-  const { step, nextStep, prevStep, resetSteps, totalSteps } = useContactSteps(
-    form.trigger,
-  );
   const { onSubmit, isSubmitting } = useContactSubmit();
+
+  const renderStep = useMemo(() => {
+    switch (stepControls.step) {
+      case 1:
+        return <StepOne />;
+      case 2:
+        return <StepTwo />;
+      case 3:
+        return <StepThree />;
+      default:
+        return null;
+    }
+  }, [stepControls.step]);
+
   const handleFormSubmit = async (data: ContactFormData) => {
     const ok = await onSubmit(data);
     if (ok) {
       form.reset();
-      resetSteps();
+      stepControls.resetSteps();
       setShowModal(true);
     }
   };
@@ -49,31 +63,25 @@ export const ContactForm = () => {
         onClose={() => setShowModal(false)}
       />
 
-      <Step aria-labelledby="contact-form-title">
+      <Step {...stepControls} aria-labelledby="contact-form-title">
         <h2 id="contact-form-title" className="sr-only">
           Formularz kontaktowy
         </h2>
 
-        <ContactStepIndicator step={step} totalSteps={totalSteps} />
+        <Step.Indicator />
 
         <Form
           form={form}
           onSubmit={handleFormSubmit}
           className="mt-8 space-y-8"
         >
-          <div className="min-h-[400px]">
-            {step === 1 && <ContactStepOne />}
-            {step === 2 && <ContactStepTwo />}
-            {step === 3 && <ContactStepThree />}
-          </div>
+          <Step.Content>
+            <Step.Transition stepKey={stepControls.step}>
+              {renderStep}
+            </Step.Transition>
+          </Step.Content>
 
-          <ContactStepNavigation
-            step={step}
-            totalSteps={totalSteps}
-            isSubmitting={isSubmitting}
-            nextStep={nextStep}
-            prevStep={prevStep}
-          />
+          <Step.Navigation />
         </Form>
       </Step>
     </>
