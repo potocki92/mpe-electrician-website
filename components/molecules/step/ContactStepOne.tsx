@@ -1,0 +1,34 @@
+import { Controller, useFormContext } from "react-hook-form";
+import { ContactFormData } from "@/types/types";
+import { ContactCalendar } from "@/components/contact/molecules/navigation";
+import { ServiceSelect } from "@/components/organisms/ServiceSelect";
+import { Form } from "@/components/molecules/form";
+import { Step } from "@/components/molecules/step";
+
+const ContactStepOne = () => {
+  const { control } = useFormContext<ContactFormData>();
+  return (
+    <Form.Fieldset legend="Wybór usług i preferowanej daty">
+      <Step.StepTitle>W czym możemy pomóc?</Step.StepTitle>
+
+      <Controller
+        control={control}
+        name="serviceType"
+        render={({ field }) => (
+          <ServiceSelect value={field.value} onChange={field.onChange} />
+        )}
+      />
+
+      <div className="mt-8">
+        <Controller
+          control={control}
+          name="preferredDate"
+          render={({ field }) => (
+            <ContactCalendar value={field.value} onChange={field.onChange} />
+          )}
+        />
+      </div>
+    </Form.Fieldset>
+  );
+};
+export default ContactStepOne;
