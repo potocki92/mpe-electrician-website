@@ -5,7 +5,6 @@ import { StepNavigation } from "./StepNavigation";
 import { StepIndicator } from "./StepIndicator";
 import { StepContent } from "./StepContent";
 import { StepTransition } from "./StepTransition";
-import { StepContextType } from "@/types/types";
 import { StepContext } from "@/context/StepContext";
 
 type StepRootProps<E extends React.ElementType> = {
