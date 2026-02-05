@@ -1,5 +1,7 @@
 import { UseFormRegisterReturn, FieldError } from "react-hook-form";
-import { Form } from "@/components/molecules/form";
+import { InputLabel } from "@/components/atoms/form/InputLabel";
+import { FormInput } from "@/components/atoms/form/Input";
+import { ErrorMessage } from "@/components/atoms/form/ErrorMessage";
 interface FormFieldProps {
   label: string;
   placeholder: string;
@@ -17,9 +19,9 @@ export const FormField = ({
 }: FormFieldProps) => {
   return (
     <div className="flex flex-col gap-1.5 w-full">
-      <Form.InputLabel>{label}</Form.InputLabel>
-      <Form.Input {...registration} type={type} placeholder={placeholder} />
-      <Form.ErrorMessage errorMessage={error} />
+      <InputLabel>{label}</InputLabel>
+      <FormInput {...registration} type={type} placeholder={placeholder} />
+      <ErrorMessage errorMessage={error} />
     </div>
   );
 };
