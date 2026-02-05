@@ -1,4 +1,9 @@
-import { ContactStepConfig, SectionHeaderContent } from "@/types/types";
+import {
+  ContactFormData,
+  ContactStepConfig,
+  FieldConfig,
+  SectionHeaderContent,
+} from "@/types/types";
 
 export const COMPLEX = "KOMPLEKSOWO";
 export enum ContactStep {
@@ -31,26 +36,26 @@ export const CONTACT_CONTENT: SectionHeaderContent = {
     "Odpowiedz na kilka pytań, a przygotuję dla Ciebie darmową i niezobowiązującą wycenę w 24h.",
 };
 
-export const PERSONAL_FIELDS = [
+export const PERSONAL_FIELDS: readonly FieldConfig<ContactFormData>[] = [
   {
     id: "name",
     label: "Imię i nazwisko",
     placeholder: "Podaj imię i nazwisko",
-    fullWidth: true,
+    gridSpan: "full",
     autoComplete: "name",
   },
   {
     id: "phone",
     label: "Telefon",
     placeholder: "+48 123 456 789",
-    fullWidth: false,
+    gridSpan: "half",
     autoComplete: "tel",
   },
   {
     id: "email",
     label: "Email",
     placeholder: "jan@example.com",
-    fullWidth: false,
+    gridSpan: "half",
     autoComplete: "email",
   },
 ] as const;
