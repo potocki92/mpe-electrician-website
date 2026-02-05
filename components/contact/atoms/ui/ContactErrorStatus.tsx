@@ -1,10 +1,10 @@
-import { SubmitStatusType } from "@/types/types";
+import { SubmitStatus } from "@/types/types";
 import { AlertCircle } from "lucide-react";
 
 export const ContactErrorStatus = ({
   submitStatus,
 }: {
-  submitStatus: SubmitStatusType;
+  submitStatus: SubmitStatus;
 }) => {
   return (
     <>
