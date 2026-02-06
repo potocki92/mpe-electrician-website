@@ -8,7 +8,7 @@ import { useSteps } from "@/hooks/contact";
 import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
 import { Form } from "@/components/molecules/form";
 import { useStepRender } from "@/hooks/useStepRender";
-import { StepOne, StepTwo } from "./steps";
+import { StepOne, StepThree, StepTwo } from "./steps";
 
 export const ContactForm = () => {
   const form = useForm<ContactFormData>({
@@ -18,8 +18,9 @@ export const ContactForm = () => {
 
   const stepControls = useSteps(form.trigger, CONTACT_STEPS_CONFIG);
   const { renderStep } = useStepRender(stepControls.step, {
-    1: <StepOne />,
-    2: <StepTwo />,
+    // 1: <StepOne />,
+    // 2: <StepTwo />,
+    1: <StepThree />,
   });
   return (
     <>
