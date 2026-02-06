@@ -23,7 +23,7 @@ export const STEPS_CONFIG: readonly RawStepConfig[] = [
       {
         id: "services",
         name: "services",
-        type: "custom-service-select", // Używamy naszego nowego typu
+        type: "custom-service-select",
         label: "Zakres prac",
         placeholder: "Wybierz zakres prac",
       },
