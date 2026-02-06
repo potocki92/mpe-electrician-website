@@ -9,11 +9,12 @@ import { ContactThankYouModal } from "@/components/molecules/ContactThankYouModa
 
 import { ContactFormData } from "@/types/types";
 import { ContactFormSchema } from "./contactSchema";
-import { useContactSteps } from "@/hooks/contact/useContactSteps";
+import { useSteps } from "@/hooks/contact/useSteps";
 import { useContactSubmit } from "@/hooks/contact/useSubmit";
 
 import { StepOne, StepTwo, StepThree } from "./steps";
 import { useStepRender } from "@/hooks/useStepRender";
+import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
 
 export const ContactForm = () => {
   const [showModal, setShowModal] = useState(false);
@@ -22,7 +23,7 @@ export const ContactForm = () => {
     resolver: zodResolver(ContactFormSchema),
     mode: "onChange",
     defaultValues: {
-      serviceType: [],
+      services: [],
       preferredDate: undefined,
       message: "",
       name: "",
@@ -31,7 +32,7 @@ export const ContactForm = () => {
       privacyPolicy: undefined,
     },
   });
-  const stepControls = useContactSteps(form.trigger);
+  const stepControls = useSteps(form.trigger, CONTACT_STEPS_CONFIG);
 
   const { onSubmit, isSubmitting } = useContactSubmit();
 
