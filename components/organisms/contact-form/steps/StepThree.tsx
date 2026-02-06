@@ -1,11 +1,10 @@
 import { useFormContext } from "react-hook-form";
 import { ContactFormData } from "@/types/types";
 import { Form } from "@/components/molecules/form";
-import { Step } from "@/components/molecules/step";
 import { STEP_CONTENT } from "@/constants/steps";
 import { Fieldset } from "@/components/atoms/form/Fieldset";
 
-const { TITLE, LEGEND, PRIVACY } = STEP_CONTENT.STEP_THREE;
+const { TITLE, LEGEND, DESCRIPTION, FIELDS } = STEP_CONTENT.STEP_THREE;
 const ContactStepThree = () => {
   const {
     register,
@@ -13,7 +12,19 @@ const ContactStepThree = () => {
   } = useFormContext<ContactFormData>();
   return (
     <Fieldset legend={LEGEND}>
-      asd
+      <Form.Header title={TITLE} description={DESCRIPTION}></Form.Header>
+      <Form.Body>
+        {FIELDS.map((field) => {
+          const { name, ...restOfFields } = field;
+          return (
+            <Form.Field
+              key={field.id}
+              {...restOfFields}
+              registration={register(name as keyof ContactFormData)}
+            />
+          );
+        })}
+      </Form.Body>
       {/* <Step.Title>{TITLE}</Step.Title>
 
       <Form.Grid fields={PERSONAL_FIELDS} register={register} errors={errors} />
