@@ -1,19 +1,21 @@
+// FormCheckboxField.tsx
 "use client";
-import { UseFormRegisterReturn } from "react-hook-form";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/atoms/form/Checkbox";
 
 interface FormCheckboxFieldProps {
   id: string;
   label?: string | React.ReactNode;
-  registration: UseFormRegisterReturn;
+  checked?: boolean;     
+  onCheckedChange?: (checked: boolean) => void; 
   className?: string;
 }
 
 export const FormCheckboxField = ({
   id,
   label,
-  registration,
+  checked,
+  onCheckedChange,
   className,
 }: FormCheckboxFieldProps) => {
   return (
@@ -21,7 +23,8 @@ export const FormCheckboxField = ({
       <div className="flex h-5 items-center">
         <Checkbox
           id={id}
-          {...registration}
+          checked={checked}
+          onChange={(e) => onCheckedChange?.(e.target.checked)}
           className="transition-all duration-200 focus-visible:ring-yellow-500/20"
         />
       </div>
