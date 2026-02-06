@@ -4,11 +4,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { ContactFormSchema } from "./contactSchema";
 import { Step } from "@/components/molecules/step";
-import { useSteps } from "@/hooks/contact";
+import { useContactSubmit, useSteps } from "@/hooks/contact";
 import { Form } from "@/components/molecules/form";
 import { useStepRender } from "@/hooks/useStepRender";
 import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
 import { useMemo } from "react";
+import { useState } from "react";
+import { ContactThankYouModal } from "@/components/molecules/ContactThankYouModal";
 
 export const ContactForm = () => {
   const form = useForm<ContactFormData>({
@@ -16,6 +18,7 @@ export const ContactForm = () => {
     mode: "onChange",
   });
 
+  const [showModal, setShowModal] = useState(false);
   const stepControls = useSteps(form.trigger, CONTACT_STEPS_CONFIG);
   const stepsContent = useMemo(() => {
     return CONTACT_STEPS_CONFIG.reduce(
@@ -28,12 +31,26 @@ export const ContactForm = () => {
   }, []);
 
   const { renderStep } = useStepRender(stepControls.step, stepsContent);
+  const { onSubmit } = useContactSubmit();
+  const handleFormSubmit = async (data: ContactFormData) => {
+    console.log("Dane gotowe do wysyłki:", data);
+    const ok = await onSubmit(data);
+    if (ok) {
+      form.reset();
+      stepControls.resetSteps();
+      setShowModal(true);
+    }
+  };
   return (
     <>
+      <ContactThankYouModal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+      />
       <Step {...stepControls}>
         <Step.Indicator />
 
-        <Form form={form} onSubmit={() => console.log("")}>
+        <Form form={form} onSubmit={(handleFormSubmit)}>
           <Step.Content>{renderStep()}</Step.Content>
           <Step.Navigation />
         </Form>
