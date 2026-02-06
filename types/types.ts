@@ -1,7 +1,5 @@
 import { ContactFormSchema } from "@/components/organisms/contact-form/contactSchema";
-import { ContactStep } from "@/constants/contact";
 import { LucideIcon } from "lucide-react";
-import { ComponentType } from "react";
 import { ReactNode } from "react";
 import { FieldErrors, UseFormRegister, FieldValues } from "react-hook-form";
 import z from "zod";
@@ -31,7 +29,49 @@ export interface LeadItemProps {
   isArchivedView: boolean;
   onStatusChange: (id: string, status: LeadStatus) => void;
 }
+export type FieldType =
+  | "checkbox"
+  | "file"
+  | "chips"
+  | "radio"
+  | "input"
+  | "select"
+  | "textarea"
+  | "custom-service-select";
+
 export type ContactFormData = z.infer<typeof ContactFormSchema>;
+export interface FormFieldConfig {
+  readonly id: string;
+  readonly name: keyof ContactFormData;
+  readonly type: FieldType;
+  readonly label?: string | ReactNode;
+  readonly placeholder?: string;
+  readonly hint?: string;
+  readonly options?: readonly { label: string; value: string; icon?: string }[];
+  readonly className?: string;
+}
+export interface RawStepConfig {
+  readonly id: number;
+  readonly title: string;
+  readonly description: string;
+  readonly legend: string;
+  readonly fields: readonly FormFieldConfig[];
+  readonly ui: {
+    readonly submitLabel?: string;
+    readonly nextLabel?: string;
+  };
+}
+export interface StepConfig {
+  step: number; 
+  fields: (keyof ContactFormData)[];
+  component: () => React.ReactNode;
+  ui: {
+    title: string;
+    subtitle: string;
+    nextLabel?: string;
+    submitLabel?: string;
+  };
+}
 
 export interface BaseFormProps<T extends FieldValues = ContactFormData> {
   register: UseFormRegister<T>;
@@ -72,18 +112,6 @@ export enum ServiceType {
 }
 
 export type SubmitStatus = "idle" | "success" | "error";
-export interface StepUI {
-  title: string;
-  subtitle?: string;
-  nextLabel?: string;
-  submitLabel?: string;
-}
-export type StepConfig = {
-  step: ContactStep;
-  component: ComponentType<any>;
-  fields: Array<keyof ContactFormData>;
-  ui: StepUI;
-};
 
 export interface Service {
   id: string;
