@@ -1,4 +1,4 @@
-import { ContactStep } from "@/constants/contact";
+import { Steps } from "@/constants/contact";
 import { ContactFormData, StepConfig } from "@/types/types";
 import { useState } from "react";
 import { UseFormTrigger } from "react-hook-form";
@@ -7,7 +7,7 @@ export const useSteps = (
   trigger: UseFormTrigger<ContactFormData>,
   stepConfig: StepConfig[],
 ) => {
-  const [step, setStep] = useState<ContactStep>(ContactStep.SERVICES);
+  const [step, setStep] = useState<Steps>(Steps.SERVICES);
   const currentStepConfig = stepConfig.find((s) => s.step === step)!;
 
   const nextStep = async () => {
@@ -30,7 +30,7 @@ export const useSteps = (
     if (prev) setStep(prev.step);
   };
 
-  const resetSteps = () => setStep(ContactStep.SERVICES);
+  const resetSteps = () => setStep(Steps.SERVICES);
   return {
     step,
     nextStep,
