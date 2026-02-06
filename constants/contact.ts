@@ -37,7 +37,7 @@ export const CONTACT_STEPS_CONFIG: StepConfig[] = [
     ui: {
       title: "Dane kontaktowe",
       subtitle: "Oddzwonimy lub napiszemy w ciągu 24h",
-      submitLabel: "Poproś o bezpłatną wycenę",
+      submitLabel: "Zamawiam bezpłatną wycenę",
     },
   },
 ];
