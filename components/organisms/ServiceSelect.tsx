@@ -6,6 +6,7 @@ import { useServiceRecommendations } from "@/hooks/service/useServiceRecommendat
 import { useContactServiceLogic } from "@/hooks/contact/useServiceLogic";
 import { Select } from "@/components/molecules/select";
 import { Label } from "../atoms/form/Label";
+import { ReactNode } from "react";
 export const ServiceSelect = ({
   value,
   onChange,
@@ -14,7 +15,7 @@ export const ServiceSelect = ({
 }: {
   value: string[];
   onChange: (val: string[]) => void;
-  label?: string;
+  label?: string | ReactNode;
   placeholder?: string;
 }) => {
   const { packages, singles, allServices, selectedServices, handleSelect } =
