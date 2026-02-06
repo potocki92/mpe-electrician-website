@@ -2,7 +2,6 @@ import { z } from "zod";
 
 const ClientTypeEnum = z.enum(["private", "business"]);
 const TimelineEnum = z.enum(["asap", "this_month", "flexible", "quote_only"]);
-
 const PackageEnum = z.enum(["apartment", "developer", "commercial"]);
 
 export const ContactFormSchema = z
