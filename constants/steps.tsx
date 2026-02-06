@@ -1,57 +1,19 @@
-import { ContactFormData } from "@/types/types";
+import { RawStepConfig } from "@/types/types";
 
-export type FieldType =
-  | "checkbox"
-  | "file"
-  | "chips"
-  | "radio"
-  | "input"
-  | "select"
-  | "textarea";
-export interface FormFieldConfig {
-  readonly id: string;
-  readonly type: FieldType;
-  readonly label?: string | React.ReactNode;
-  readonly name: keyof ContactFormData;
-  readonly hint?: string;
-  readonly placeholder?: string;
-  readonly options?: readonly { label: string; value: string; icon?: string }[];
-}
-export interface StepOneConfig {
-  readonly LEGEND: string;
-  readonly TITLE: string;
-  readonly DESCRIPTION: string;
-  readonly FIELDS: readonly FormFieldConfig[];
-}
-export interface StepTwoConfig {
-  readonly LEGEND: string;
-  readonly TITLE: string;
-  readonly DESCRIPTION: string;
-  readonly FIELDS: readonly FormFieldConfig[];
-}
-export interface StepThreeConfig {
-  readonly LEGEND: string;
-  readonly TITLE: string;
-  readonly DESCRIPTION: string;
-  readonly FIELDS: readonly FormFieldConfig[];
-}
-export interface StepContent {
-  readonly STEP_ONE: StepOneConfig;
-  readonly STEP_TWO: StepTwoConfig;
-  readonly STEP_THREE: StepThreeConfig;
-}
-export const STEP_CONTENT = {
-  STEP_ONE: {
-    LEGEND: "Wybierz zakres prac — możesz zaznaczyć pakiet lub kilka usług",
-    TITLE: "W czym możemy pomóc?",
-    DESCRIPTION:
+export const STEPS_CONFIG: readonly RawStepConfig[] = [
+  {
+    id: 1,
+    legend: "Wybierz zakres prac — możesz zaznaczyć pakiet lub kilka usług",
+    title: "W czym możemy pomóc?",
+    description:
       "Wybierz zakres prac — możesz zaznaczyć pakiet lub kilka usług",
-    FIELDS: [
+    ui: { nextLabel: "⏱ Wstępna wycena w 24h" },
+    fields: [
       {
-        id: "client-type-field",
+        id: "client-type",
+        name: "clientType",
         type: "radio",
         label: "Dla kogo jest zlecenie?",
-        name: "clientType",
         hint: "Dopasujemy wycenę do rodzaju zlecenia",
         options: [
           { label: "Osoba prywatna", value: "private" },
@@ -59,32 +21,34 @@ export const STEP_CONTENT = {
         ],
       },
       {
-        id: "services-type-field",
-        type: "select",
-        label: "Zakres prac",
+        id: "services",
         name: "services",
+        type: "custom-service-select", // Używamy naszego nowego typu
+        label: "Zakres prac",
         placeholder: "Wybierz zakres prac",
       },
       {
-        id: "location-type-field",
+        id: "location",
+        name: "location",
         type: "input",
         label: "Gdzie realizujemy zlecenie?",
-        name: "location",
         placeholder: "Miejscowość lub kod pocztowy",
         hint: "Działamy lokalnie — sprawdzimy dostępność",
       },
     ],
   },
-  STEP_TWO: {
-    LEGEND: "Szczegóły zgłoszenia",
-    TITLE: "Opisz szczegóły zlecenia",
-    DESCRIPTION: "Im więcej informacji, tym dokładniejsza wycena",
-    FIELDS: [
+  {
+    id: 2,
+    legend: "Szczegóły zgłoszenia",
+    title: "Opisz szczegóły zlecenia",
+    description: "Im więcej informacji, tym dokładniejsza wycena",
+    ui: { nextLabel: "✔ Już prawie gotowe" },
+    fields: [
       {
-        id: "timeline-field",
+        id: "timeline",
+        name: "timeline",
         type: "chips",
         label: "Kiedy chcesz zrealizować usługę?",
-        name: "timeline",
         options: [
           { label: "Jak najszybciej", value: "asap", icon: "🔥" },
           { label: "W tym miesiącu", value: "this_month", icon: "📅" },
@@ -93,54 +57,56 @@ export const STEP_CONTENT = {
         ],
       },
       {
-        id: "message-field",
+        id: "message",
+        name: "message",
         type: "textarea",
         label: "Dodatkowe informacje",
-        name: "message",
         placeholder:
           " • Dom czy mieszkanie?\n • Nowa instalacja czy modernizacja?\n • Przybliżona liczba punktów",
       },
       {
-        id: "attachments-field",
+        id: "attachments",
+        name: "attachments",
         type: "file",
         label: "Pokaż nam, co jest do zrobienia (opcjonalnie)",
-        name: "attachments",
         hint: "Zdjęcie rozdzielni lub rzut mieszkania przyspieszy wycenę",
       },
     ],
   },
-  STEP_THREE: {
-    LEGEND: "Dane kontaktowe i zgody",
-    TITLE: "Gdzie wysłać wycenę?",
-    DESCRIPTION: "Skontaktujemy się maksymalnie w ciągu 24 godzin",
-    FIELDS: [
+  {
+    id: 3,
+    legend: "Dane kontaktowe i zgody",
+    title: "Gdzie wysłać wycenę?",
+    description: "Skontaktujemy się maksymalnie w ciągu 24 godzin",
+    ui: { submitLabel: "Zamawiam bezpłatną wycenę" },
+    fields: [
       {
-        id: "name-field",
+        id: "name",
+        name: "name",
         type: "input",
         label: "Imię",
-        name: "name",
         placeholder: "Twoje imię",
       },
       {
-        id: "phone-field",
+        id: "phone",
+        name: "phone",
         type: "input",
         label: "Telefon",
-        name: "phone",
-        placeholder: "Number telefonu",
+        placeholder: "Numer telefonu",
         hint: "Oddzwonimy tylko raz",
       },
       {
-        id: "email-field",
+        id: "email",
+        name: "email",
         type: "input",
         label: "Email",
-        name: "email",
         placeholder: "Adres email",
         hint: "Wyślemy tu wycenę",
       },
       {
-        id: "privacy-policy-field",
-        type: "checkbox",
+        id: "privacy",
         name: "privacyPolicy",
+        type: "checkbox",
         label: (
           <span className="text-zinc-400 group-hover:text-zinc-300 transition-colors">
             Akceptuję{" "}
@@ -159,4 +125,4 @@ export const STEP_CONTENT = {
       },
     ],
   },
-} as const satisfies StepContent;
+] as const;
