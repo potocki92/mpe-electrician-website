@@ -17,8 +17,8 @@ export const useContactSubmit = () => {
 
     try {
       let fileUrl = null;
-      if (data.file) {
-        fileUrl = await leadsService.uploadAttachment(data.file);
+      if (data.attachments) {
+        fileUrl = await leadsService.uploadAttachment(data.attachments);
       }
 
       const leadPayload = {
@@ -26,14 +26,14 @@ export const useContactSubmit = () => {
           name: data.name,
           phone: data.phone,
           email: data.email,
-          service_type: data.serviceType,
+          service_type: data.services || [],
           message: data.message || "",
           file_url: fileUrl,
           preferred_date: data.preferredDate
             ? format(data.preferredDate, "yyyy-MM-dd")
             : null,
         },
-        serviceNames: data.serviceType.map((id) => {
+        serviceNames: data.services.map((id) => {
           const s = services.find((item) => String(item.id) === String(id));
           return s ? s.title : id;
         }),
