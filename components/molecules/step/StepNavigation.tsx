@@ -3,10 +3,11 @@ import { memo } from "react";
 import { useFormContext } from "react-hook-form";
 import { Send } from "lucide-react";
 import { StepButton } from "@/components/atoms/step/Button";
-import { useStep } from "@/context/StepContext";
+import { useStepContext } from "@/context/StepContext";
+import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
 
 export const StepNavigation = memo(() => {
-  const { step, totalSteps, nextStep, prevStep } = useStep();
+  const { step, totalSteps, nextStep, prevStep } = useStepContext();
   const {
     formState: { isSubmitting, isValid },
   } = useFormContext();
@@ -15,6 +16,7 @@ export const StepNavigation = memo(() => {
   const isLastStep = step === totalSteps;
   const isSubmitDisabled = isSubmitting || !isValid;
 
+  const currentStepConfig = CONTACT_STEPS_CONFIG.find((s) => s.step === step);
   return (
     <div className="flex flex-col-reverse sm:flex-row items-stretch gap-4 mt-8">
       {!isFirstStep && (
@@ -22,8 +24,7 @@ export const StepNavigation = memo(() => {
           type="button"
           onClick={prevStep}
           className="flex-1 border-white/10 text-white"
-        >
-          Wstecz
+        >Wstecz
         </StepButton>
       )}
 
@@ -33,7 +34,7 @@ export const StepNavigation = memo(() => {
           onClick={nextStep}
           className="flex-1 bg-yellow-500 text-black"
         >
-          Dalej
+          {currentStepConfig?.ui.nextLabel ?? "Dalej"}
         </StepButton>
       ) : (
         <StepButton
@@ -44,8 +45,8 @@ export const StepNavigation = memo(() => {
         >
           <span className="flex items-center justify-center gap-2">
             <Send className="w-4 h-4" />
-            Poproś o kosztorys w 24h
           </span>
+          {currentStepConfig?.ui.nextLabel ?? "Wyśij"}
         </StepButton>
       )}
     </div>
