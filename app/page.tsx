@@ -15,9 +15,9 @@ export default function Home() {
       {/* <AvailabilityBar /> */}
       <Navbar />
       <main className="min-h-screen">
-        <Hero />
+        {/* <Hero />
         <About />
-        <Services />
+        <Services /> */}
         <Contact />
       </main>
       <Footer />
