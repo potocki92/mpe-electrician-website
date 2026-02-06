@@ -5,10 +5,10 @@ import { useForm } from "react-hook-form";
 import { ContactFormSchema } from "./contactSchema";
 import { Step } from "@/components/molecules/step";
 import { useSteps } from "@/hooks/contact";
-import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
 import { Form } from "@/components/molecules/form";
 import { useStepRender } from "@/hooks/useStepRender";
-import { StepOne, StepThree, StepTwo } from "./steps";
+import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
+import { useMemo } from "react";
 
 export const ContactForm = () => {
   const form = useForm<ContactFormData>({
@@ -17,11 +17,17 @@ export const ContactForm = () => {
   });
 
   const stepControls = useSteps(form.trigger, CONTACT_STEPS_CONFIG);
-  const { renderStep } = useStepRender(stepControls.step, {
-    // 1: <StepOne />,
-    // 2: <StepTwo />,
-    1: <StepThree />,
-  });
+  const stepsContent = useMemo(() => {
+    return CONTACT_STEPS_CONFIG.reduce(
+      (acc, stepConfig) => {
+        acc[stepConfig.step] = stepConfig.component();
+        return acc;
+      },
+      {} as Record<number, React.ReactNode>,
+    );
+  }, []);
+
+  const { renderStep } = useStepRender(stepControls.step, stepsContent);
   return (
     <>
       <Step {...stepControls}>
