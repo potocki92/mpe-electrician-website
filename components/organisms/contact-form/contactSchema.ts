@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 const ClientTypeEnum = z.enum(["private", "business"]);
-const TimelineEnum = z.enum(["asap", "this_month", "flexible", "quote_only"]);
 const PackageEnum = z.enum(["apartment", "developer", "commercial"]);
 
 export const ContactFormSchema = z
@@ -13,7 +12,9 @@ export const ContactFormSchema = z
     location: z.string().min(2, "Podaj miejscowość lub kod pocztowy"),
 
     // STEP 2 — SZCZEGÓŁY
-    timeline: TimelineEnum,
+    timeline: z.enum(["asap", "this_month", "flexible", "quote_only"], {
+      errorMap: () => ({ message: "Wybierz przewidywany termin realizacji" }),
+    }),
     preferredDate: z.date().optional(),
     message: z.string().optional(),
     attachments: z.any().optional(),
@@ -22,7 +23,7 @@ export const ContactFormSchema = z
     name: z.string().min(2, "Podaj swoje imię"),
     phone: z.string().min(9, "Numer telefonu jest za krótki"),
     email: z.string().email("Niepoprawny format email"),
-    privacyPolicy: z.literal(true, {
+    privacyPolicy: z.literal(false, {
       errorMap: () => ({
         message: "Musisz zaakceptować politykę prywatności",
       }),
