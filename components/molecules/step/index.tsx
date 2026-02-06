@@ -1,6 +1,5 @@
 "use client";
 import { StepButton } from "@/components/atoms/step/Button";
-import { Title } from "@/components/atoms/step/Title";
 import { StepNavigation } from "./StepNavigation";
 import { StepIndicator } from "./StepIndicator";
 import { StepContent } from "./StepContent";
@@ -45,7 +44,6 @@ export const StepRoot = <E extends React.ElementType = "section">({
 type StepComponent = typeof StepRoot & {
   Navigation: typeof StepNavigation;
   Indicator: typeof StepIndicator;
-  Title: typeof Title;
   Transition: typeof StepTransition;
   Button: typeof StepButton;
   Content: typeof StepContent;
@@ -56,7 +54,6 @@ const Step = StepRoot as StepComponent;
 Step.Navigation = StepNavigation;
 Step.Indicator = StepIndicator;
 Step.Transition = StepTransition;
-Step.Title = Title;
 Step.Button = StepButton;
 Step.Content = StepContent;
 
