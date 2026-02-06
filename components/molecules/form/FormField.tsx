@@ -5,10 +5,10 @@ import { ErrorMessage } from "@/components/atoms/form/ErrorMessage";
 import { cn } from "@/lib/utils";
 import { Microcopy } from "@/components/atoms/form/Microcopy";
 import { Radio } from "@/components/atoms/form/Radio";
-import { Checkbox } from "@/components/atoms/form/Checkbox";
 import { FormChips } from "./FormChips";
 import { FormTextarea } from "@/components/atoms/form/Textarea";
 import { FormFileField } from "./FormFileField";
+import { FormCheckboxField } from "./FormCheckboxField.tsx";
 
 const FieldComponents = {
   chips: FormChips,
@@ -16,11 +16,11 @@ const FieldComponents = {
   radio: Radio,
   file: FormFileField,
   textarea: FormTextarea,
-  checkbox: Checkbox,
+  checkbox: FormCheckboxField,
 } as const;
 
 interface FormFieldProps {
-  label: string;
+  label?: string | React.ReactNode;
   placeholder?: string;
   type?: keyof typeof FieldComponents | string;
   autoComplete?: string;
@@ -36,7 +36,6 @@ export const FormField = ({
   label,
   placeholder,
   type = "input",
-  autoComplete,
   registration,
   error,
   hint,
@@ -45,25 +44,29 @@ export const FormField = ({
   control,
 }: FormFieldProps) => {
   const Component =
-    FieldComponents[type as keyof typeof FieldComponents] || FormInput;
+    (FieldComponents[type as keyof typeof FieldComponents] as any) || FormInput;
+  const isCheckbox = type === "checkbox";
 
   return (
-    <div className={cn("flex flex-col gap-1.5 w-full", className)}>
-      <InputLabel htmlFor={registration.name}>{label}</InputLabel>
+    <div className={cn("flex w-full flex-col gap-1.5", className)}>
+      {/* Renderujemy górny label tylko dla pól tekstowych, selectów itp. */}
+      {!isCheckbox && label && (
+        <InputLabel htmlFor={registration.name}>{label}</InputLabel>
+      )}
 
       {type === "radio" && options ? (
-        <div className="flex flex-col gap-2 mt-1">
+        <div className="mt-1 flex flex-col gap-2">
           {options.map((option) => (
             <label
               key={option.value}
-              className="flex items-center gap-3 cursor-pointer group"
+              className="group flex cursor-pointer items-center gap-3"
             >
               <Radio
                 {...registration}
                 value={option.value}
                 id={`${registration.name}-${option.value}`}
               />
-              <span className="text-zinc-400 group-hover:text-white transition-colors text-sm">
+              <span className="text-sm text-zinc-400 transition-colors group-hover:text-white">
                 {option.label}
               </span>
             </label>
@@ -71,11 +74,11 @@ export const FormField = ({
         </div>
       ) : (
         <Component
-          {...(registration as any)} 
+          {...(registration as any)}
           id={registration.name}
           type={type}
+          label={label} // Przekazujemy label do środka komponentu (np. dla Checkboxa)
           placeholder={placeholder}
-          autoComplete={autoComplete}
           options={options ?? []}
           control={control}
           name={registration.name}
