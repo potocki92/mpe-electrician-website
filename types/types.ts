@@ -1,6 +1,7 @@
 import { ContactFormSchema } from "@/components/organisms/contact-form/contactSchema";
 import { ContactStep } from "@/constants/contact";
 import { LucideIcon } from "lucide-react";
+import { ComponentType } from "react";
 import { ReactNode } from "react";
 import { FieldErrors, UseFormRegister, FieldValues } from "react-hook-form";
 import z from "zod";
@@ -71,11 +72,17 @@ export enum ServiceType {
 }
 
 export type SubmitStatus = "idle" | "success" | "error";
-
-export type ContactStepConfig = {
+export interface StepUI {
+  title: string;
+  subtitle?: string;
+  nextLabel?: string;
+  submitLabel?: string;
+}
+export type StepConfig = {
   step: ContactStep;
-  legend: string;
+  component: ComponentType<any>;
   fields: Array<keyof ContactFormData>;
+  ui: StepUI;
 };
 
 export interface Service {
@@ -142,8 +149,7 @@ export type GridSpan = "full" | "half";
 export interface FieldConfig<T> {
   id: keyof T;
   label: string;
+  register: string;
   placeholder?: string;
-  type?: string;
-  gridSpan?: GridSpan;
-  autoComplete?: string;
+  type: string;
 }
