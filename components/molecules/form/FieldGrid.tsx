@@ -27,10 +27,9 @@ export const FieldGrid = <T extends FieldValues>({
           label={field.label}
           placeholder={field.placeholder}
           type={field.type}
-          registration={register(field.id as Path<T>)}
+          registration={register(field.register as Path<T>)}
           error={errors[field.id] as any}
-          className={field.gridSpan === "full" ? "sm:col-span-2" : "col-span-1"}
-        />
+          />
       ))}
     </div>
   );
