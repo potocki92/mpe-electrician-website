@@ -9,26 +9,29 @@ interface ServiceContextType {
 
 const ServiceContext = createContext<ServiceContextType | undefined>(undefined);
 
-export function ServiceProvider({ children }: { children: ReactNode }) {
+export const ServiceProvider = ({ children }: { children: ReactNode }) => {
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
 
   const toggleService = (id: string) => {
     setSelectedServices((prev) =>
-      prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id],
     );
   };
 
   const setServices = (ids: string[]) => setSelectedServices(ids);
 
   return (
-    <ServiceContext.Provider value={{ selectedServices, toggleService, setServices }}>
+    <ServiceContext.Provider
+      value={{ selectedServices, toggleService, setServices }}
+    >
       {children}
     </ServiceContext.Provider>
   );
-}
+};
 
 export const useServiceContext = () => {
   const context = useContext(ServiceContext);
-  if (!context) throw new Error("useServiceContext must be used within ServiceProvider");
+  if (!context)
+    throw new Error("useServiceContext must be used within ServiceProvider");
   return context;
 };
