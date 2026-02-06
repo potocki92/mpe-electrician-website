@@ -1,61 +1,50 @@
 import {
-  ContactFormData,
-  ContactStepConfig,
-  FieldConfig,
-  SectionHeaderContent,
-} from "@/types/types";
-
-export const COMPLEX = "KOMPLEKSOWO";
+  StepOne,
+  StepThree,
+  StepTwo,
+} from "@/components/organisms/contact-form/steps";
+import { StepConfig, SectionHeaderContent } from "@/types/types";
 export enum ContactStep {
   SERVICES = 1,
   DETAILS = 2,
   CONTACT = 3,
 }
-export const CONTACT_STEPS_CONFIG: ContactStepConfig[] = [
+export const CONTACT_STEPS_CONFIG: StepConfig[] = [
   {
     step: ContactStep.SERVICES,
-    legend: "Wybór usług i terminu realizacji",
-    fields: ["serviceType", "preferredDate"],
+    component: StepOne,
+    fields: ["clientType", "services", "location"],
+    ui: {
+      title: "W czym możemy pomóc?",
+      subtitle: "Wybierz zakres prac i lokalizację",
+      nextLabel: "⏱ Wstępna wycena w 24h",
+    },
   },
   {
     step: ContactStep.DETAILS,
-    legend: "Szczegóły zgłoszenia i załączniki",
-    fields: ["message", "file"],
+    component: StepTwo,
+    fields: ["timeline", "preferredDate", "message", "attachments"],
+    ui: {
+      title: "Opisz szczegóły",
+      subtitle: "Im więcej informacji, tym dokładniejsza wycena",
+      nextLabel: "✔ Już prawie gotowe",
+    },
   },
   {
     step: ContactStep.CONTACT,
-    legend: "Dane kontaktowe i zgody",
+    component: StepThree,
     fields: ["name", "email", "phone", "privacyPolicy"],
+    ui: {
+      title: "Dane kontaktowe",
+      subtitle: "Oddzwonimy lub napiszemy w ciągu 24h",
+      submitLabel: "Poproś o bezpłatną wycenę",
+    },
   },
 ];
 export const CONTACT_CONTENT: SectionHeaderContent = {
   badge: "Kontakt",
-  title: "Zaprojektujmy Twoją ",
+  title: "Zaprojektujmy Twoją oszczędną instalację",
   highlightedWord: "oszczędną instalację",
   description:
-    "Odpowiedz na kilka pytań, a przygotuję dla Ciebie darmową i niezobowiązującą wycenę w 24h.",
+    "Odpowiedz na kilka pytań, a przygotuję darmową i niezobowiązującą wycenę w 24h.",
 };
-
-export const PERSONAL_FIELDS: readonly FieldConfig<ContactFormData>[] = [
-  {
-    id: "name",
-    label: "Imię i nazwisko",
-    placeholder: "Podaj imię i nazwisko",
-    gridSpan: "full",
-    autoComplete: "name",
-  },
-  {
-    id: "phone",
-    label: "Telefon",
-    placeholder: "+48 123 456 789",
-    gridSpan: "half",
-    autoComplete: "tel",
-  },
-  {
-    id: "email",
-    label: "Email",
-    placeholder: "jan@example.com",
-    gridSpan: "half",
-    autoComplete: "email",
-  },
-] as const;
