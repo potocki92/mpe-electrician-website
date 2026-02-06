@@ -9,9 +9,13 @@ import { Label } from "../atoms/form/Label";
 export const ServiceSelect = ({
   value,
   onChange,
+  label,
+  placeholder,
 }: {
   value: string[];
   onChange: (val: string[]) => void;
+  label?: string;
+  placeholder?: string;
 }) => {
   const { packages, singles, allServices, selectedServices, handleSelect } =
     useContactServiceLogic();
@@ -34,7 +38,7 @@ export const ServiceSelect = ({
 
   return (
     <Select value={selectedServices} onChange={onServiceClick}>
-      <Label>Wybierz zakres prac:</Label>
+      <Label>{label || "Wybierz zakres prac:"}</Label>
 
       {shouldRecommend && recommendedPackage && (
         <Select.Banner service={recommendedPackage} onSelect={onServiceClick} />
@@ -43,7 +47,7 @@ export const ServiceSelect = ({
       <Select.Root>
         <Select.Anchor asChild>
           <Select.Trigger
-            placeholder="Kliknij, aby wybrać usługi..."
+            placeholder={placeholder || "Kliknij, aby wybrać..."}
             renderBadge={(id: string) => {
               const s = allServices.find((item) => item.id === id);
               if (!s) return null;
