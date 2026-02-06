@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils";
 import { FilePreview } from "./FilePreview";
 import { FileUploadDropzone } from "@/components/atoms/form/FileUploadDropzone";
 import { Control, Controller } from "react-hook-form";
-import { Microcopy } from "@/components/atoms/form/Microcopy";
 
 interface FormFileFieldProps {
   name: string;
