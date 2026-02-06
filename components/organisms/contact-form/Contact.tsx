@@ -1,0 +1,36 @@
+"use client";
+import { ContactFormData } from "@/types/types";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { ContactFormSchema } from "./contactSchema";
+import { Step } from "@/components/molecules/step";
+import { useSteps } from "@/hooks/contact";
+import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
+import { Form } from "@/components/molecules/form";
+import { useStepRender } from "@/hooks/useStepRender";
+import { StepOne, StepTwo } from "./steps";
+
+export const ContactForm = () => {
+  const form = useForm<ContactFormData>({
+    resolver: zodResolver(ContactFormSchema),
+    mode: "onChange",
+  });
+
+  const stepControls = useSteps(form.trigger, CONTACT_STEPS_CONFIG);
+  const { renderStep } = useStepRender(stepControls.step, {
+    1: <StepOne />,
+    2: <StepTwo />,
+  });
+  return (
+    <>
+      <Step {...stepControls}>
+        <Step.Indicator />
+
+        <Form form={form} onSubmit={() => console.log("")}>
+          <Step.Content>{renderStep()}</Step.Content>
+          <Step.Navigation />
+        </Form>
+      </Step>
+    </>
+  );
+};
