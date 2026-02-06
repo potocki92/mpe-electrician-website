@@ -16,8 +16,13 @@ export const ContactForm = () => {
   const form = useForm<ContactFormData>({
     resolver: zodResolver(ContactFormSchema),
     mode: "onChange",
+    shouldUnregister: false,
+    defaultValues: {
+      services: [""],
+      privacyPolicy: false,
+      clientType: "private",
+    },
   });
-
   const [showModal, setShowModal] = useState(false);
   const stepControls = useSteps(form.trigger, CONTACT_STEPS_CONFIG);
   const stepsContent = useMemo(() => {
@@ -29,7 +34,8 @@ export const ContactForm = () => {
       {} as Record<number, React.ReactNode>,
     );
   }, []);
-
+  const values = form.watch();
+  console.log("Aktualne wartości formularza:", values);
   const { renderStep } = useStepRender(stepControls.step, stepsContent);
   const { onSubmit } = useContactSubmit();
   const handleFormSubmit = async (data: ContactFormData) => {
@@ -41,6 +47,7 @@ export const ContactForm = () => {
       setShowModal(true);
     }
   };
+
   return (
     <>
       <ContactThankYouModal
@@ -50,7 +57,7 @@ export const ContactForm = () => {
       <Step {...stepControls}>
         <Step.Indicator />
 
-        <Form form={form} onSubmit={(handleFormSubmit)}>
+        <Form form={form} onSubmit={handleFormSubmit}>
           <Step.Content>{renderStep()}</Step.Content>
           <Step.Navigation />
         </Form>
