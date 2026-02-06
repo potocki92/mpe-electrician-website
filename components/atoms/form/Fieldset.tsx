@@ -3,9 +3,9 @@ type Props = {
   children: React.ReactNode;
 };
 // animate-in fade-in slide-in-from-right-4 duration-300
-export function Fieldset({ legend, children }: Props) {
+export const Fieldset = ({ legend, children }: Props) => {
   return (
-    <fieldset className="border-0 p-0 m-0">
+    <fieldset className="flex flex-col gap-10 border-0 p-0 m-0">
       <legend className="sr-only">
         {legend}
       </legend>
