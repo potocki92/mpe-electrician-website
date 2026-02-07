@@ -58,7 +58,11 @@ export const ContactForm = () => {
         <Step.Indicator />
 
         <Form form={form} onSubmit={handleFormSubmit}>
-          <Step.Content>{renderStep()}</Step.Content>
+          <Step.Content>
+            <Step.Transition stepKey={stepControls.step}>
+              {renderStep()}
+            </Step.Transition>
+          </Step.Content>
           <Step.Navigation />
         </Form>
       </Step>
