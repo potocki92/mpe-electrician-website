@@ -107,22 +107,14 @@ export const STEPS_CONFIG: readonly RawStepConfig[] = [
         id: "privacy",
         name: "privacyPolicy",
         type: "checkbox",
-        label: (
-          <span className="text-zinc-400 group-hover:text-zinc-300 transition-colors">
-            Akceptuję{" "}
-            <a
-              href="/polityka-prywatnosci"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-yellow-500 hover:text-yellow-400 underline underline-offset-4 font-medium transition-all"
-              onClick={(e) => e.stopPropagation()}
-            >
-              politykę prywatności
-            </a>
-            *
-          </span>
-        ),
+        label: "Zapoznałem/-am się z informacją o przetwarzaniu danych osobowych",
+        hint: (<p className="text-xs text-muted">
+  Administratorem danych osobowych jest XYZ.
+  Dane będą przetwarzane wyłącznie w celu kontaktu
+  i realizacji zapytania. Szczegóły w{" "}
+  <a href="/privacy" target="_blank" className="underline">
+    polityce prywatności</a></p>)
       },
-    ],
+    ]
   },
 ] as const;

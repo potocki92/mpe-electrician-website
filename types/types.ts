@@ -46,7 +46,7 @@ export interface FormFieldConfig {
   readonly type: FieldType;
   readonly label?: string | ReactNode;
   readonly placeholder?: string;
-  readonly hint?: string;
+  readonly hint?: string | ReactNode;
   readonly options?: readonly { label: string; value: string; icon?: string }[];
   readonly className?: string;
 }
