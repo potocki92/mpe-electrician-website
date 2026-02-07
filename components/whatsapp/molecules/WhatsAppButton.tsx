@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react"; // Zmiana na nową bibliotekę 'motion'
+import { motion, AnimatePresence } from "motion/react";
 import { cn } from "@/lib/utils";
 import { useWhatsAppLink } from "@/hooks/useWhatsAppLink";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -23,7 +23,7 @@ export const WhatsAppButton = () => {
       { threshold: 0.1, rootMargin: "0px 0px -100px 0px" } 
     );
 
-    const contactSection = document.getElementById("contact-form-section");
+    const contactSection = document.getElementById("contact");
     if (contactSection) observer.observe(contactSection);
 
     return () => {
