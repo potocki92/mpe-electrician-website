@@ -30,7 +30,7 @@ export const WhatsAppButton = () => {
     );
 
     // Szukamy sekcji formularza po ID lub klasie
-    const contactSection = document.getElementById("contact-form-section");
+    const contactSection = document.getElementById("contact");
     if (contactSection) observer.observe(contactSection);
 
     return () => {
