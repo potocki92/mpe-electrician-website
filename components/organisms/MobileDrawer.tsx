@@ -14,9 +14,10 @@ export const MobileDrawer = ({
   onOpenChange,
   children,
 }: MobileDrawerProps) => {
+
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <Drawer.Content onClose={() => onOpenChange(false)}>{children}</Drawer.Content>
+      <Drawer.Content open={open} onClose={() => onOpenChange(false)}>{children}</Drawer.Content>
     </Drawer>
   );
 };

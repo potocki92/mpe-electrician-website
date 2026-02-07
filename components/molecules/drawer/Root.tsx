@@ -1,7 +1,7 @@
 'use client';
 
 import * as Drawer from 'vaul';
-import { ReactNode } from 'react';
+import { ReactNode, useEffect } from 'react';
 import { DrawerOverlay } from '@/components/atoms/drawer';
 
 interface DrawerRootProps {
@@ -15,8 +15,16 @@ export const DrawerRoot = ({
   onOpenChange,
   children,
 }: DrawerRootProps) => {
-  return (
-    <Drawer.Root open={open} onOpenChange={onOpenChange}>
+  
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [open])
+;
+return (
+    <Drawer.Root open={open} onOpenChange={onOpenChange} shouldScaleBackground>
       <Drawer.Portal>
         <DrawerOverlay />
         {children}
