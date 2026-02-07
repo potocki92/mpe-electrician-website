@@ -4,23 +4,15 @@ import { Section } from "@/components/section/Section";
 import { HeroBackground, HeroCanvas } from "@/components/hero/atoms";
 import { HeroStats } from "./HeroStats";
 import { HeroContent } from "@/components/hero/molecules";
-import { useIsMobile } from "@/hooks/useIsMobile";
-import { useState } from "react";
 import { MobileDrawer } from "@/components/organisms/MobileDrawer";
+import { useHeroCTA } from "@/hooks/useHeroCTA";
 
 export const Hero = () => {
-  const isMobile = useIsMobile();
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const handleScrollToContact = () => {
-    // jeszcze nie wiemy (SSR / hydration)
-    if (isMobile === null) return;
-
-    if (isMobile) {
-      setDrawerOpen(true);
-      return;
-    }
-    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
-  };
+  const {
+    drawerOpen,
+    setDrawerOpen,
+    handleCTA,
+  } = useHeroCTA();
 
   return (
     <>
@@ -30,7 +22,7 @@ export const Hero = () => {
         <HeroBackground />
 
         <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 flex flex-col items-start sm:pt-20">
-          <HeroContent onActionClick={handleScrollToContact} />
+          <HeroContent onActionClick={handleCTA} />
 
           <div className="w-full">
             <HeroStats />
