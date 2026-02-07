@@ -4,7 +4,6 @@ import { CONTACT_CONTENT } from "@/constants/contact";
 import { ContactBackground } from "@/components/contact/atoms/ui";
 import { useScrollReveal } from "@/hooks/scroll/useScrollReveal";
 import { ContactForm } from "../organisms/contact-form/Contact";
-import { ContactForm } from "../organisms/contact-form/ContactForm";
 
 export const Contact = () => {
   const { isVisible, ref } = useScrollReveal(0.1);
