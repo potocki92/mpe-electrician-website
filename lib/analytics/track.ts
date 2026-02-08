@@ -18,7 +18,7 @@ export const trackEvent = async ({
   device,
 }: TrackEventPayload) => {
   try {
-    await fetch("/api/analytics", {
+    await fetch("/api/analytics/edge", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
