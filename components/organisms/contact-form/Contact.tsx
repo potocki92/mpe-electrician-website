@@ -1,5 +1,4 @@
 "use client";
-import { useQueryState, parseAsInteger } from 'nuqs'; 
 import { ContactFormData } from "@/types/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -14,10 +13,6 @@ import { useState } from "react";
 import { ContactThankYouModal } from "@/components/molecules/ContactThankYouModal";
 
 export const ContactForm = () => {
-  const [stepQuery, setStepQuery] = useQueryState(
-    'step', 
-    parseAsInteger.withDefault(1).withOptions({ shallow: false }) 
-  );
   const form = useForm<ContactFormData>({
     resolver: zodResolver(ContactFormSchema),
     mode: "onChange",
@@ -30,14 +25,7 @@ export const ContactForm = () => {
   });
   const [showModal, setShowModal] = useState(false);
   const stepControls = useSteps(form.trigger, CONTACT_STEPS_CONFIG);
-
-  const stepsContent = useMemo(() => {useEffect(() => {
-    if (stepQuery !== stepControls.step) {
-      // Zakładamy, że useSteps udostępnia metodę goToStep lub po prostu 
-      // musimy zsynchronizować stan nuqs przy zmianie w stepControls
-      setStepQuery(stepControls.step);
-    }
-  }, [stepControls.step, setStepQuery, stepQuery]);
+  const stepsContent = useMemo(() => {
     return CONTACT_STEPS_CONFIG.reduce(
       (acc, stepConfig) => {
         acc[stepConfig.step] = stepConfig.component();
@@ -56,7 +44,6 @@ export const ContactForm = () => {
     if (ok) {
       form.reset();
       stepControls.resetSteps();
-      setStepQuery(null); 
       setShowModal(true);
     }
   };
