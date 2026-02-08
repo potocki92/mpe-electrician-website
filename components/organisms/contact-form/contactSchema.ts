@@ -1,3 +1,4 @@
+import { hasSubscribers } from "diagnostics_channel";
 import { z } from "zod";
 
 const ClientTypeEnum = z.enum(["private", "business"]);
@@ -15,7 +16,7 @@ export const ContactFormSchema = z
     timeline: z.enum(["asap", "this_month", "flexible", "quote_only"], {
       errorMap: () => ({ message: "Wybierz przewidywany termin realizacji" }),
     }),
-    preferredDate: z.date().optional(),
+    preferredDate: z.date().optional().nullable(),
     message: z.string().optional(),
     attachments: z.any().optional(),
 
@@ -23,7 +24,7 @@ export const ContactFormSchema = z
     name: z.string().min(2, "Podaj swoje imię"),
     phone: z.string().min(9, "Numer telefonu jest za krótki"),
     email: z.string().email("Niepoprawny format email"),
-    privacyPolicy: z.literal(false, {
+    privacyPolicy: z.literal(true, {
       errorMap: () => ({
         message: "Musisz zaakceptować politykę prywatności",
       }),
@@ -31,7 +32,8 @@ export const ContactFormSchema = z
   })
   .superRefine((data, ctx) => {
     // ❗ MUSI być pakiet LUB usługa
-    if (!data.packageId && data.services.length === 0) {
+    const hasServices = data.services.length > 0 && data.services[0] !== "";
+    if (!data.packageId && hasServices) {
       ctx.addIssue({
         path: ["services"],
         message: "Wybierz pakiet lub co najmniej jedną usługę",
