@@ -5,6 +5,7 @@ import { format } from "date-fns";
 import { ContactFormData, SubmitStatus } from "@/types/types";
 import { useServiceContext } from "@/context/ServiceContext";
 import { useServices } from "../service/useServices";
+import { trackEvent } from "@/lib/analytics/track";
 
 export const useContactSubmit = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -14,6 +15,11 @@ export const useContactSubmit = () => {
   const onSubmit = async (data: ContactFormData) => {
     setIsSubmitting(true);
     setSubmitStatus("idle");
+// 🔹 1. FORM START (intencja)
+    trackEvent({
+      event: "form_submit",
+      page: window.location.pathname,
+    })
 
     try {
       let fileUrl = null;

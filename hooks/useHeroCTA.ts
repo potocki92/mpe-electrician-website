@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { trackEvent } from "@/lib/analytics/track";
 
 interface UseHeroCTAOptions {
   contactId?: string;
@@ -17,6 +18,12 @@ export const useHeroCTA = (
 
   const handleCTA = () => {
     if (isMobile === null) return;
+// 🔹 TRACKING – jedno miejsce, zero duplikacji
+    trackEvent({
+      event: "cta_click",
+      page: window.location.pathname,
+      device: isMobile ? "mobile" : "desktop",
+    });
 
     if (isMobile) {
       setDrawerOpen(true);

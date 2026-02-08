@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { ServiceProvider } from "@/context/ServiceContext";
 import { defaultMetadata } from "@/lib/metadata"; // importujemy metadane
 import "./globals.css";
+import { PageAnalytics } from "@/components/analytics/PageAnalytics";
 
 const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} 
         />
         <ServiceProvider>{children}</ServiceProvider>
+        <PageAnalytics />
         <Analytics />
       </body>
     </html>

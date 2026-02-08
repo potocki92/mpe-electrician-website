@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { trackEvent } from "@/lib/analytics/track";
 import { ArrowRight } from "lucide-react";
 
 interface HeroCtaProps {
@@ -7,7 +8,9 @@ interface HeroCtaProps {
   onClick: () => void;
 }
 
-export const HeroCta = ({ label, subLabel, onClick }: HeroCtaProps) => (
+export const HeroCta = ({ label, subLabel, onClick }: HeroCtaProps) => {
+
+  return (
   <div className="w-full sm:w-auto pt-2">
     <Button
       aria-label={label}
@@ -23,4 +26,4 @@ export const HeroCta = ({ label, subLabel, onClick }: HeroCtaProps) => (
       {subLabel}
     </p>
   </div>
-);
+  )}
