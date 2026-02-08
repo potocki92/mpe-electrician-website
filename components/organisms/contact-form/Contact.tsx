@@ -23,7 +23,7 @@ export const ContactForm = () => {
     mode: "onChange",
     shouldUnregister: false,
     defaultValues: {
-      services: [];
+      services: [],
       privacyPolicy: true,
       clientType: "private",
     },
