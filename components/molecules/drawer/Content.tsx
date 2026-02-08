@@ -36,7 +36,9 @@ export const DrawerContent = ({
     // Dodano `asChild`, aby połączyć Drawer.Content z motion.div
     <Drawer.Content asChild className="fixed bottom-0 left-0 right-0 z-50">
       <motion.div
+      initial={{ y: '100%'}}
         animate={{ y: open ? `${SNAP[snap] * 100}%` : '100%'}}
+        exit={{ y: '100%'}}
         transition={{
           type: 'spring',
           stiffness: 260,
