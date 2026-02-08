@@ -24,7 +24,7 @@ export const DrawerRoot = ({
   }, [open])
 ;
 return (
-    <Drawer.Root open={open} onOpenChange={onOpenChange} shouldScaleBackground>
+    <Drawer.Root open={open} onOpenChange={onOpenChange} shouldScaleBackground snapPoints={[0.4, 1]} activeSnapPoint={0.4}>
       <Drawer.Portal>
         <DrawerOverlay />
         {children}
