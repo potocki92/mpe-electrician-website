@@ -17,7 +17,6 @@ export const useHeroCTA = (
 
   const handleCTA = () => {
     if (isMobile === null) return;
-// 🔹 TRACKING – jedno miejsce, zero duplikacji
     trackEvent({
       event: "cta_click",
       page: window.location.pathname,

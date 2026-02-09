@@ -1,5 +1,5 @@
 "use client";
-import { ContactFormData } from "@/types/types";
+import { ContactFormData, RawStepConfig } from "@/types/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { ContactFormSchema } from "./contactSchema";
@@ -8,11 +8,19 @@ import { useContactSubmit, useSteps } from "@/hooks/contact";
 import { Form } from "@/components/molecules/form";
 import { useStepRender } from "@/hooks/useStepRender";
 import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
-import { useMemo } from "react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ContactThankYouModal } from "@/components/molecules/ContactThankYouModal";
 
-export const ContactForm = () => {
+interface ContactFormProps {
+  onSuccessClose?: () => void;
+  currentStep?: number;
+  onStepChange?: (direction: "next" | "prev") => void;
+  config?: RawStepConfig;
+}
+
+export const ContactForm = ({ onSuccessClose }: ContactFormProps) => {
+  const [showModal, setShowModal] = useState(false);
+
   const form = useForm<ContactFormData>({
     resolver: zodResolver(ContactFormSchema),
     mode: "onChange",
@@ -23,8 +31,9 @@ export const ContactForm = () => {
       clientType: "private",
     },
   });
-  const [showModal, setShowModal] = useState(false);
+
   const stepControls = useSteps(form.trigger, CONTACT_STEPS_CONFIG);
+
   const stepsContent = useMemo(() => {
     return CONTACT_STEPS_CONFIG.reduce(
       (acc, stepConfig) => {
@@ -34,16 +43,16 @@ export const ContactForm = () => {
       {} as Record<number, React.ReactNode>,
     );
   }, []);
-  const values = form.watch();
-  console.log("Aktualne wartości formularza:", values);
+
   const { renderStep } = useStepRender(stepControls.step, stepsContent);
   const { onSubmit } = useContactSubmit();
+
   const handleFormSubmit = async (data: ContactFormData) => {
-    console.log("Dane gotowe do wysyłki:", data);
     const ok = await onSubmit(data);
     if (ok) {
       form.reset();
       stepControls.resetSteps();
+      if (onSuccessClose) onSuccessClose();
       setShowModal(true);
     }
   };
@@ -54,18 +63,26 @@ export const ContactForm = () => {
         isOpen={showModal}
         onClose={() => setShowModal(false)}
       />
-      <Step {...stepControls}>
-        <Step.Indicator />
+      <div className="flex flex-col h-full pb-6">
+        <Step {...stepControls}>
+          <Step.Indicator className="mb-6" />
+          <Form
+            form={form}
+            onSubmit={handleFormSubmit}
+            className="flex flex-col flex-1"
+          >
+            <Step.Content className="flex-1">
+              <Step.Transition stepKey={stepControls.step} className="min-h-75">
+                {renderStep()}
+              </Step.Transition>
+            </Step.Content>
 
-        <Form form={form} onSubmit={handleFormSubmit}>
-          <Step.Content>
-            <Step.Transition stepKey={stepControls.step}>
-              {renderStep()}
-            </Step.Transition>
-          </Step.Content>
-          <Step.Navigation />
-        </Form>
-      </Step>
+            <div className="mt-8 pt-4 border-t border-border/40">
+              <Step.Navigation />
+            </div>
+          </Form>
+        </Step>
+      </div>
     </>
   );
 };

@@ -6,12 +6,9 @@ import {
   HeroHeading,
   HeroLocationBadge,
 } from "@/components/hero/atoms";
-import { ContactDrawer } from "@/components/organisms/drawer/ContactDrawer";
 import { HERO_CONTENT } from "@/constants/hero";
-import { useHeroCTA } from "@/hooks/useHeroCTA";
 
 export const HeroContent = () => {
-  const { drawerOpen, setDrawerOpen, handleCTA } = useHeroCTA();
   return (
     <header className="max-w-3xl w-full flex flex-col items-start text-left gap-8 md:gap-10">
       <div className="space-y-6">
@@ -31,13 +28,10 @@ export const HeroContent = () => {
           <HeroDescription>{HERO_CONTENT.descriptionSub}</HeroDescription>
         </div>
       </div>
-        <div onClick={handleCTA}>
-          <HeroCta
-            label={HERO_CONTENT.ctaText}
-            subLabel={HERO_CONTENT.ctaSubText}
-          />
-        </div>
-      <ContactDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />
+      <HeroCta
+        label={HERO_CONTENT.ctaText}
+        subLabel={HERO_CONTENT.ctaSubText}
+      />
     </header>
   );
 };

@@ -12,10 +12,8 @@ export const DrawerContent = ({
     <Drawer.Overlay />
     <Drawer.Content
       className={clsx(
-        "fixed inset-0 z-50",
-        "bg-card text-card-foreground",
-        "flex flex-col",
-        "focus:outline-none",
+        "fixed bottom-0 left-0 right-0 z-50 flex flex-col focus:outline-none",
+        "bg-card text-foreground",
         className,
       )}
       {...props}
