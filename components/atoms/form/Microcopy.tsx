@@ -1,15 +1,9 @@
-import { FieldError } from "react-hook-form";
+// components/atoms/form/Microcopy.tsx
+import { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
-type MicrocopyPrompt = {
-  error?: FieldError;
-  hint?: string;
-};
-export const Microcopy = ({ error, hint }: MicrocopyPrompt) => {
-  return (
-    <>
-      {!error && hint && (
-        <p className="text-xs text-muted-foreground">{hint}</p>
-      )}
-    </>
-  );
-};
+export const Microcopy = ({ children, className }: { children: ReactNode; className?: string }) => (
+  <div className={cn("text-[11px] leading-normal text-white/40 px-1 mb-1", className)}>
+    {children}
+  </div>
+);

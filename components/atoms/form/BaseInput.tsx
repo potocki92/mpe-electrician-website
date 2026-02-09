@@ -1,0 +1,24 @@
+import { cn } from "@/lib/utils";
+import React from "react";
+
+export interface BaseInputProps extends React.InputHTMLAttributes<HTMLInputElement> {}
+
+export const BaseInput = React.forwardRef<HTMLInputElement, BaseInputProps>(
+  ({ className, ...props }, ref) => {
+    return (
+      <input
+        {...props}
+        ref={ref}
+        className={cn(
+          "w-full rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white outline-none transition-all",
+          "focus:border-yellow-500/50 focus:ring-1 focus:ring-yellow-500/50",
+          "disabled:cursor-not-allowed disabled:opacity-50",
+          "scheme-dark",
+          className,
+        )}
+      />
+    );
+  },
+);
+
+BaseInput.displayName = "BaseInput";

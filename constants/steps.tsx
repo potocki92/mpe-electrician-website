@@ -23,9 +23,10 @@ export const STEPS_CONFIG: readonly RawStepConfig[] = [
       {
         id: "services",
         name: "services",
-        type: "custom-service-select",
+        type: "service-select",
         label: "Zakres prac",
         placeholder: "Wybierz zakres prac",
+        hint: "Możesz wybrać kilka usług jednocześnie (dotyczy pojedynczych)",
       },
       {
         id: "location",
@@ -110,13 +111,17 @@ export const STEPS_CONFIG: readonly RawStepConfig[] = [
         label:
           "Zapoznałem/-am się z informacją o przetwarzaniu danych osobowych",
         hint: (
-          <p className="text-xs text-muted">
+          <>
             Administratorem danych osobowych jest XYZ. Dane będą przetwarzane
             wyłącznie w celu kontaktu i realizacji zapytania. Szczegóły w{" "}
-            <a href="/privacy" target="_blank" className="underline">
+            <a
+              href="/polityka-prywatnosci"
+              target="_blank"
+              className="underline hover:text-white transition-colors"
+            >
               polityce prywatności
             </a>
-          </p>
+          </>
         ),
       },
     ],

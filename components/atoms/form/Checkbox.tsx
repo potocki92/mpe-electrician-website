@@ -1,6 +1,5 @@
 import { ComponentProps, forwardRef } from "react";
 
-// Używamy forwardRef, aby register z RHF mógł kontrolować input
 export const Checkbox = forwardRef<HTMLInputElement, ComponentProps<"input">>(
   ({ className, ...props }, ref) => (
     <input

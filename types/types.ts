@@ -1,4 +1,13 @@
+import { CalendarField } from "@/components/molecules/form/field/Calendar";
+import { CheckboxField } from "@/components/molecules/form/field/Checkbox";
+import { ChipsField } from "@/components/molecules/form/field/Chips";
+import { FileField } from "@/components/molecules/form/field/File";
+import { InputField } from "@/components/molecules/form/field/Input";
+import { RadioField } from "@/components/molecules/form/field/Radio";
+import { SelectField } from "@/components/molecules/form/field/Select";
+import { AreaField } from "@/components/molecules/form/field/TextArea";
 import { ContactFormSchema } from "@/components/organisms/contact-form/contactSchema";
+import { ServiceSelect } from "@/components/organisms/ServiceSelect";
 import { LucideIcon } from "lucide-react";
 import { ReactNode } from "react";
 import { FieldErrors, UseFormRegister, FieldValues } from "react-hook-form";
@@ -29,26 +38,59 @@ export interface LeadItemProps {
   isArchivedView: boolean;
   onStatusChange: (id: string, status: LeadStatus) => void;
 }
-export type FieldType =
-  | "checkbox"
-  | "file"
-  | "chips"
-  | "radio"
+
+export type FieldOption = {
+  label: string;
+  value: string;
+  icon?: string;
+  description?: string;
+};
+
+export const FieldComponents: Record<FieldType, React.ComponentType<any>> = {
+  input: InputField,
+  textarea: AreaField,
+  calendar: CalendarField,
+  checkbox: CheckboxField,
+  file: FileField,
+  radio: RadioField,
+  select: SelectField,
+  chips: ChipsField,
+  "service-select": ServiceSelect,
+};
+export interface FormFieldProps extends CommonFieldProps {
+  type: FieldType;
+  id?: string;
+  autoComplete?: string;
+}
+export type CommonFieldProps = {
+  name: string;
+  label?: string | React.ReactNode;
+  hint?: string | React.ReactNode;
+  placeholder?: string;
+  options?: readonly FieldOption[];
+  className?: string;
+};
+// 1. Definiujesz tablicę jako stałą (z "as const")
+export const CONTROLLED_FIELDS = ["chips", "file", "calendar", "service-select"] as const;
+
+// 2. Automatycznie tworzysz typ na podstawie wartości w tablicy
+// To sprawi, że ControlledFieldType będzie dokładnie unią: "chips" | "file" | ...
+export type ControlledFieldType = (typeof CONTROLLED_FIELDS)[number];
+
+export type UncontrolledFieldType =
   | "input"
-  | "select"
+  | "checkbox"
+  | "radio"
   | "textarea"
-  | "custom-service-select";
+  | "select";
+
+export type FieldType = ControlledFieldType | UncontrolledFieldType;
 
 export type ContactFormData = z.infer<typeof ContactFormSchema>;
-export interface FormFieldConfig {
+export interface FormFieldConfig extends CommonFieldProps {
   readonly id: string;
-  readonly name: keyof ContactFormData;
   readonly type: FieldType;
-  readonly label?: string | ReactNode;
-  readonly placeholder?: string;
-  readonly hint?: string | ReactNode;
-  readonly options?: readonly { label: string; value: string; icon?: string }[];
-  readonly className?: string;
+  readonly name: keyof ContactFormData;
 }
 export interface RawStepConfig {
   readonly id: number;
@@ -62,7 +104,7 @@ export interface RawStepConfig {
   };
 }
 export interface StepConfig {
-  step: number; 
+  step: number;
   fields: (keyof ContactFormData)[];
   component: () => React.ReactNode;
   ui: {
