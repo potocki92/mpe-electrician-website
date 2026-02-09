@@ -13,7 +13,6 @@ interface FieldWrapperProps {
   isCheckbox?: boolean;
 }
 
-// components/molecules/form/field/Wrapper.tsx
 export const FieldWrapper = ({ name, label, hint, children, isCheckbox }: FieldWrapperProps) => {
   const { formState: { errors } } = useFormContext();
   const error = errors[name];
@@ -22,8 +21,7 @@ export const FieldWrapper = ({ name, label, hint, children, isCheckbox }: FieldW
     <div className="flex w-full flex-col gap-1.5">
       {!isCheckbox && label && <Label htmlFor={name}>{label}</Label>}
 
-      {/* Logika: Jeśli checkbox, pokazuj hint ZAWSZE. Jeśli nie, tylko gdy brak błędu */}
-      {(isCheckbox || !error) && hint && (
+      { hint && (
         <Microcopy>{hint}</Microcopy>
       )}
 

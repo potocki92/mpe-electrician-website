@@ -24,7 +24,7 @@ export const SelectTrigger = forwardRef<HTMLDivElement, SelectTriggerProps>(
       >
         <div className="flex flex-wrap gap-1.5 mr-6">
           {selectedIds.length === 0 && (
-            <span className="text-white/40 italic">{placeholder}</span>
+            <span className="text-white/40 text-xs">{placeholder}</span>
           )}
           {selectedIds.map((id) => renderBadge?.(id))}
         </div>

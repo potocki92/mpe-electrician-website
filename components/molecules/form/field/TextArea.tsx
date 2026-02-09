@@ -1,8 +1,8 @@
 "use client";
 import { useFormContext } from "react-hook-form";
-import { FormTextarea } from "@/components/atoms/form/Textarea";
 import { FieldWrapper } from "./Wrapper";
 import { CommonFieldProps } from "@/types/types";
+import { FormTextarea } from "@/components/atoms/form/BaseArea";
 
 export const AreaField = ({
   name,

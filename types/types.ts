@@ -2,6 +2,7 @@ import { CalendarField } from "@/components/molecules/form/field/Calendar";
 import { CheckboxField } from "@/components/molecules/form/field/Checkbox";
 import { ChipsField } from "@/components/molecules/form/field/Chips";
 import { FileField } from "@/components/molecules/form/field/File";
+import { GeoField } from "@/components/molecules/form/field/Geo";
 import { InputField } from "@/components/molecules/form/field/Input";
 import { RadioField } from "@/components/molecules/form/field/Radio";
 import { SelectField } from "@/components/molecules/form/field/Select";
@@ -55,6 +56,7 @@ export const FieldComponents: Record<FieldType, React.ComponentType<any>> = {
   radio: RadioField,
   select: SelectField,
   chips: ChipsField,
+  geo: GeoField,
   "service-select": ServiceSelect,
 };
 export interface FormFieldProps extends CommonFieldProps {
@@ -71,7 +73,12 @@ export type CommonFieldProps = {
   className?: string;
 };
 // 1. Definiujesz tablicę jako stałą (z "as const")
-export const CONTROLLED_FIELDS = ["chips", "file", "calendar", "service-select"] as const;
+export const CONTROLLED_FIELDS = [
+  "chips",
+  "file",
+  "calendar",
+  "service-select",
+] as const;
 
 // 2. Automatycznie tworzysz typ na podstawie wartości w tablicy
 // To sprawi, że ControlledFieldType będzie dokładnie unią: "chips" | "file" | ...
@@ -82,7 +89,8 @@ export type UncontrolledFieldType =
   | "checkbox"
   | "radio"
   | "textarea"
-  | "select";
+  | "select"
+  | "geo";
 
 export type FieldType = ControlledFieldType | UncontrolledFieldType;
 

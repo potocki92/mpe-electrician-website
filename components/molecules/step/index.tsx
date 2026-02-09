@@ -33,7 +33,7 @@ export const StepRoot = <E extends React.ElementType = "section">({
     <StepContext.Provider value={{ step, totalSteps, nextStep, prevStep }}>
       <Component
         {...props}
-        className="max-w-2xl mx-auto p-8 mb-15  border border-white/10 rounded-3xl backdrop-blur-sm shadow-2xl"
+        className="max-w-112.5 mx-auto p-8 mb-15 border border-white/10 rounded-3xl backdrop-blur-sm shadow-2xl flex flex-col gap-5"
       >
         {children}
       </Component>

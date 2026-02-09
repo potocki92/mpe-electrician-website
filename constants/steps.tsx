@@ -31,7 +31,7 @@ export const STEPS_CONFIG: readonly RawStepConfig[] = [
       {
         id: "location",
         name: "location",
-        type: "input",
+        type: "geo",
         label: "Gdzie realizujemy zlecenie?",
         placeholder: "Miejscowość lub kod pocztowy",
         hint: "Działamy lokalnie — sprawdzimy dostępność",
