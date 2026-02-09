@@ -112,7 +112,7 @@ export const STEPS_CONFIG: readonly RawStepConfig[] = [
           "Zapoznałem/-am się z informacją o przetwarzaniu danych osobowych",
         hint: (
           <>
-            Administratorem danych osobowych jest XYZ. Dane będą przetwarzane
+            Administratorem danych osobowych jest MPE Instalacje Elektryczne. Dane będą przetwarzane
             wyłącznie w celu kontaktu i realizacji zapytania. Szczegóły w{" "}
             <a
               href="/polityka-prywatnosci"
