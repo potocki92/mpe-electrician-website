@@ -12,7 +12,6 @@ export const useHeroCTA = (
   options: UseHeroCTAOptions = {}
 ) => {
   const { contactId = "contact" } = options;
-
   const isMobile = useIsMobile();
   const [drawerOpen, setDrawerOpen] = useState(false);
 

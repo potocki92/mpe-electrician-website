@@ -1,16 +1,4 @@
-import { DrawerContent } from "./Content";
-import { DrawerRoot } from "./Root";
-import { DrawerTrigger } from "./Trigger";
-
-type DrawerComponent = typeof DrawerRoot & {
-    Trigger: typeof DrawerTrigger
-    Content: typeof DrawerContent
-}
-
-const Drawer = DrawerRoot as DrawerComponent;
-
-Drawer.Trigger = DrawerTrigger;
-Drawer.Content = DrawerContent;
-
-
-export { Drawer }
+// molecules/drawer/index.ts
+export { DrawerHeader } from "./Header";
+export { DrawerFooter } from "./Footer";
+export { DrawerContent } from "./Content"

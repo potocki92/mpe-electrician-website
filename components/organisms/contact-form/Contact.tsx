@@ -8,7 +8,7 @@ import { useContactSubmit, useSteps } from "@/hooks/contact";
 import { Form } from "@/components/molecules/form";
 import { useStepRender } from "@/hooks/useStepRender";
 import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { useState } from "react";
 import { ContactThankYouModal } from "@/components/molecules/ContactThankYouModal";
 

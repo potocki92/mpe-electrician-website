@@ -3,7 +3,6 @@ import { ContactFormData, RawStepConfig } from "@/types/types";
 import { Form } from "@/components/molecules/form";
 import { Fieldset } from "@/components/atoms/form/Fieldset";
 import { ServiceSelect } from "../../ServiceSelect";
-import { ErrorMessage } from "@/components/atoms/form/ErrorMessage";
 
 interface ContactStepProps {
   config: RawStepConfig;
