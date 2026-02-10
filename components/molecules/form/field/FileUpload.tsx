@@ -1,17 +1,16 @@
 "use client";
-import { FileUploadDropzone } from "@/components/atoms/form/FileUploadDropzone";
-import { FilePreview } from "@/components/molecules/form/FilePreview";
+import { FilePreview } from "../FilePreview";
 
-interface BaseFileProps {
+import { FileUploadDropzone } from "./FileUploadDropzone";
+interface FileUploadProps {
   value: File | null;
   onChange: (file: File | null) => void;
 }
 
-export const BaseFile = ({ value, onChange }: BaseFileProps) => {
+export const FileUpload = ({ value, onChange }: FileUploadProps) => {
   const isPdf = value?.type === "application/pdf";
+  const previewUrl = value && !isPdf ? URL.createObjectURL(value) : null;
 
-  const previewUrl =
-    value && !isPdf ? URL.createObjectURL(value) : null;
   if (!value) {
     return <FileUploadDropzone onFileSelect={onChange} />;
   }

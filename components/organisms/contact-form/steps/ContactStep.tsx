@@ -1,6 +1,6 @@
 "use client";
 
-import { Fieldset } from "@/components/atoms/form/Fieldset";
+import { FormFieldset } from "@/components/atoms/form/layout";
 import { Form } from "@/components/molecules/form";
 import { FormFieldProps, RawStepConfig } from "@/types/types";
 
@@ -10,7 +10,7 @@ interface ContactStepProps {
 
 export const ContactStep = ({ config }: ContactStepProps) => {
   return (
-    <Fieldset legend={config.legend}>
+    <FormFieldset legend={config.legend}>
       <Form.Header title={config.title} description={config.description} />
       <Form.Body>
         {config.fields.map((field) => (
@@ -20,6 +20,6 @@ export const ContactStep = ({ config }: ContactStepProps) => {
           />
         ))}
       </Form.Body>
-    </Fieldset>
+    </FormFieldset>
   );
 };

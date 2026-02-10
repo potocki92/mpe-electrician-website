@@ -4,7 +4,7 @@ type Props = {
   children: React.ReactNode;
 };
 
-export const Fieldset = ({ legend, children }: Props) => {
+export const FormFieldset = ({ legend, children }: Props) => {
   return (
     <fieldset className="flex flex-col gap-10 border-0 p-0 m-0">
       <legend className="sr-only">

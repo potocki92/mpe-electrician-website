@@ -1,7 +1,7 @@
 "use client";
 import { useFormContext, Controller } from "react-hook-form";
 
-import { BaseChips } from "@/components/atoms/form/BaseChips";
+import { BaseChips } from "@/components/atoms/form/inputs/BaseChips";
 import { CommonFieldProps } from "@/types/types";
 
 import { FieldWrapper } from "./Wrapper";

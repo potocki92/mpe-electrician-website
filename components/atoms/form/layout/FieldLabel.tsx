@@ -1,14 +1,14 @@
 "use client";
 import { LabelHTMLAttributes, ReactNode } from "react";
 
-interface LabelProps extends LabelHTMLAttributes<HTMLLabelElement> {
+interface FieldLabelProps extends LabelHTMLAttributes<HTMLLabelElement> {
   children: ReactNode;
 }
-export const Label = ({
+export const FieldLabel = ({
   children,
   className,
   ...props
-}: LabelProps) => {
+}: FieldLabelProps) => {
   return (
     <label
       {...props}

@@ -1,12 +1,12 @@
 "use client";
-import { FieldError } from "react-hook-form";
+import { FieldError as Error } from "react-hook-form";
 
-import { ErrorIcon } from "@/components/atoms/form/ErrorIcon";
-import { ErrorText } from "@/components/atoms/form/ErrorText";
+import { ErrorIcon } from "@/components/atoms/form/layout/ErrorIcon";
+import { FieldError } from "@/components/atoms/form/layout/FieldError";
 import { cn } from "@/lib/utils";
 
 type ErrorMessageProps = {
-  errorMessage?: FieldError;
+  errorMessage?: Error;
   className?: string;
 };
 
@@ -25,7 +25,7 @@ export const ErrorMessage = ({
       )}
     >
       <ErrorIcon />
-      <ErrorText>{errorMessage.message}</ErrorText>
+      <FieldError>{errorMessage.message}</FieldError>
     </div>
   );
 };

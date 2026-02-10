@@ -2,7 +2,7 @@
 
 import { useFormContext } from "react-hook-form";
 
-import { BaseCheckbox } from "@/components/atoms/form/BaseCheckbox";
+import { BaseCheckbox } from "@/components/atoms/form/inputs/BaseCheckbox";
 import { CommonFieldProps } from "@/types/types";
 
 import { FieldWrapper } from "./Wrapper";

@@ -1,6 +1,5 @@
 "use client";
-import { Description } from "@/components/atoms/form/Description";
-import { Title } from "@/components/atoms/form/Title";
+import { FieldDescription, FieldTitle } from "@/components/atoms/form/layout";
 
 type FormHeaderProps = {
   title: string;
@@ -9,8 +8,8 @@ type FormHeaderProps = {
 export const FormHeader = ({ title, description }: FormHeaderProps) => {
   return (
     <div className="flex flex-col gap-2">
-      <Title>{title}</Title>
-      <Description>{description}</Description>
+      <FieldTitle>{title}</FieldTitle>
+      <FieldDescription>{description}</FieldDescription>
     </div>
   );
 };

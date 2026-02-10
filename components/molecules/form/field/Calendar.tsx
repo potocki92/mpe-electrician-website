@@ -2,8 +2,8 @@
 import { CalendarIcon } from "lucide-react";
 import { Controller, useFormContext } from "react-hook-form";
 
-import { BaseInput } from "@/components/atoms/form/BaseInput";
-import { InputIcon } from "@/components/atoms/form/InputIcon";
+import { BaseInput } from "@/components/atoms/form/inputs/BaseInput";
+import { InputIcon } from "@/components/atoms/form/inputs/InputIcon";
 import { CommonFieldProps } from "@/types/types";
 
 import { FieldWrapper } from "./Wrapper";

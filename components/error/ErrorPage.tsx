@@ -149,7 +149,7 @@ export const ErrorPage = ({
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10 rounded-xl blur-3xl
                      hidden dark:block
-                     bg-gradient-to-br from-accent/30 via-primary/20 to-transparent"
+                     bg-linear-to-br from-accent/30 via-primary/20 to-transparent"
         />
       </section>
     </main>

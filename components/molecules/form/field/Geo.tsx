@@ -2,7 +2,7 @@
 import { MapPin } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 
-import { BaseInput, InputIcon } from "@/components/atoms/form";
+import { BaseInput, InputIcon } from "@/components/atoms/form/inputs";
 import { CommonFieldProps } from "@/types/types";
 
 import { FieldWrapper } from "./Wrapper";
