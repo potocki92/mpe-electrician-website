@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://v0-electrician-website-design-flame.vercel.app">
-    <img src="/brand.png" alt="MPE Electrician Logo" width="150" height="auto" />
+    <img src="./public/images/brand.png" alt="MPE Electrician Logo" width="150" height="auto" />
   </a>
 
   <h1>MPE Electrician Website</h1>
