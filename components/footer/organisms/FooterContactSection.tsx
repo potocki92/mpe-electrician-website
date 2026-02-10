@@ -1,8 +1,11 @@
+"use client"
 import { Phone, Mail, MapPin } from "lucide-react";
-import { FooterSection } from "../molecules/FooterSection";
-import { FooterContactItem } from "../molecules/FooterContactItem";
-import { FooterIconText } from "../atoms/FooterIconText";
+
 import { FOOTER_LINKS } from "@/constants/footer";
+
+import { FooterIconText } from "../atoms/FooterIconText";
+import { FooterContactItem } from "../molecules/FooterContactItem";
+import { FooterSection } from "../molecules/FooterSection";
 
 export function FooterContactSection() {
   const { tel, email, location } = FOOTER_LINKS.contact;

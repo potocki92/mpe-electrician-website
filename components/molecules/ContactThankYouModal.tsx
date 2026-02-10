@@ -1,8 +1,10 @@
 "use client";
-import { Button } from "@/components/ui/button";
 import { CheckCircle, Sparkles, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
+
+import { Button } from "@/components/ui/button";
+import { useHasMounted } from "@/hooks/useHasMounted";
 
 export const ContactThankYouModal = ({
   isOpen,
@@ -11,12 +13,7 @@ export const ContactThankYouModal = ({
   isOpen: boolean;
   onClose: () => void;
 }) => {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
+  const hasMounted = useHasMounted();
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -28,7 +25,7 @@ export const ContactThankYouModal = ({
     };
   }, [isOpen]);
 
-  if (!isOpen || !mounted) return null;
+  if (!hasMounted || !isOpen) return null;
 
   return createPortal(
     <div className="fixed inset-0 z-9999 flex items-center justify-center p-4">
@@ -77,6 +74,6 @@ export const ContactThankYouModal = ({
         <Sparkles className="absolute -bottom-2 -right-2 w-12 h-12 text-primary/20 -z-10" />
       </div>
     </div>,
-    document.body
+    document.body,
   );
-}
+};

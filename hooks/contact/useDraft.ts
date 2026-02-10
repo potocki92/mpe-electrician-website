@@ -1,5 +1,7 @@
+"use client";
 import { useEffect } from "react";
 import { useFormContext } from "react-hook-form";
+
 import { ContactFormData } from "@/types/types";
 
 const STORAGE_KEY = "contact_form_draft";

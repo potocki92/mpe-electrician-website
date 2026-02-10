@@ -1,3 +1,4 @@
+"use client"
 interface ProgressSegmentProps {
   isActive: boolean;
 }

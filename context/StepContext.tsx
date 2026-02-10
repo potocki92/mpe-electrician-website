@@ -1,5 +1,7 @@
-import { StepContextType } from "@/types/types";
+"use client";
 import { createContext, useContext } from "react";
+
+import { StepContextType } from "@/types/types";
 
 export const StepContext = createContext<StepContextType | null>(null);
 

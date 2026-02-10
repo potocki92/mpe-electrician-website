@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { cn } from "@/lib/utils";
-import { useWhatsAppLink } from "@/hooks/useWhatsAppLink";
-import { useIsMobile } from "@/hooks/useIsMobile";
+import { useState, useEffect } from "react";
+
 import { WhatsAppIcon, WhatsAppLabel } from "@/components/whatsapp/atoms";
+import { useIsMobile } from "@/hooks/useIsMobile";
+import { useWhatsAppLink } from "@/hooks/useWhatsAppLink";
+import { cn } from "@/lib/utils";
 
 export const WhatsAppButton = () => {
   const [isVisible, setIsVisible] = useState(false);

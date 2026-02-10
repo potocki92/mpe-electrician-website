@@ -1,5 +1,6 @@
-import { sendLeadEmails } from "@/lib/email/actions";
 import { NextResponse } from "next/server";
+
+import { sendLeadEmails } from "@/lib/email/actions";
 
 export async function POST(req: Request) {
   try {

@@ -1,6 +1,8 @@
+"use client"
+import { FOOTER_LINKS } from "@/constants/footer";
+
 import { FooterSection } from "../molecules/FooterSection";
 import { FooterServicesList } from "../molecules/FooterServicesList";
-import { FOOTER_LINKS } from "@/constants/footer";
 
 export function FooterServicesSection() {
   return (

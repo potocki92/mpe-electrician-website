@@ -1,6 +1,8 @@
-import { Button } from "@/components/ui/button";
-import { ComponentProps } from "react";
+"use client"
 import { Loader2 } from "lucide-react";
+import { ComponentProps } from "react";
+
+import { Button } from "@/components/ui/button";
 
 interface StepButtonProps extends ComponentProps<typeof Button> {
   isLoading?: boolean;

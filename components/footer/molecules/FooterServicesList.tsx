@@ -1,3 +1,4 @@
+"use client"
 import { FooterListItem } from "../atoms/FooterListItem";
 
 interface FooterServicesListProps {

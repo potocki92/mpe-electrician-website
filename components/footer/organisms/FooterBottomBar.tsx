@@ -1,3 +1,4 @@
+"use client"
 import { FooterAdmin, FooterCopy } from "@/components/footer/atoms";
 
 export const FooterBottomBar = () => (

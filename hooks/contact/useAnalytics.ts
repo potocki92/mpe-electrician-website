@@ -1,8 +1,11 @@
-import { ContactStep } from "@/constants/contact";
-import { trackContactStep } from "@/lib/utils";
+"use client";
 import { useEffect } from "react";
 
-export const useContactAnalytics = (step: ContactStep) => {
+import { trackContactStep } from "@/lib/utils";
+import { StepConfig } from "@/types/types";
+
+
+export const useContactAnalytics = (step: StepConfig) => {
   useEffect(() => {
     trackContactStep(step);
   }, [step]);

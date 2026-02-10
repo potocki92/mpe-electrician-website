@@ -1,4 +1,8 @@
+"use client";
+import { RefObject } from "react";
+
 import { cn } from "@/lib/utils";
+
 import {
   SectionBadge,
   SectionBody,
@@ -6,7 +10,7 @@ import {
   SectionHeader,
   SectionTitle,
 } from "./index";
-import { RefObject } from "react";
+
 
 interface SectionProps {
   children: React.ReactNode;

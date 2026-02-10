@@ -1,4 +1,6 @@
+"use client";
 import { ComponentProps, forwardRef } from "react";
+
 import { cn } from "@/lib/utils";
 
 export const BaseRadio = forwardRef<HTMLInputElement, ComponentProps<"input">>(

@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+
 import { getServices } from "@/lib/supabase/services-queries";
 import { Service, ServiceType } from "@/types/types";
 

@@ -1,10 +1,12 @@
 "use client";
+import { CalendarIcon } from "lucide-react";
 import { Controller, useFormContext } from "react-hook-form";
+
 import { BaseInput } from "@/components/atoms/form/BaseInput";
 import { InputIcon } from "@/components/atoms/form/InputIcon";
-import { CalendarIcon } from "lucide-react";
-import { FieldWrapper } from "./Wrapper";
 import { CommonFieldProps } from "@/types/types";
+
+import { FieldWrapper } from "./Wrapper";
 
 export const CalendarField = ({
   name,

@@ -1,3 +1,4 @@
+"use client";
 import { Service, ServiceType } from "@/types/types";
 
 export const useServiceRecommendations = (

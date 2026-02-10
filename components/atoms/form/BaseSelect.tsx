@@ -1,6 +1,7 @@
-// components/atoms/form/BaseSelect.tsx
-import { cn } from "@/lib/utils";
+"use client";
 import React from "react";
+
+import { cn } from "@/lib/utils";
 
 export interface BaseSelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   options?: readonly { label: string; value: string }[];

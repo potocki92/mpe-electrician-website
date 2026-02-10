@@ -1,11 +1,13 @@
-import { Service } from "@/types/types";
-import { GenericMobileList } from "../genericMobileList/GenericMobileList";
+"use client";
 import {
   ServicesSelectButton,
   ServicesPrice,
   ServiceTitle,
   ServicesMpeStandards,
 } from "@/components/services";
+import { Service } from "@/types/types";
+
+import { GenericMobileList } from "../genericMobileList/GenericMobileList";
 
 interface ServicesMobileListProps {
   services: Service[];

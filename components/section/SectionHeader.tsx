@@ -1,5 +1,7 @@
-import { cn } from "@/lib/utils";
+"use client";
 import { ReactNode } from "react";
+
+import { cn } from "@/lib/utils";
 
 interface SectionHeaderProps {
   children: ReactNode;

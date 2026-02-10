@@ -1,23 +1,21 @@
 "use client";
 
-import { useState } from "react";
 import {
-  Trash2,
-  ArchiveRestore,
-  Calendar,
-  MessageSquare,
-  ImageIcon,
-  FileText,
-  Eye,
-  ExternalLink,
-  ChevronDown,
-  ChevronUp,
-  Download,
+Trash2,
+ArchiveRestore,
+Calendar,
+MessageSquare,
+ImageIcon,
+FileText,
+Eye,
+ExternalLink,
+ChevronDown,
+ChevronUp,
+Download,
 } from "lucide-react";
+import { useState } from "react";
+
 import { Button } from "@/components/ui/button";
-import { LeadBadge } from "./LeadBadge";
-import { LeadStatusSelect } from "./LeadStatusSelect";
-import { LeadContactInfo } from "./LeadContactInfo";
 import {
   Dialog,
   DialogContent,
@@ -27,6 +25,11 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { LeadItemProps } from "@/types/types";
+
+import { LeadBadge } from "./LeadBadge";
+import { LeadContactInfo } from "./LeadContactInfo";
+import { LeadStatusSelect } from "./LeadStatusSelect";
+
 
 export function LeadItem({
   lead,
@@ -108,7 +111,7 @@ export function LeadItem({
               <MessageSquare className="w-3 h-3" /> Wiadomość
             </div>
             <p className="text-sm leading-relaxed text-foreground/80 bg-muted/30 p-4 rounded-xl italic border border-border/40">
-              "{lead.message}"
+              {lead.message}
             </p>
           </div>
         )}

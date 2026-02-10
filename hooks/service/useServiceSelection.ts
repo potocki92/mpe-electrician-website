@@ -1,6 +1,8 @@
+"use client";
 import { useServiceContext } from "@/context/ServiceContext";
-import { useServices } from "./useServices";
 import { ServiceType } from "@/types/types";
+
+import { useServices } from "./useServices";
 
 export const useServiceSelection = () => {
   const { selectedServices, setServices } = useServiceContext();

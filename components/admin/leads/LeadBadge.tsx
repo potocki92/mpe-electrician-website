@@ -1,4 +1,6 @@
+"use client"
 import { Calendar } from "lucide-react";
+
 import { formatDate } from "@/lib/utils";
 
 export function LeadBadge({ date }: { date: string }) {

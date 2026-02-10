@@ -1,8 +1,10 @@
-import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
+"use client"
 import { ComponentProps } from "react";
 
-export const FormTextarea = ({
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+
+export const BaseArea = ({
   className,
   ...props
 }: ComponentProps<typeof Textarea>) => (

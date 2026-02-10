@@ -1,28 +1,41 @@
-import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { NextRequest, NextResponse } from "next/server";
+
+export const runtime = "nodejs"; // ❗ WAŻNE
 
 const supabase = createClient(
-  process.env.SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
 );
 
 export async function POST(req: NextRequest) {
-  // prosta ochrona
   if (req.headers.get("x-internal-analytics") !== "true") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const body = await req.json();
+  let body;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
 
-  await supabase.from("analytics_events").insert({
+  const { error } = await supabase.from("analytics_events").insert({
     event_type: body.event,
-    page: body.page,
-    device: body.device,
+    page: body.page ?? null,
+    device: body.device ?? null,
     session_id: body.sessionId,
     country: body.geo?.country ?? "unknown",
-    region: body.geo?.region,
-    city: body.geo?.city,
+    region: body.geo?.region ?? null,
   });
+
+  if (error) {
+    console.error("SUPABASE ERROR", error);
+    return NextResponse.json(
+      { error: "Database insert failed" },
+      { status: 500 },
+    );
+  }
 
   return NextResponse.json({ ok: true });
 }

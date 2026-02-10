@@ -1,15 +1,17 @@
 "use client";
-import { ContactFormData, RawStepConfig } from "@/types/types";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { ContactFormSchema } from "./contactSchema";
-import { Step } from "@/components/molecules/step";
-import { useContactSubmit, useSteps } from "@/hooks/contact";
-import { Form } from "@/components/molecules/form";
-import { useStepRender } from "@/hooks/useStepRender";
-import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
 import { useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
+
 import { ContactThankYouModal } from "@/components/molecules/ContactThankYouModal";
+import { Form } from "@/components/molecules/form";
+import { Step } from "@/components/molecules/step";
+import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
+import { useContactSubmit, useSteps } from "@/hooks/contact";
+import { useStepRender } from "@/hooks/useStepRender";
+import { ContactFormData, RawStepConfig } from "@/types/types";
+
+import { ContactFormSchema } from "./contactSchema";
 
 interface ContactFormProps {
   onSuccessClose?: () => void;

@@ -1,10 +1,11 @@
-import React from "react";
-import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
-import { ServiceProvider } from "@/context/ServiceContext";
-import { defaultMetadata } from "@/lib/metadata"; // importujemy metadane
-import "./globals.css";
+import { Geist, Geist_Mono } from "next/font/google";
+import React from "react";
+
 import { PageAnalytics } from "@/components/analytics/PageAnalytics";
+import { ServiceProvider } from "@/context/ServiceContext";
+import { defaultMetadata } from "@/lib/metadata";
+import "./globals.css";
 
 const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });

@@ -1,6 +1,7 @@
-// atoms/drawer/DrawerRoot.tsx
-import { Drawer } from "vaul";
+"use client"
+
 import React, { useState } from "react";
+import { Drawer } from "vaul";
 
 type Props = React.ComponentProps<typeof Drawer.Root>;
 

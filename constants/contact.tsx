@@ -1,6 +1,7 @@
-import { ContactFormData, RawStepConfig, SectionHeaderContent, StepConfig } from "@/types/types";
-import { STEPS_CONFIG } from "./steps";
 import { ContactStep } from "@/components/organisms/contact-form/steps/ContactStep";
+import { ContactFormData, RawStepConfig, SectionHeaderContent, StepConfig } from "@/types/types";
+
+import { STEPS_CONFIG } from "./steps";
 
 export const CONTACT_STEPS_CONFIG: StepConfig[] = (STEPS_CONFIG as unknown as RawStepConfig[]).map(
   (config): StepConfig => ({

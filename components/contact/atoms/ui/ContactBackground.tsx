@@ -1,3 +1,4 @@
+"use client"
 export const ContactBackground = () => (
   <>
     <div className="absolute top-0 right-0 w-96 h-96 bg-yellow-500/5 rounded-full blur-[120px] pointer-events-none" />

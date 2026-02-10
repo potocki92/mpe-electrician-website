@@ -1,6 +1,8 @@
-import { Button } from "@/components/ui/button";
+"use client";
 import { Send } from "lucide-react";
 import { ComponentProps } from "react";
+
+import { Button } from "@/components/ui/button";
 
 interface SubmitButtonProps extends ComponentProps<typeof Button> {
   isSubmitting: boolean;

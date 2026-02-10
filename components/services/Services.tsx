@@ -1,5 +1,6 @@
+"use client";
 import { ServicesClient } from "./ServicesClient";
 
-export async function Services() {
+export const Services = () => {
   return <ServicesClient/>;
 }

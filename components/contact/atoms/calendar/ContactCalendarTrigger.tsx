@@ -1,9 +1,11 @@
-import React, { forwardRef } from "react";
+"use client"
 import { format } from "date-fns";
 import { pl } from "date-fns/locale";
 import { Calendar as CalendarIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+import React, { forwardRef } from "react";
+
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface TriggerProps extends Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,

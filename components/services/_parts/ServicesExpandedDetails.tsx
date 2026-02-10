@@ -1,3 +1,4 @@
+"use client";
 import { ServicesMpeStandards } from "./ServicesMpeStandards";
 
 export const ServicesExpandedDetails = ({

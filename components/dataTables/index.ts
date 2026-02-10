@@ -1,9 +1,9 @@
 
-import { TableHead } from "./TableHeader";
 import { TableData } from "./TableData";
-import { TableDataRoot } from "./TableDataRoot";
 import { TableDataBody } from "./TableDataBody";
 import { TableDataController } from "./TableDataController";
+import { TableDataRoot } from "./TableDataRoot";
+import { TableHead } from "./TableHeader";
 
 export const DataTable = Object.assign(TableDataRoot, {
   Table: TableData,

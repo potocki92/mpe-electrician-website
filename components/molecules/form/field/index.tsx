@@ -1,7 +1,10 @@
-import { FieldComponents, FormFieldProps } from "@/types/types";
-import { InputField } from "./Input";
-
-export const FormField = (props: FormFieldProps) => {
-  const Component = FieldComponents[props.type] || InputField;
-  return <Component {...props} />;
-};
+export { InputField } from "./Input";
+export { AreaField } from "./TextArea";
+export { CalendarField } from "./Calendar";
+export { CheckboxField } from "./Checkbox";
+export { FileField } from "./File";
+export { GeoField } from "./Geo";
+export { RadioField } from "./Radio";
+export { SelectField } from "./Select";
+export { ChipsField } from "./Chips";
+export { FormField } from "./Field";

@@ -1,7 +1,10 @@
-import { forwardRef } from "react";
-import { useSelectContext } from "./context";
-import { cn } from "@/lib/utils";
+"use client";
 import { ChevronDown } from "lucide-react";
+import { forwardRef } from "react";
+
+import { cn } from "@/lib/utils";
+
+import { useSelectContext } from "./context";
 
 interface SelectTriggerProps extends React.HTMLAttributes<HTMLDivElement> {
   placeholder?: string;

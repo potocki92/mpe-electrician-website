@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { Brand } from "@/components/brand/molecules";
 
 interface NavbarLogoProps {
@@ -7,13 +9,13 @@ interface NavbarLogoProps {
 }
 export const NavbarLogo = ({ onClick }: NavbarLogoProps) => {
   return (
-    <a
+    <Link
       href="/"
       onClick={onClick}
       className="flex items-center gap-2 shrink-0"
       aria-label="Strona główna"
     >
       <Brand />
-    </a>
+    </Link>
   );
 };

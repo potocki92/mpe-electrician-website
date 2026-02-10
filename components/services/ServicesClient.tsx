@@ -1,15 +1,18 @@
 "use client";
+
+import { useEffect, useState } from "react";
+
+import { SERVICE_CONTENT } from "@/constants/service";
 import { useServiceContext } from "@/context/ServiceContext";
-import { Service } from "@/types/types";
+import { useServices } from "@/hooks/service/useServices";
+
+import { Section } from "../section";
+
+import { ServicesComplexPackages } from "./ServicesComplexPackages";
 import { ServicesDesktopTable } from "./ServicesDesktopTable";
 import { ServicesMobileList } from "./ServicesMobileList";
-import { Section } from "../section";
-import { SERVICE_CONTENT } from "@/constants/service";
 import { ServicesSummary } from "./ServicesSummary";
-import { useEffect } from "react";
-import { useState } from "react";
-import { ServicesComplexPackages } from "./ServicesComplexPackages";
-import { useServices } from "@/hooks/service/useServices";
+
 
 export const ServicesClient = () => {
   const { selectedServices, toggleService } = useServiceContext();

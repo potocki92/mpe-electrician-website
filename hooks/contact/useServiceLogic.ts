@@ -1,3 +1,4 @@
+"use client";
 import { useServices } from "@/hooks/service/useServices";
 import { useServiceSelection } from "@/hooks/service/useServiceSelection";
 

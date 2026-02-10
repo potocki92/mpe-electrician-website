@@ -1,8 +1,10 @@
-// components/hero/atoms/HeroCta.tsx
+"use client"
+
+import { ArrowRight } from "lucide-react";
+
+import { ContactDrawer } from "@/components/organisms/drawer/ContactDrawer";
 import { Button } from "@/components/ui/button";
 import { useHeroCTA } from "@/hooks/useHeroCTA";
-import { ArrowRight } from "lucide-react";
-import { ContactDrawer } from "@/components/organisms/drawer/ContactDrawer";
 
 interface HeroCtaProps {
   label: string;

@@ -1,18 +1,22 @@
 "use client";
 
 import React from "react";
+
+import { SelectBadge } from "@/components/atoms/select/SelectBadge";
+import { Banner } from "@/components/atoms/select/SelectBanner";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { SelectTrigger } from "./SelectTrigger";
-import { SelectList } from "./SelectList";
-import { SelectItem } from "./SelectItem";
+
 import { SelectLabel } from "../../atoms/select/SelectLabel";
-import { SelectBadge } from "@/components/atoms/select/SelectBadge";
+
 import { SelectContext } from "./context";
-import { Banner } from "@/components/atoms/select/SelectBanner";
+import { SelectItem } from "./SelectItem";
+import { SelectList } from "./SelectList";
+import { SelectTrigger } from "./SelectTrigger";
+
 
 export const Select = ({
   children,

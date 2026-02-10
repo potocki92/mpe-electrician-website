@@ -1,7 +1,7 @@
 "use client";
 
-import { Section } from "@/components/section";
 import { AboutCard } from "@/components/about/molecules";
+import { Section } from "@/components/section";
 import { ABOUT_CONTENT } from "@/constants/about";
 import { useScrollReveal } from "@/hooks/scroll/useScrollReveal";
 

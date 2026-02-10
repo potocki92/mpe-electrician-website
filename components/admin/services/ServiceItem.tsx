@@ -1,9 +1,11 @@
 "use client";
-import { useState } from "react";
 import { Edit2, Trash2, EyeOff, Eye } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useState } from "react";
+
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Service } from "@/types/types";
+
 import { ServiceForm } from "./ServiceForm";
 
 interface ServiceItemProps {

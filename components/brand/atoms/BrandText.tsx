@@ -1,3 +1,4 @@
+"use client"
 export const BrandText = () => (
   <div className="flex flex-col justify-center leading-none tracking-tight">
     <span className="text-[10px] font-bold uppercase text-muted-foreground/90">

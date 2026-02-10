@@ -1,3 +1,4 @@
+"use client"
 interface FooterLayoutProps {
   brand: React.ReactNode;
   contact: React.ReactNode;

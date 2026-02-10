@@ -1,5 +1,4 @@
 "use client";
-
 import { useNavbar } from "./useNavbar";
 
 export const useNavbarActions = () => {

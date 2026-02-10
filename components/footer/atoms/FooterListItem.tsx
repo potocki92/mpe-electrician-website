@@ -1,3 +1,4 @@
+"use client"
 interface FooterListItemProps {
   children: React.ReactNode;
 }

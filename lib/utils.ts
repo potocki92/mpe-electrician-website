@@ -1,7 +1,8 @@
-import { COMPLEX, ContactStep } from "@/constants/contact";
-import { Lead, Service, ServiceType } from "@/types/types";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+
+import { Lead, Service, ServiceType, StepConfig } from "@/types/types";
+
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -22,7 +23,7 @@ export function formatDate(dateString: string) {
   });
 }
 
-export const trackContactStep = (step: ContactStep) => {
+export const trackContactStep = (step: StepConfig) => {
   if (typeof window === "undefined") return;
 
   window.dataLayer?.push({

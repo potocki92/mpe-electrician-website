@@ -1,5 +1,6 @@
 "use client";
 import { useContext } from "react";
+
 import { NavbarContext } from "@/context/NavbarContext";
 
 export const useNavbar = () => {

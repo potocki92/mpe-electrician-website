@@ -1,6 +1,7 @@
 "use client";
 
 import { HERO_STATS } from "@/constants/hero";
+
 import { HeroStatItem } from "../molecules/HeroStatItem";
 
 export function HeroStats() {

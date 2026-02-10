@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Calendar, X } from "lucide-react";
+import { useState } from "react";
 
 export function AvailabilityBar() {
   const [isVisible, setIsVisible] = useState(true);

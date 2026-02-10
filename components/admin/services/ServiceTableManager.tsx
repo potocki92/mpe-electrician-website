@@ -1,18 +1,21 @@
 "use client";
 
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
-import { Service } from "@/types/types";
-import { ServiceForm } from "./ServiceForm";
-import { getServiceColumns } from "./ServiceTableConfig";
+import { useState } from "react";
+
+import { DataTable } from "@/components/dataTables";
+import { Button } from "@/components/ui/button";
 import {
   createService,
   deleteService,
   toggleServiceStatus,
   updateService,
 } from "@/lib/supabase/services-queries";
-import { DataTable } from "@/components/dataTables";
+import { Service } from "@/types/types";
+
+import { ServiceForm } from "./ServiceForm";
+import { getServiceColumns } from "./ServiceTableConfig";
+
 
 interface ServiceManagerProps {
   services: Service[];

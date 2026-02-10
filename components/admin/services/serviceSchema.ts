@@ -1,5 +1,6 @@
-import { UNITS_ARRAY } from "@/types/types";
 import * as z from "zod";
+
+import { UNITS_ARRAY } from "@/types/types";
 
 export const serviceSchema = z.object({
   title: z.string().min(3, "Tytuł musi mieć min. 3 znaki"),

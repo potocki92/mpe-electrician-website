@@ -1,3 +1,5 @@
+"use client"
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -5,7 +7,6 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Lead } from "@/types/types";
 
 interface LeadEditDialogProps {

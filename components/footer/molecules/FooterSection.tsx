@@ -1,3 +1,4 @@
+"use client"
 interface FooterSectionProps {
   title: string;
   children: React.ReactNode;

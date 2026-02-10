@@ -1,5 +1,7 @@
-import { Button } from "@/components/ui/button";
+"use client";
 import { Send } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 
 export const ContactButton = ({ isSubmitting }: { isSubmitting: boolean }) => {
   return (

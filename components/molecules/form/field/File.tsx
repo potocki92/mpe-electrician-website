@@ -1,8 +1,10 @@
 "use client";
 import { useFormContext, Controller } from "react-hook-form";
-import { FieldWrapper } from "./Wrapper";
-import { CommonFieldProps } from "@/types/types";
+
 import { BaseFile } from "@/components/atoms/form/BaseFile";
+import { CommonFieldProps } from "@/types/types";
+
+import { FieldWrapper } from "./Wrapper";
 
 export const FileField = ({ name, label, hint }: CommonFieldProps) => {
   const { control } = useFormContext();

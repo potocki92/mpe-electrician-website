@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useState, ReactNode, useCallback } from "react";
+
 import { useScrollPosition } from "@/hooks/scroll/useScrollPosition";
 
 type NavbarContextType = {

@@ -1,13 +1,15 @@
-// components/leads/LeadTableConfig.tsx
-import { ColumnDef, Lead } from "@/types/types";
-import { LeadBadge } from "./LeadBadge";
+"use client"
+
 import { Trash2, Paperclip, User, Edit2 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { ColumnDef, Lead } from "@/types/types";
+
+import { LeadBadge } from "./LeadBadge";
 
 export const getLeadColumns = (
   onStatusChange: (id: string, status: string) => void,
-  isArchivedView: boolean,
 ): ColumnDef<Lead>[] => [
   {
     header: "Klient",

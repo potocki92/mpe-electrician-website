@@ -1,12 +1,15 @@
-import { ColumnDef, Service } from "@/types/types";
+"use client";
 import {
   ServicesExpandedDetails,
   ServicesSelectButton,
   ServicesPrice,
   ServiceTitle,
 } from "@/components/services";
-import { DataTable } from "../dataTables";
 import { useServiceSelection } from "@/hooks/service/useServiceSelection";
+import { ColumnDef, Service } from "@/types/types";
+
+import { DataTable } from "../dataTables";
+
 
 interface ServicesDesktopTableProps {
   services: Service[];

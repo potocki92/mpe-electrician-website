@@ -1,7 +1,8 @@
-// atoms/drawer/DrawerContent.tsx
-import * as Drawer from "vaul";
+"use client"
+
 import clsx from "clsx";
 import React from "react";
+import * as Drawer from "vaul";
 
 export const DrawerContent = ({
   className,

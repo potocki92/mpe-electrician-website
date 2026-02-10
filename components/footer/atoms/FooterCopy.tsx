@@ -1,3 +1,4 @@
+"use client"
 export const FooterCopy = () => {
   const currentYear = new Date().getFullYear();
   return (

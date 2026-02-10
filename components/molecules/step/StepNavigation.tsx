@@ -1,10 +1,11 @@
 "use client";
+import { Clock, PhoneOff, Send, ShieldCheck } from "lucide-react";
 import { memo } from "react";
 import { useFormContext } from "react-hook-form";
-import { Clock, PhoneOff, Send, ShieldCheck } from "lucide-react";
+
 import { StepButton } from "@/components/atoms/step/Button";
-import { useStepContext } from "@/context/StepContext";
 import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
+import { useStepContext } from "@/context/StepContext";
 
 export const StepNavigation = memo(() => {
   const { step, totalSteps, nextStep, prevStep } = useStepContext();

@@ -1,3 +1,4 @@
+"use client"
 import { Brand } from "@/components/brand/molecules/Brand";
 
 export const FooterBrandInfo = () => (

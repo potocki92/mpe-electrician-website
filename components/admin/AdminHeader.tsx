@@ -1,7 +1,9 @@
 "use client";
+import { Unlock, LogOut, Home } from "lucide-react";
 import Link from "next/link";
-import { Unlock, ArrowLeft, LogOut, Home } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
+
 import { Brand } from "../brand/molecules/Brand";
 
 interface AdminHeaderProps {
@@ -17,7 +19,7 @@ export function AdminHeader({ onLogout }: AdminHeaderProps) {
           <div className="shrink-0 scale-90 sm:scale-100 origin-left">
             <Brand />
           </div>
-          <div className="hidden xs:block h-8 w-[1px] bg-white/10 mx-1" />
+          <div className="hidden xs:block h-8 w-px bg-white/10 mx-1" />
           <h1 className="text-sm sm:text-lg font-bold text-foreground flex items-center gap-2 truncate">
             <Unlock className="w-4 h-4 text-primary shrink-0" />
             <span className="hidden sm:inline">Panel Administracyjny</span>

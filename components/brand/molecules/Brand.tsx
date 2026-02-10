@@ -1,5 +1,6 @@
-import { cn } from "@/lib/utils";
+"use client"
 import { BrandLogo, BrandSeparator, BrandText } from "@/components/brand/atoms";
+import { cn } from "@/lib/utils";
 
 interface BrandProps {
   className?: string;

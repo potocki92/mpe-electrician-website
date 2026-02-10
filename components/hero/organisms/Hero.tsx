@@ -1,9 +1,10 @@
 "use client";
 
-import { Section } from "@/components/section/Section";
 import { HeroBackground, HeroCanvas } from "@/components/hero/atoms";
-import { HeroStats } from "./HeroStats";
 import { HeroContent } from "@/components/hero/molecules";
+import { Section } from "@/components/section/Section";
+
+import { HeroStats } from "./HeroStats";
 
 export const Hero = () => {
   return (

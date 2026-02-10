@@ -1,4 +1,5 @@
 import { Lead } from "@/types/types";
+
 import { EMAIL_CONFIG } from "../constants";
 
 export const getClientEmailHtml = (lead: Lead, serviceNames: string[]) => {

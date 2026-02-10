@@ -1,5 +1,8 @@
-import { cn } from "@/lib/utils";
+"use client";
+
 import { Phone } from "lucide-react";
+
+import { cn } from "@/lib/utils";
 
 const PHONE_NUMBER = process.env.NEXT_PUBLIC_CONTACT_TELEPHONE_NUMBER || "";
 

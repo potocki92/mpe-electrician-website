@@ -1,3 +1,4 @@
+"use client"
 interface TableEmptyStateProps {
   colSpan: number;
 }

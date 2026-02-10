@@ -1,6 +1,8 @@
-import { FormFieldProps, RawStepConfig } from "@/types/types";
-import { Form } from "@/components/molecules/form";
+"use client";
+
 import { Fieldset } from "@/components/atoms/form/Fieldset";
+import { Form } from "@/components/molecules/form";
+import { FormFieldProps, RawStepConfig } from "@/types/types";
 
 interface ContactStepProps {
   config: RawStepConfig;

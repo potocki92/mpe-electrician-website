@@ -1,4 +1,6 @@
+"use client";
 import { FieldError } from "react-hook-form";
+
 import { ErrorIcon } from "@/components/atoms/form/ErrorIcon";
 import { ErrorText } from "@/components/atoms/form/ErrorText";
 import { cn } from "@/lib/utils";

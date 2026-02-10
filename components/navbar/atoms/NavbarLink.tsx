@@ -1,3 +1,4 @@
+"use client";
 import { cn } from "@/lib/utils";
 import { NavbarLinkProps } from "@/types/types";
 

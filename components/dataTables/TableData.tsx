@@ -1,3 +1,4 @@
+"use client"
 interface DataTableTableProps {
   children: React.ReactNode;
 }

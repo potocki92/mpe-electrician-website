@@ -1,3 +1,4 @@
+"use client";
 import { Description } from "@/components/atoms/form/Description";
 import { Title } from "@/components/atoms/form/Title";
 

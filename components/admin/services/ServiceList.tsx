@@ -1,5 +1,6 @@
 "use client";
 import { Service } from "@/types/types";
+
 import { ServiceItem } from "./ServiceItem";
 
 interface ServiceListProps {

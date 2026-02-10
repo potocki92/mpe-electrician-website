@@ -1,6 +1,8 @@
-import { cn } from "@/lib/utils";
-import { useSelectContext } from "./context";
+"use client";
 import { CheckIcon } from "@/components/atoms/select/CheckIcon";
+import { cn } from "@/lib/utils";
+
+import { useSelectContext } from "./context";
 
 type ItemProps = {
   id: string;

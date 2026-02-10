@@ -1,8 +1,10 @@
 "use client";
 import { useFormContext } from "react-hook-form";
-import { FieldWrapper } from "./Wrapper";
+
+import { BaseArea } from "@/components/atoms/form/BaseArea";
 import { CommonFieldProps } from "@/types/types";
-import { FormTextarea } from "@/components/atoms/form/BaseArea";
+
+import { FieldWrapper } from "./Wrapper";
 
 export const AreaField = ({
   name,
@@ -13,7 +15,7 @@ export const AreaField = ({
   const { register } = useFormContext();
   return (
     <FieldWrapper name={name} label={label} hint={hint}>
-      <FormTextarea {...register(name)} {...props} id={name} />
+      <BaseArea {...register(name)} {...props} id={name} />
     </FieldWrapper>
   );
 };

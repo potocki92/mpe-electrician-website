@@ -1,3 +1,4 @@
+"use client";
 interface SectionBodyProps {
   children: React.ReactNode;
   className?: string;

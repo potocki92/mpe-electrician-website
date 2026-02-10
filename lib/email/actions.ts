@@ -1,6 +1,7 @@
-import { resend } from "./resend";
-import { Lead, Service } from "@/types/types";
+import { Lead } from "@/types/types";
+
 import { EMAIL_CONFIG } from "./constants";
+import { resend } from "./resend";
 import { getAdminEmailHtml } from "./templates/AdminTemplate";
 import { getClientEmailHtml } from "./templates/ClientTemplate";
 

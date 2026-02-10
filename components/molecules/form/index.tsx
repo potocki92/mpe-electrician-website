@@ -1,9 +1,10 @@
 "use client";
 import React from "react";
 import { FieldValues, FormProvider, UseFormReturn } from "react-hook-form";
-import { FormHeader } from "./FormHeader";
-import { FormBody } from "./FormBody";
+
 import { FormField } from "./field";
+import { FormBody } from "./FormBody";
+import { FormHeader } from "./FormHeader";
 
 interface FormProps<T extends FieldValues> {
   form: UseFormReturn<T>;

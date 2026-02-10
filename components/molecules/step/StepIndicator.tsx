@@ -1,4 +1,4 @@
-import { ProgressSegment } from "@/components/atoms/step/ProgressSegment";
+"use client";
 import { useStepContext } from "@/context/StepContext";
 
 export const StepIndicator = ({ className = "" }) => {

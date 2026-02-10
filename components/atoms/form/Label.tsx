@@ -1,3 +1,4 @@
+"use client";
 import { LabelHTMLAttributes, ReactNode } from "react";
 
 interface LabelProps extends LabelHTMLAttributes<HTMLLabelElement> {

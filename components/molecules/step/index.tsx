@@ -1,10 +1,11 @@
 "use client";
 import { StepButton } from "@/components/atoms/step/Button";
-import { StepNavigation } from "./StepNavigation";
-import { StepIndicator } from "./StepIndicator";
-import { StepContent } from "./StepContent";
-import { StepTransition } from "./StepTransition";
 import { StepContext } from "@/context/StepContext";
+
+import { StepContent } from "./StepContent";
+import { StepIndicator } from "./StepIndicator";
+import { StepNavigation } from "./StepNavigation";
+import { StepTransition } from "./StepTransition";
 
 type StepRootProps<E extends React.ElementType> = {
   as?: E;

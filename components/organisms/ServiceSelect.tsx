@@ -1,11 +1,13 @@
 "use client";
 
+import { Layers, Sparkles } from "lucide-react";
 import { Controller, useFormContext } from "react-hook-form";
+
 import { Select } from "@/components/molecules/select";
+import { useContactServiceLogic } from "@/hooks/contact";
 import { CommonFieldProps } from "@/types/types";
 import { ServiceType } from "@/types/types";
-import { Layers, Sparkles } from "lucide-react";
-import { useContactServiceLogic } from "@/hooks/contact";
+
 import { FieldWrapper } from "../molecules/form/field/Wrapper";
 
 export const ServiceSelect = ({

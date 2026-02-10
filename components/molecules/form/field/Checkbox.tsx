@@ -1,14 +1,17 @@
 "use client";
+
 import { useFormContext } from "react-hook-form";
-import { Checkbox } from "@/components/atoms/form/Checkbox";
-import { FieldWrapper } from "./Wrapper";
+
+import { BaseCheckbox } from "@/components/atoms/form/BaseCheckbox";
 import { CommonFieldProps } from "@/types/types";
+
+import { FieldWrapper } from "./Wrapper";
 
 export const CheckboxField = ({ name, label, hint }: CommonFieldProps) => {
   const { register } = useFormContext();
   return (
     <FieldWrapper name={name} label={label} hint={hint} isCheckbox={true}>
-      <Checkbox {...register(name)} id={name} />
+      <BaseCheckbox {...register(name)} id={name} />
     </FieldWrapper>
   );
 };

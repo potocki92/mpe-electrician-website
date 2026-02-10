@@ -1,3 +1,4 @@
+"use client";
 type SerivcePriceProps = {
   from: number;
   to?: number | null;

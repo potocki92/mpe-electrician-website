@@ -1,3 +1,4 @@
+"use client";
 import { X, FileText } from "lucide-react";
 
 interface FilePreviewProps {

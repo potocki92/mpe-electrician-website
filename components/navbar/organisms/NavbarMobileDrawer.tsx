@@ -1,8 +1,9 @@
-import { NAVBAR_LINKS } from "@/constants/navbar";
+"use client";
 import {
   NavbarContactButton,
   NavbarMobileLink,
 } from "@/components/navbar/molecules";
+import { NAVBAR_LINKS } from "@/constants/navbar";
 
 export const NavbarMobileDrawer = () => {
   return (

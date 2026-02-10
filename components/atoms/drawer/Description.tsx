@@ -1,7 +1,8 @@
-// DrawerDescription.tsx
-import { Drawer } from "vaul";
-import React from "react";
+"use client"
+
 import clsx from "clsx";
+import React from "react";
+import { Drawer } from "vaul";
 
 type DrawerDescriptionProps = React.ComponentProps<typeof Drawer.Description>;
 

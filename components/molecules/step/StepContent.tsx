@@ -1,5 +1,7 @@
-import { cn } from "@/lib/utils";
+"use client";
 import { HTMLAttributes, ReactNode } from "react";
+
+import { cn } from "@/lib/utils";
 
 interface StepContentProps extends HTMLAttributes<HTMLElement> {
   children: ReactNode;

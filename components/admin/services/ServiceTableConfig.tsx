@@ -1,7 +1,8 @@
-import { ColumnDef, Service } from "@/types/types";
+import { Edit2, Trash2, EyeOff, Eye, ChevronDown, ChevronRight } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Edit2, Trash2, EyeOff, Eye, ChevronDown, ChevronRight } from "lucide-react";
+import { ColumnDef, Service } from "@/types/types";
 
 export const getServiceColumns = (
   onEdit: (service: Service) => void,

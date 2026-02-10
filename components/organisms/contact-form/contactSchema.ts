@@ -1,4 +1,3 @@
-import { hasSubscribers } from "diagnostics_channel";
 import { z } from "zod";
 
 const ClientTypeEnum = z.enum(["private", "business"]);

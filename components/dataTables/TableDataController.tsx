@@ -1,7 +1,10 @@
+"use client"
 import { useState } from "react";
+
 import { ColumnDef } from "@/types/types";
-import { TableRow } from "./TableRow";
+
 import { TableEmptyState } from "./TableEmptyState";
+import { TableRow } from "./TableRow";
 
 interface DataTableControllerProps<T> {
   data: T[];

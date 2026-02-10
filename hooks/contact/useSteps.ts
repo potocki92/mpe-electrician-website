@@ -1,7 +1,9 @@
-import { Steps } from "@/constants/contact";
-import { ContactFormData, StepConfig } from "@/types/types";
+"use client";
 import { useState } from "react";
 import { UseFormTrigger } from "react-hook-form";
+
+import { Steps } from "@/constants/contact";
+import { ContactFormData, StepConfig } from "@/types/types";
 
 export const useSteps = (
   trigger: UseFormTrigger<ContactFormData>,

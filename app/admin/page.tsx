@@ -1,13 +1,14 @@
 "use client";
 
+import { RefreshCw, Settings, Users } from "lucide-react";
 import { useState, useCallback, useEffect } from "react";
+
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { AdminTabs } from "@/components/admin/AdminTabs";
-import { LeadList } from "@/components/admin/leads/LeadList";
 import { LeadEditDialog } from "@/components/admin/leads/LeadEditDialog";
+import { LeadList } from "@/components/admin/leads/LeadList";
 import { LoginForm } from "@/components/admin/LoginForm";
 import { ServiceManager } from "@/components/admin/services/ServiceTableManager";
-import { RefreshCw, Settings, Users } from "lucide-react";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import {
   deleteLead,
@@ -24,14 +25,7 @@ export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<AdminTabId>("leads");
   const [editingLead, setEditingLead] = useState<Lead | null>(null);
 
-  const handleDeleteLead = async (id: string) => {
-    try {
-      await deleteLead(id);
-      await refreshData();
-    } catch (err) {
-      alert("Nie udało się usunąć zgłoszenia.");
-    }
-  };
+  // 1. Definicja refreshData przy użyciu useCallback
   const refreshData = useCallback(async () => {
     if (!user) return;
     const [l, s] = await Promise.all([getLeads(), getAdminServices()]);
@@ -40,12 +34,45 @@ export default function AdminPage() {
   }, [user]);
 
   useEffect(() => {
-    refreshData();
-  }, [refreshData]);
+    // Jeśli nie ma użytkownika, nic nie rób
+    if (!user) return;
+
+    let isMounted = true; // Flaga zapobiegająca wyciekom pamięci
+
+    async function loadInitialData() {
+      try {
+        const [l, s] = await Promise.all([getLeads(), getAdminServices()]);
+
+        if (isMounted) {
+          setLeads(l || []);
+          setServices(s || []);
+        }
+      } catch (err) {
+        console.error("Błąd ładowania danych:", err);
+      }
+    }
+
+    loadInitialData();
+
+    return () => {
+      isMounted = false; // Cleanup
+    };
+  }, [user]);
+
+  const handleDeleteLead = async (id: string) => {
+    if (!confirm("Czy na pewno chcesz usunąć to zgłoszenie?")) return;
+    try {
+      await deleteLead(id);
+      await refreshData(); // Odśwież listę po usunięciu
+    } catch (err) {
+      alert("Nie udało się usunąć zgłoszenia.");
+    }
+  };
 
   const newLeadsCount = leads.filter(
     (l) => l.status === "new" || l.status === "pending",
   ).length;
+
   const tabs: TabConfig<AdminTabId>[] = [
     {
       id: "leads",
@@ -94,12 +121,12 @@ export default function AdminPage() {
                 setEditingLead(lead);
                 if (lead.status === "new" || lead.status === "pending") {
                   await updateLeadStatus(lead.id, "processing");
-                  refreshData();
+                  await refreshData(); // Teraz refreshData zadziała poprawnie
                 }
               }}
               onStatusChange={async (id, s) => {
                 await updateLeadStatus(id, s);
-                refreshData();
+                await refreshData();
               }}
               onDelete={handleDeleteLead}
             />

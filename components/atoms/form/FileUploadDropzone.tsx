@@ -1,3 +1,4 @@
+"use client";
 import { Upload } from "lucide-react";
 
 interface DropzoneProps {
