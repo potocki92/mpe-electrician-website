@@ -1,11 +1,11 @@
 "use client";
 
-import { Drawer } from "vaul";
-
-import { DrawerDescription } from "@/components/atoms/drawer/Description";
-import { DrawerHandle } from "@/components/atoms/drawer/Handle";
-import { DrawerTitle } from "@/components/atoms/drawer/Title";
-import { DrawerContent, DrawerHeader } from "@/components/molecules/drawer";
+import { Drawer } from "@/components/atoms/drawer";
+import {
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+} from "@/components/molecules/drawer";
 import { ContactForm } from "@/components/organisms/contact-form/Contact";
 
 interface ContactDrawerProps {
@@ -15,19 +15,21 @@ interface ContactDrawerProps {
 
 export const ContactDrawer = ({ open, onOpenChange }: ContactDrawerProps) => {
   return (
-    <Drawer.Root open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="max-h-[96vh]">
-        <DrawerHandle />
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent>
+        <Drawer.Handle />
         <DrawerHeader>
-          <DrawerTitle>Kontakt</DrawerTitle>
-          <DrawerDescription>Zostaw dane – oddzwonimy</DrawerDescription>
+          <Drawer.Title>Kontakt</Drawer.Title>
+          <Drawer.Description>Zostaw dane – oddzwonimy</Drawer.Description>
         </DrawerHeader>
-        
-        {/* Kontener formularza */}
-        <div className="flex-1 overflow-y-auto px-6 mt-6">
+
+        <div className="flex-1 overflow-y-auto px-6 py-4 min-h-0">
           <ContactForm onSuccessClose={() => onOpenChange(false)} />
         </div>
+        <DrawerFooter>
+           <Drawer.Close /> 
+        </DrawerFooter>
       </DrawerContent>
-    </Drawer.Root>
+    </Drawer>
   );
 };

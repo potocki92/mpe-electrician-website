@@ -65,7 +65,7 @@ export const ContactForm = ({ onSuccessClose }: ContactFormProps) => {
         isOpen={showModal}
         onClose={() => setShowModal(false)}
       />
-      <div className="flex flex-col h-full pb-6">
+      <div className="flex flex-col min-h-full">
         <Step {...stepControls}>
           <Step.Indicator className="mb-6" />
           <Form

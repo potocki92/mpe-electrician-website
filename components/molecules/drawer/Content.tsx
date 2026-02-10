@@ -1,8 +1,10 @@
-"use client"
+"use client";
 
 import clsx from "clsx";
 import React from "react";
 import * as Drawer from "vaul";
+
+import { DrawerOverlay } from "@/components/atoms/drawer/Overlay";
 
 export const DrawerContent = ({
   className,
@@ -10,11 +12,11 @@ export const DrawerContent = ({
   ...props
 }: React.ComponentProps<typeof Drawer.Content>) => (
   <Drawer.Portal>
-    <Drawer.Overlay />
+    <DrawerOverlay />
     <Drawer.Content
       className={clsx(
-        "fixed bottom-0 left-0 right-0 z-50 flex flex-col focus:outline-none",
-        "bg-card text-foreground",
+        "fixed inset-x-0 top-0 left-0 right-0 z-50 flex flex-col outline-none",
+        "bg-card text-foreground rounded-t-[20px] h-dvh",
         className,
       )}
       {...props}
