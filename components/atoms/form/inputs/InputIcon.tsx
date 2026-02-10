@@ -1,6 +1,12 @@
 "use client";
 import { LucideIcon } from "lucide-react";
 
+/**
+ * InputIcon
+ *
+ * Decorative icon rendered inside input fields.
+ * Used purely for visual enhancement.
+ */
 export const InputIcon = ({ icon: Icon }: { icon: LucideIcon }) => (
   <Icon
     size={18}
