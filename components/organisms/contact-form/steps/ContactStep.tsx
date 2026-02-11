@@ -1,22 +1,37 @@
 "use client";
+import { FieldErrors, UseFormRegister } from "react-hook-form";
 
 import { FormFieldset } from "@/components/atoms/form/layout";
 import { Form } from "@/components/molecules/form";
-import { FormFieldProps, RawStepConfig } from "@/types/types";
+import { ContactFormData, FormFieldConfig } from "@/types/types";
 
-interface ContactStepProps {
-  config: RawStepConfig;
+export interface ContactStepProps {
+  legend?: string;
+  title?: string;
+  description?: string;
+  fields: readonly FormFieldConfig[];
+  register: UseFormRegister<ContactFormData>;
+  errors?: FieldErrors<ContactFormData>;
 }
 
-export const ContactStep = ({ config }: ContactStepProps) => {
+export const ContactStep = ({
+  legend,
+  title,
+  description,
+  fields,
+  register,
+  errors,
+}: ContactStepProps) => {
   return (
-    <FormFieldset legend={config.legend}>
-      <Form.Header title={config.title} description={config.description} />
+    <FormFieldset legend={legend}>
+      <Form.Header title={title} description={description} />
       <Form.Body>
-        {config.fields.map((field) => (
+        {fields.map((field) => (
           <Form.Field
             key={field.id}
-            {...(field as unknown as FormFieldProps)}
+            field={field}
+            register={register}
+            errors={errors}
           />
         ))}
       </Form.Body>

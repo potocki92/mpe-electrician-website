@@ -23,11 +23,12 @@ export const useContactForm = ({
   const form = useForm<ContactFormData>({
     resolver: zodResolver(ContactFormSchema),
     mode: "onChange",
-    shouldUnregister: false,
+    shouldUnregister: true,
     defaultValues: {
       services: [],
       privacyPolicy: true,
       clientType: "private",
+      preferredDate: null,
     },
   });
 

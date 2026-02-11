@@ -1,7 +1,8 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import z, { ZodObject } from "zod";
 
-import { Lead, Service, ServiceType, StepConfig } from "@/types/types";
+import { buildZodSchema, ContactFormData, FormFieldConfig, Lead, RawStepConfig, Service, ServiceType, StepConfig } from "@/types/types";
 
 
 export function cn(...inputs: ClassValue[]) {
@@ -74,4 +75,46 @@ export function detectServiceCollision(
     hasCollision: conflictingPackages.length > 0,
     conflictingIds: conflictingPackages,
   };
+}
+
+export const shouldRenderField = (
+  field: FormFieldConfig,
+  values: Partial<ContactFormData>
+): boolean => {
+  if (!field.dependsOn?.length) return true;
+
+  return field.dependsOn.every((cond) => {
+    const currentValue = values[cond.field];
+
+    switch (cond.operator) {
+      case "equals":
+        return currentValue === cond.value;
+      case "notEquals":
+        return currentValue !== cond.value;
+      case "includes":
+        return Array.isArray(currentValue)
+          ? currentValue.includes(cond.value)
+          : false;
+      case "exists":
+        return Boolean(currentValue);
+      default:
+        return true;
+    }
+  });
+}
+
+export const getStepSchema = (
+  step: RawStepConfig
+) => {
+  return buildZodSchema(step.fields);
+}
+
+export const pickStepSchema = <
+  T extends ZodObject<any>
+>(schema: T, fields: readonly (keyof z.infer<T>)[]) => {
+  return schema.pick(
+    Object.fromEntries(
+      fields.map((f) => [f, true])
+    ) as Record<string, true>
+  );
 }

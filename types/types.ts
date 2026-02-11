@@ -1,7 +1,7 @@
 import { LucideIcon } from "lucide-react";
-import { ReactNode } from "react";
+import { ReactNode, ComponentType, MouseEventHandler } from "react";
 import { FieldErrors, UseFormRegister, FieldValues } from "react-hook-form";
-import z from "zod";
+import z, { ZodTypeAny } from "zod";
 
 import { CalendarField } from "@/components/molecules/form/field/Calendar";
 import { CheckboxField } from "@/components/molecules/form/field/Checkbox";
@@ -22,6 +22,11 @@ export type LeadStatus =
   | "archived"
   | "rejected";
 
+export type SubmitStatus = "idle" | "success" | "error";
+export type NavigationVariants = "desktop" | "mobile";
+export type AdminTabId = "leads" | "services";
+export type GridSpan = "full" | "half";
+
 export interface Lead {
   id: string;
   name: string;
@@ -41,14 +46,14 @@ export interface LeadItemProps {
   onStatusChange: (id: string, status: LeadStatus) => void;
 }
 
-export type FieldOption = {
+export interface FieldOption {
   label: string;
   value: string;
   icon?: string;
   description?: string;
-};
+}
 
-export const FieldComponents: Record<FieldType, React.ComponentType<any>> = {
+export const FieldComponents: FieldComponentMap = {
   input: InputField,
   textarea: AreaField,
   calendar: CalendarField,
@@ -60,20 +65,17 @@ export const FieldComponents: Record<FieldType, React.ComponentType<any>> = {
   geo: GeoField,
   "service-select": ServiceSelect,
 };
-export interface FormFieldProps extends CommonFieldProps {
-  type: FieldType;
-  id?: string;
-  autoComplete?: string;
-}
+
 export type CommonFieldProps = {
+  id: string;
   name: string;
-  label?: string | React.ReactNode;
-  hint?: string | React.ReactNode;
+  label?: ReactNode;
+  hint?: ReactNode;
   placeholder?: string;
   options?: readonly FieldOption[];
   className?: string;
 };
-// 1. Definiujesz tablicę jako stałą (z "as const")
+
 export const CONTROLLED_FIELDS = [
   "chips",
   "file",
@@ -81,8 +83,6 @@ export const CONTROLLED_FIELDS = [
   "service-select",
 ] as const;
 
-// 2. Automatycznie tworzysz typ na podstawie wartości w tablicy
-// To sprawi, że ControlledFieldType będzie dokładnie unią: "chips" | "file" | ...
 export type ControlledFieldType = (typeof CONTROLLED_FIELDS)[number];
 
 export type UncontrolledFieldType =
@@ -96,26 +96,30 @@ export type UncontrolledFieldType =
 export type FieldType = ControlledFieldType | UncontrolledFieldType;
 
 export type ContactFormData = z.infer<typeof ContactFormSchema>;
-export interface FormFieldConfig extends CommonFieldProps {
-  readonly id: string;
-  readonly type: FieldType;
-  readonly name: keyof ContactFormData;
-}
+// export interface FormFieldConfig extends CommonFieldProps {
+//   readonly id: string;
+//   readonly type: FieldType;
+//   readonly name: keyof ContactFormData;
+// }
 export interface RawStepConfig {
-  readonly id: number;
-  readonly title: string;
-  readonly description: string;
-  readonly legend: string;
-  readonly fields: readonly FormFieldConfig[];
-  readonly ui: {
-    readonly submitLabel?: string;
-    readonly nextLabel?: string;
+  id: number;
+  title: string;
+  description: string;
+  legend: string;
+  fields: readonly FormFieldConfig[];
+  ui: {
+    submitLabel?: string;
+    nextLabel?: string;
   };
 }
 export interface StepConfig {
   step: number;
   fields: (keyof ContactFormData)[];
-  component: () => React.ReactNode;
+  component: (props: {
+    register: UseFormRegister<ContactFormData>;
+    errors?: FieldErrors<ContactFormData>;
+  }) => ReactNode;
+
   ui: {
     title: string;
     subtitle: string;
@@ -130,9 +134,15 @@ export interface BaseFormProps<T extends FieldValues = ContactFormData> {
 }
 
 export type ContactRegisterFormProps = BaseFormProps<ContactFormData>;
-
-export type AdminTabId = "leads" | "services";
-
+export type FieldComponenProps<T> = T & {
+  register: UseFormRegister<ContactFormData>;
+  errors?: FieldErrors<ContactFormData>;
+};
+export type FieldComponentMap = {
+  [K in FormFieldConfig["type"]]: ComponentType<
+    FieldComponenProps<Extract<FormFieldConfig, { type: K }>>
+  >;
+};
 export interface TabConfig<T extends string = string> {
   id: T;
   label: string;
@@ -141,7 +151,7 @@ export interface TabConfig<T extends string = string> {
 }
 
 export interface AdminTabsProps<T extends string = string> {
-  tabs: TabConfig<T>[];
+  tabs: readonly TabConfig<T>[];
   activeTab: T;
   setActiveTab: (id: T) => void;
 }
@@ -162,8 +172,6 @@ export enum ServiceType {
   COMPLEX = "complex",
 }
 
-export type SubmitStatus = "idle" | "success" | "error";
-
 export interface Service {
   id: string;
   title: string;
@@ -181,40 +189,34 @@ export interface Service {
   replaces?: string[]; // opcjonalne
 }
 
-export type NavigationVariants = "desktop" | "mobile";
 export interface NavbarLinkProps {
   href: string;
   label: string;
   variant?: NavigationVariants;
   className?: string;
-  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
 }
 
 export interface ContactServiceSelectProps {
-  services: Service[];
-  selectedServices: string[];
+  services: readonly Service[];
+  selectedServices: readonly string[];
   toggleService: (title: string) => void;
   errors: FieldErrors<ContactFormData>;
 }
 
-export type ColumnDef<T> = {
+export interface ColumnDef<T> {
   header: ReactNode;
   accessorKey?: keyof T;
-  render?: (item: T, isExpanded?: boolean) => React.ReactNode;
+  render?: (item: T, isExpanded?: boolean) => ReactNode;
   className?: string;
   cellClassName?: string;
-};
+}
 
 export type SectionHeaderContent = {
   badge: string;
   title: string;
   highlightedWord: string;
   description: string;
-};
-
-export type FileUploadProps = {
-  value?: File;
-  onChange: (file: File | null) => void;
 };
 
 export interface StepContextType {
@@ -224,11 +226,132 @@ export interface StepContextType {
   prevStep: () => void;
 }
 
-export type GridSpan = "full" | "half";
+export interface FileUploadProps {
+  value?: File;
+  onChange: (file: File | null) => void;
+}
 export interface FieldConfig<T> {
   id: keyof T;
   label: string;
-  register: string;
+  register: keyof T;
   placeholder?: string;
-  type: string;
+  type: FieldType;
+}
+
+export interface BaseField<
+  TType extends FieldType,
+  TValue,
+> extends CommonFieldProps {
+  readonly id: string;
+  readonly type: TType;
+  readonly name: keyof ContactFormData;
+  readonly defaultValue?: TValue;
+  readonly required?: boolean;
+  readonly dependsOn?: readonly FieldCondition[];
+}
+export interface InputFieldConfig extends BaseField<
+  "input" | "textarea",
+  string
+> {
+  autoComplete?: string;
+}
+export interface CheckboxFieldConfig extends BaseField<"checkbox", boolean> {}
+export interface SelectFieldConfig extends BaseField<
+  "select" | "radio",
+  string
+> {
+  options: readonly FieldOption[];
+}
+export interface ChipsFieldConfig extends BaseField<"chips", string[]> {
+  options: readonly FieldOption[];
+}
+export interface FileFieldConfig extends BaseField<"file", File | null> {
+  accept?: string;
+}
+export interface CalendarFieldConfig extends BaseField<"calendar", string> {
+  minDate?: string;
+  maxDate?: string;
+}
+export interface GeoFieldConfig extends BaseField<"geo", string> {}
+export interface ServiceSelectFieldConfig extends BaseField<
+  "service-select",
+  string[]
+> {}
+export type FormFieldConfig =
+  | InputFieldConfig
+  | CheckboxFieldConfig
+  | SelectFieldConfig
+  | ChipsFieldConfig
+  | FileFieldConfig
+  | CalendarFieldConfig
+  | GeoFieldConfig
+  | ServiceSelectFieldConfig;
+
+export type ConditionOperator = "equals" | "notEquals" | "includes" | "exists";
+export interface FieldCondition {
+  field: keyof ContactFormData;
+  operator: ConditionOperator;
+  value?: unknown;
+}
+export const fieldToZod = (field: FormFieldConfig): ZodTypeAny => {
+  let schema: ZodTypeAny;
+
+  switch (field.type) {
+    case "input":
+    case "textarea":
+    case "geo":
+      schema = z.string();
+      break;
+
+    case "checkbox":
+      schema = z.boolean();
+      break;
+
+    case "select":
+    case "radio":
+      schema = z.string();
+      break;
+
+    case "chips":
+    case "service-select":
+      schema = z.array(z.string());
+      break;
+
+    case "calendar":
+      schema = z.string();
+      break;
+
+    case "file":
+      schema = z.instanceof(File).nullable();
+      break;
+
+    default:
+      schema = z.any();
+  }
+
+  if (field.required) {
+    schema = schema.refine((v) => v !== undefined && v !== null && v !== "", {
+      message: "Pole wymagane",
+    });
+  } else {
+    schema = schema.optional();
+  }
+
+  return schema;
+};
+
+export const buildZodSchema = (fields: readonly FormFieldConfig[]) => {
+  const shape: Record<string, ZodTypeAny> = {};
+
+  fields.forEach((field) => {
+    shape[field.name as string] = fieldToZod(field);
+  });
+
+  return z.object(shape);
+};
+
+export enum Steps {
+  SERVICES = 1,
+  DETAILS = 2,
+  CONTACT = 3,
 }

@@ -1,8 +1,12 @@
-import { RawStepConfig } from "@/types/types";
+// steps.tsx
+import { FieldErrors, UseFormRegister } from "react-hook-form";
 
-export const STEPS_CONFIG: readonly RawStepConfig[] = [
+import { ContactStep } from "@/components/organisms/contact-form/steps/ContactStep";
+import { ContactFormData, StepConfig, Steps } from "@/types/types";
+
+export const STEPS_RAW = [
   {
-    id: 1,
+    id: Steps?.SERVICES,
     legend: "Wybierz zakres prac — możesz zaznaczyć pakiet lub kilka usług",
     title: "W czym możemy pomóc?",
     description:
@@ -14,11 +18,11 @@ export const STEPS_CONFIG: readonly RawStepConfig[] = [
         name: "clientType",
         type: "radio",
         label: "Dla kogo jest zlecenie?",
-        hint: "Dopasujemy wycenę do rodzaju zlecenia",
         options: [
           { label: "Osoba prywatna", value: "private" },
           { label: "Firma", value: "business" },
         ],
+        hint: "Dopasujemy wycenę do rodzaju zlecenia",
       },
       {
         id: "services",
@@ -39,7 +43,7 @@ export const STEPS_CONFIG: readonly RawStepConfig[] = [
     ],
   },
   {
-    id: 2,
+    id: Steps?.DETAILS,
     legend: "Szczegóły zgłoszenia",
     title: "Opisz szczegóły zlecenia",
     description: "Im więcej informacji, tym dokładniejsza wycena",
@@ -56,6 +60,12 @@ export const STEPS_CONFIG: readonly RawStepConfig[] = [
           { label: "Elastycznie", value: "flexible", icon: "🛠" },
           { label: "Tylko wycena", value: "quote_only", icon: "🧾" },
         ],
+      },
+      {
+        id: "preferredDate",
+        name: "preferredDate",
+        type: "calendar",
+        label: "Preferowana data realizacji",
       },
       {
         id: "message",
@@ -75,7 +85,7 @@ export const STEPS_CONFIG: readonly RawStepConfig[] = [
     ],
   },
   {
-    id: 3,
+    id: Steps?.CONTACT,
     legend: "Dane kontaktowe i zgody",
     title: "Gdzie wysłać wycenę?",
     description: "Skontaktujemy się maksymalnie w ciągu 24 godzin",
@@ -112,8 +122,9 @@ export const STEPS_CONFIG: readonly RawStepConfig[] = [
           "Zapoznałem/-am się z informacją o przetwarzaniu danych osobowych",
         hint: (
           <>
-            Administratorem danych osobowych jest MPE Instalacje Elektryczne. Dane będą przetwarzane
-            wyłącznie w celu kontaktu i realizacji zapytania. Szczegóły w{" "}
+            Administratorem danych osobowych jest MPE Instalacje Elektryczne.
+            Dane będą przetwarzane wyłącznie w celu kontaktu i realizacji
+            zapytania. Szczegóły w{" "}
             <a
               href="/polityka-prywatnosci"
               target="_blank"
@@ -127,3 +138,98 @@ export const STEPS_CONFIG: readonly RawStepConfig[] = [
     ],
   },
 ] as const;
+
+export const ContactInfoStep = ({
+  register,
+  errors,
+}: {
+  register: any;
+  errors: any;
+}) => (
+  <ContactStep
+    fields={STEPS_RAW[2].fields}
+    legend={STEPS_RAW[2].legend}
+    title={STEPS_RAW[2].title}
+    description={STEPS_RAW[2].description}
+    register={register}
+    errors={errors}
+  />
+);
+
+export const STEPS_CONFIG: StepConfig[] = [
+  {
+    step: Steps.SERVICES,
+    fields: STEPS_RAW[0].fields.map((f) => f.name as keyof ContactFormData),
+    component: ({
+      register,
+      errors,
+    }: {
+      register: UseFormRegister<ContactFormData>;
+      errors?: FieldErrors<ContactFormData>;
+    }) => (
+      <ContactStep
+        fields={STEPS_RAW[0].fields}
+        title={STEPS_RAW[0].title}
+        description={STEPS_RAW[0].description}
+        legend={STEPS_RAW[0].legend}
+        register={register}
+        errors={errors}
+      />
+    ),
+    ui: {
+      title: STEPS_RAW[0].title,
+      subtitle: STEPS_RAW[0].description,
+      nextLabel: STEPS_RAW[0].ui.nextLabel,
+    },
+  },
+  {
+    step: Steps.DETAILS,
+    fields: STEPS_RAW[1].fields.map((f) => f.name as keyof ContactFormData),
+    component: ({
+      register,
+      errors,
+    }: {
+      register: UseFormRegister<ContactFormData>;
+      errors?: FieldErrors<ContactFormData>;
+    }) => (
+      <ContactStep
+        fields={STEPS_RAW[1].fields}
+        title={STEPS_RAW[1].title}
+        description={STEPS_RAW[1].description}
+        legend={STEPS_RAW[1].legend}
+        register={register}
+        errors={errors}
+      />
+    ),
+    ui: {
+      title: STEPS_RAW[1].title,
+      subtitle: STEPS_RAW[1].description,
+      nextLabel: STEPS_RAW[1].ui.nextLabel,
+    },
+  },
+  {
+    step: Steps.CONTACT,
+    fields: STEPS_RAW[2].fields.map((f) => f.name as keyof ContactFormData),
+    component: ({
+      register,
+      errors,
+    }: {
+      register: UseFormRegister<ContactFormData>;
+      errors?: FieldErrors<ContactFormData>;
+    }) => (
+      <ContactStep
+        fields={STEPS_RAW[2].fields}
+        title={STEPS_RAW[2].title}
+        description={STEPS_RAW[2].description}
+        legend={STEPS_RAW[2].legend}
+        register={register}
+        errors={errors}
+      />
+    ),
+    ui: {
+      title: STEPS_RAW[2].title,
+      subtitle: STEPS_RAW[2].description,
+      submitLabel: STEPS_RAW[2].ui.submitLabel,
+    },
+  },
+];
