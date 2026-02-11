@@ -39,7 +39,6 @@ export default function RootLayout({
   return (
     <html lang="pl">
       <body
-        vaul-drawer-wrapper=""
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
       >
         <script

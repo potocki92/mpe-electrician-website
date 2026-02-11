@@ -2,26 +2,30 @@
 
 import clsx from "clsx";
 import React from "react";
-import * as Drawer from "vaul";
+import { Drawer as Vaul } from "vaul";
 
+import { DrawerHandle } from "@/components/atoms/drawer";
 import { DrawerOverlay } from "@/components/atoms/drawer/Overlay";
 
 export const DrawerContent = ({
   className,
   children,
   ...props
-}: React.ComponentProps<typeof Drawer.Content>) => (
-  <Drawer.Portal>
+}: React.ComponentProps<typeof Vaul.Content>) => (
+  <Vaul.Portal>
     <DrawerOverlay />
-    <Drawer.Content
+    <Vaul.Content
       className={clsx(
-        "fixed inset-x-0 top-0 left-0 right-0 z-50 flex flex-col outline-none",
-        "bg-card text-foreground rounded-t-[20px] h-dvh",
+        "z-50 flex flex-col fixed bottom-0 left-0 right-0 max-h-dvh rounded-t-[30px] outline-none",
+        "bg-card text-foreground rounded-t-[20px]",
         className,
       )}
       {...props}
     >
-      {children}
-    </Drawer.Content>
-  </Drawer.Portal>
+            <DrawerHandle />
+      <div className="max-w-md w-full mx-auto overflow-auto p-4 rounded-t-[10px]">
+        {children}
+      </div>
+    </Vaul.Content>
+  </Vaul.Portal>
 );

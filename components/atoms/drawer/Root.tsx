@@ -4,9 +4,9 @@ import React, { useState } from "react";
 import { Drawer } from "vaul";
 
 type Props = React.ComponentProps<typeof Drawer.Root>;
-const snapPoints = ["300px", 1];
+const snapPoints = [0.75,  1];
 
-export const DrawerRoot = ({ children, ...props }: Props) => {
+export const DrawerRoot = ({ children, shouldScaleBackground = true, ...props }: Props) => {
   const [snap, setSnap] = useState<number | string | null>(snapPoints[0]);
   return (
     <Drawer.Root
@@ -14,7 +14,7 @@ export const DrawerRoot = ({ children, ...props }: Props) => {
       activeSnapPoint={snap}
       setActiveSnapPoint={setSnap}
       fadeFromIndex={1}
-      shouldScaleBackground
+      shouldScaleBackground={shouldScaleBackground}
       {...props}
     >
       {children}

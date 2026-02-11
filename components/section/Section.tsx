@@ -22,6 +22,8 @@ interface SectionProps {
 const SectionRoot = ({ children, ref, id, className }: SectionProps) => {
   return (
     <section
+    
+        vaul-drawer-wrapper=""
       ref={ref}
       id={id}
       className={cn(

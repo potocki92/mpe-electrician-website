@@ -7,7 +7,7 @@ interface DrawerHandleProps {
 
 export const DrawerHandle = ({ className }: DrawerHandleProps) => (
   <div
-    className="flex w-full items-center justify-center py-4"
+    className="flex w-full items-center justify-center py-7"
     aria-hidden="true"
   >
     <div
