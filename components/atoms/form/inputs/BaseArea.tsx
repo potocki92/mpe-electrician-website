@@ -1,9 +1,14 @@
-"use client"
+"use client";
 import { ComponentProps } from "react";
 
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-
+/**
+ * BaseArea
+ *
+ * Textarea input component.
+ * Used for multi-line text content.
+ */
 export const BaseArea = ({
   className,
   ...props

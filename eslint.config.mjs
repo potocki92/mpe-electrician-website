@@ -2,6 +2,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import tsPlugin from "@typescript-eslint/eslint-plugin";
 import importPlugin from "eslint-plugin-import";
+import jsdocPlugin from "eslint-plugin-jsdoc";
 import tsParser from "@typescript-eslint/parser"; // ✅ parser jako obiekt
 
 export default defineConfig([
@@ -32,6 +33,7 @@ export default defineConfig([
     plugins: {
       "@typescript-eslint": tsPlugin,
       import: importPlugin,
+      jsdoc: jsdocPlugin,
     },
 
     rules: {
@@ -86,6 +88,34 @@ export default defineConfig([
           ],
         },
       ],
+      // JSDoc
+      "jsdoc/require-jsdoc": [
+        "warn",
+        {
+          require: {
+            FunctionDeclaration: true,
+            MethodDefinition: false,
+            ClassDeclaration: true,
+            ArrowFunctionExpression: false,
+            FunctionExpression: false,
+          },
+          contexts: [
+            "TSInterfaceDeclaration",
+            "TSTypeAliasDeclaration",
+            "ExportNamedDeclaration",
+          ],
+        },
+      ],
+      "no-warning-comments": [
+        "warn",
+        { terms: ["todo", "fixme", "hack"], location: "anywhere" },
+      ],
+      "jsdoc/require-description": "warn",
+      "jsdoc/require-param-description": "warn",
+      "jsdoc/check-alignment": "warn",
+      complexity: ["warn", 10],
+      "max-depth": ["warn", 4],
+      "max-lines-per-function": ["warn", 50],
     },
   },
   {
@@ -99,6 +129,12 @@ export default defineConfig([
     files: ["components/atoms/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": "off",
+    },
+  },
+  {
+    files: ["components/**/*.{ts,tsx}", "hooks/**/*.ts"],
+    rules: {
+      "jsdoc/require-jsdoc": "warn",
     },
   },
 ]);

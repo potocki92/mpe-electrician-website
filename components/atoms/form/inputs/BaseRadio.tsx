@@ -2,7 +2,12 @@
 import { ComponentProps, forwardRef } from "react";
 
 import { cn } from "@/lib/utils";
-
+/**
+ * BaseRadio
+ *
+ * Base radio input component.
+ * Provides custom styling while keeping native semantics.
+ */
 export const BaseRadio = forwardRef<HTMLInputElement, ComponentProps<"input">>(
   ({ className, ...props }, ref) => (
     <input

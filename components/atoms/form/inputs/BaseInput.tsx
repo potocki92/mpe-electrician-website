@@ -3,7 +3,38 @@ import { InputHTMLAttributes, forwardRef } from "react";
 
 import { cn } from "@/lib/utils";
 
-export interface BaseInputProps extends InputHTMLAttributes<HTMLInputElement> {}
+export type BaseInputProps = InputHTMLAttributes<HTMLInputElement>;
+/**
+ * BaseInput
+ *
+ * Foundational text input component used across the design system.
+ *
+ * This component:
+ * - Wraps native `<input>`
+ * - Supports full HTML input API
+ * - Forwards ref
+ * - Is fully controlled or uncontrolled (consumer decides)
+ *
+ * Styling:
+ * - Tailwind-based
+ * - Focus-visible ring
+ * - Disabled state
+ * - Dark mode friendly
+ *
+ * Intended to be composed inside higher-level form components
+ * such as FormField, InputField, or controlled form wrappers.
+ *
+ * @component
+ *
+ * @param className - Additional Tailwind / custom classes
+ * @param props - Native input attributes
+ *
+ * @example
+ * <BaseInput
+ *   type="email"
+ *   placeholder="Enter your email"
+ * />
+ */
 export const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>(
   ({ className, ...props }, ref) => {
     return (

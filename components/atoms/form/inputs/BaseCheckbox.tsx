@@ -1,6 +1,11 @@
 "use client";
 import { ComponentProps, forwardRef } from "react";
-
+/**
+ * BaseCheckbox
+ *
+ * Base checkbox input component.
+ * Keeps native checkbox behavior with custom styling.
+ */
 export const BaseCheckbox = forwardRef<
   HTMLInputElement,
   ComponentProps<"input">
