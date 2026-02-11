@@ -118,3 +118,24 @@ export const pickStepSchema = <
     ) as Record<string, true>
   );
 }
+
+/**
+ * Creates a debounced version of a function.
+ *
+ * @param fn - Function to debounce
+ * @param delay - Delay in milliseconds
+ * @returns Debounced function
+ */
+export const debounce = <T extends (...args: any[]) => void>(
+  fn: T,
+  delay: number
+) => {
+  let timer: ReturnType<typeof setTimeout>;
+
+  return (...args: Parameters<T>) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      fn(...args);
+    }, delay);
+  };
+};
