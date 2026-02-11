@@ -2,8 +2,8 @@
 import { FieldDescription, FieldTitle } from "@/components/atoms/form/layout";
 
 type FormHeaderProps = {
-  title: string;
-  description: string;
+  title?: string;
+  description?: string;
 };
 export const FormHeader = ({ title, description }: FormHeaderProps) => {
   return (

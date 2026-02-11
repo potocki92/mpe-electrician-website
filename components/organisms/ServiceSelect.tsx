@@ -25,18 +25,17 @@ export const ServiceSelect = ({
         name={name}
         control={control}
         render={({ field: { value, onChange } }) => {
-          // value to tablica wybranych ID
           const selectedServices = Array.isArray(value) ? value : [];
 
           const onServiceClick = (id: string) => {
-            handleSelect(id); // logika wewnętrzna (np. wykluczenia)
+            handleSelect(id);
             
             const isSelected = selectedServices.includes(id);
             const updated = isSelected
               ? selectedServices.filter((s: string) => s !== id)
               : [...selectedServices, id];
             
-            onChange(updated); // informujemy react-hook-form o zmianie
+            onChange(updated);
           };
 
           return (

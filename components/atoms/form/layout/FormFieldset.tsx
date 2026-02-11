@@ -1,6 +1,6 @@
 "use client";
 type Props = {
-  legend: string;
+  legend?: string;
   children: React.ReactNode;
 };
 

@@ -1,10 +1,26 @@
 "use client";
 
-import { FieldComponents, FormFieldProps } from "@/types/types";
+import { ComponentType } from "react";
+import { FieldErrors, UseFormRegister } from "react-hook-form";
+
+import {
+  ContactFormData,
+  FieldComponents,
+  FormFieldConfig,
+} from "@/types/types";
 
 import { InputField } from "./Input";
 
-export const FormField = (props: FormFieldProps) => {
-  const Component = FieldComponents[props.type] || InputField;
-  return <Component {...props} />;
+export const FormField = ({
+  field,
+  register,
+  errors,
+}: {
+  field: FormFieldConfig;
+  register: UseFormRegister<ContactFormData>;
+  errors?: FieldErrors<ContactFormData>;
+}) => {
+  const Component = (FieldComponents[field.type] ||
+    InputField) as ComponentType<any>;
+  return <Component {...field} register={register} errors={errors} />;
 };

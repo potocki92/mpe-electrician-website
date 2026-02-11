@@ -9,20 +9,21 @@ import { ContactFormData } from "@/types/types";
 export const useContactSteps = (form: UseFormReturn<ContactFormData>) => {
   const stepControls = useSteps(form.trigger, CONTACT_STEPS_CONFIG);
 
-  const stepsContent = useMemo(() => {
-    return CONTACT_STEPS_CONFIG.reduce(
-      (acc, stepConfig) => {
-        acc[stepConfig.step] = stepConfig.component();
-        return acc;
-      },
-      {} as Record<number, React.ReactNode>,
-    );
-  }, []);
-
-  const { renderStep } = useStepRender(
-    stepControls.step,
-    stepsContent,
+  const stepsContent = useMemo(
+    () =>
+      Object.fromEntries(
+        CONTACT_STEPS_CONFIG.map((s) => [
+          s.step,
+          s.component({
+            register: form.register,
+            errors: form.formState.errors,
+          }),
+        ]),
+      ),
+    [form.register, form.formState.errors],
   );
+
+  const { renderStep } = useStepRender(stepControls.step, stepsContent);
 
   return {
     stepControls,
