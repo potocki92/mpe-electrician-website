@@ -1,12 +1,10 @@
-export const getSessionId = () => {
-  if (typeof window === "undefined") return null;
-
-  let sessionId = localStorage.getItem("session_id");
-
+/** Returns a unique session ID for analytics */
+export const getSessionId = (): string => {
+  // np. localStorage lub cookies
+  let sessionId = localStorage.getItem("sessionId");
   if (!sessionId) {
     sessionId = crypto.randomUUID();
-    localStorage.setItem("session_id", sessionId);
+    localStorage.setItem("sessionId", sessionId);
   }
-
   return sessionId;
 };
