@@ -4,7 +4,6 @@ import { StepContext } from "@/context/StepContext";
 
 import { StepContent } from "./StepContent";
 import { StepIndicator } from "./StepIndicator";
-import { StepNavigation } from "./StepNavigation";
 import { StepTransition } from "./StepTransition";
 
 type StepRootProps<E extends React.ElementType> = {
@@ -43,7 +42,6 @@ export const StepRoot = <E extends React.ElementType = "section">({
 };
 
 type StepComponent = typeof StepRoot & {
-  Navigation: typeof StepNavigation;
   Indicator: typeof StepIndicator;
   Transition: typeof StepTransition;
   Button: typeof StepButton;
@@ -52,7 +50,6 @@ type StepComponent = typeof StepRoot & {
 
 const Step = StepRoot as StepComponent;
 
-Step.Navigation = StepNavigation;
 Step.Indicator = StepIndicator;
 Step.Transition = StepTransition;
 Step.Button = StepButton;

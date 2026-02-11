@@ -1,5 +1,5 @@
 export { BaseArea } from "./BaseArea";
-export { BaseChips } from "./BaseChips";
+export { BaseChip } from "./BaseChip";
 export { BaseInput } from "./BaseInput";
 export { BaseRadio } from "./BaseRadio";
 export { BaseSelect } from "./BaseSelect";
