@@ -5,6 +5,14 @@ import React from "react";
 import { cn } from "@/lib/utils";
 
 /**
+ * ChipOption
+ *
+ * Single selectable chip option.
+ */
+export type BaseChipProps =
+  React.ButtonHTMLAttributes<HTMLButtonElement> & {
+    /**
+     * Controls visual selected state.
      * Component does not manage state internally.
      */
     selected?: boolean;
