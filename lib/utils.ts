@@ -139,3 +139,48 @@ export const debounce = <T extends (...args: any[]) => void>(
     }, delay);
   };
 };
+
+/**
+ * Generates a WhatsApp chat link.
+ *
+ * @param phoneNumber - Phone number in international format (without + or spaces)
+ * @param message - Pre-filled message for the WhatsApp chat
+ * @returns A fully formatted WhatsApp URL
+ *
+ * @example
+ * const link = getWhatsAppLink("48123123123", "Hello!");
+ */
+export const getWhatsAppLink = (
+  phoneNumber: string,
+  message: string
+): string => {
+  if (!phoneNumber) {
+    throw new Error("WhatsApp phone number is required");
+  }
+
+  const sanitizedNumber = phoneNumber.replace(/\D/g, "");
+
+  return `https://wa.me/${sanitizedNumber}?text=${encodeURIComponent(
+    message
+  )}`;
+};
+
+/**
+ * Returns a WhatsApp link using environment-configured phone number.
+ *
+ * @param message - Optional custom message
+ * @returns WhatsApp URL
+ */
+export const getDefaultWhatsAppLink = (
+  message: string = "Dzień dobry! Chciałbym zapytać o usługi elektryczne MPE."
+): string => {
+  const number = process.env.NEXT_PUBLIC_CONTACT_TELEPHONE_NUMBER;
+
+  if (!number) {
+    throw new Error(
+      "NEXT_PUBLIC_CONTACT_TELEPHONE_NUMBER is not defined in environment variables."
+    );
+  }
+
+  return getWhatsAppLink(number, message);
+};
