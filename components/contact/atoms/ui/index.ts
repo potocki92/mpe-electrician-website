@@ -1,4 +1,2 @@
-
-export * from "./ContactErrorStatus";
-export * from "../../../molecules/step/StepIndicator";
-export * from "./ContactBackground";
+export { ContactBackground } from "./ContactBackground";
+export { ContactErrorStatus } from "./ContactErrorStatus";
