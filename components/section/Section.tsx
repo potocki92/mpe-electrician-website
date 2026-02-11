@@ -11,7 +11,6 @@ import {
   SectionTitle,
 } from "./index";
 
-
 interface SectionProps {
   children: React.ReactNode;
   ref?: RefObject<HTMLElement | null>;
@@ -22,8 +21,7 @@ interface SectionProps {
 const SectionRoot = ({ children, ref, id, className }: SectionProps) => {
   return (
     <section
-    
-        vaul-drawer-wrapper=""
+      vaul-drawer-wrapper=""
       ref={ref}
       id={id}
       className={cn(

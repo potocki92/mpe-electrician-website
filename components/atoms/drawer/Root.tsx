@@ -1,23 +1,29 @@
 "use client";
 
-import React, { useState } from "react";
-import { Drawer } from "vaul";
+import { ComponentProps, useState } from "react";
+import { Drawer as Vaul } from "vaul";
 
-type Props = React.ComponentProps<typeof Drawer.Root>;
-const snapPoints = [0.75,  1];
+type Props = ComponentProps<typeof Vaul.Root>;
+const snapPoints = [0.75, 1];
 
-export const DrawerRoot = ({ children, shouldScaleBackground = true, ...props }: Props) => {
-  const [snap, setSnap] = useState<number | string | null>(snapPoints[0]);
+export const DrawerRoot = ({
+  children,
+  shouldScaleBackground = true,
+  ...props
+}: Props) => {
+  const [snap, setSnap] = useState<number | string | null>(snapPoints[1]);
   return (
-    <Drawer.Root
+    <Vaul.Root
+      {...props}
       snapPoints={snapPoints}
       activeSnapPoint={snap}
       setActiveSnapPoint={setSnap}
-      fadeFromIndex={1}
       shouldScaleBackground={shouldScaleBackground}
-      {...props}
+      snapToSequentialPoint
+      repositionInputs={false}
     >
       {children}
-    </Drawer.Root>
+    </Vaul.Root>
   );
 };
+
