@@ -84,7 +84,7 @@ Non-responsibilities:
 
 ---
 
-### BaseChips
+### BaseChip
 Chips-style single-select input component.
 
 Responsibilities:

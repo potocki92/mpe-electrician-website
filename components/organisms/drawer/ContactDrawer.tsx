@@ -1,19 +1,49 @@
 "use client";
+import { ReactNode } from "react";
 
-import { Drawer } from "@/components/atoms/drawer";
-import { DrawerContent, DrawerHeader } from "@/components/molecules/drawer";
-import { ContactForm } from "@/components/organisms/contact-form/Contact";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
+
+import { ContactForm } from "../contact-form/ContactForm";
 
 interface ContactDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  children: ReactNode;
 }
-export const ContactDrawer = ({ open, onOpenChange }: ContactDrawerProps) => {
+export const ContactDrawer = ({
+  open,
+  onOpenChange,
+  children,
+}: ContactDrawerProps) => {
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
+    <Drawer
+      shouldScaleBackground
+      direction="bottom"
+      open={open}
+      onOpenChange={onOpenChange}
+      fixed
+    >
+      <DrawerTrigger asChild>{children}</DrawerTrigger>
       <DrawerContent>
-        <DrawerHeader title="Kontakt" description="Zostaw dane – oddzwonimy" />
-        <ContactForm onSuccessClose={() => onOpenChange(false)} />
+        <DrawerHeader>
+          <DrawerTitle>Kontakt</DrawerTitle>
+          <DrawerDescription>Zostaw dane – oddzwonimy</DrawerDescription>
+        </DrawerHeader>
+        <div className="no-scrollbar overflow-y-auto px-4">
+          <ContactForm
+            onSuccessClose={() => onOpenChange(false)}
+            portalTargetId="drawer-footer-actions"
+          />
+        </div>
+        <DrawerFooter id="drawer-footer-actions" className="pt-2 pb-6 px-4" />
       </DrawerContent>
     </Drawer>
   );

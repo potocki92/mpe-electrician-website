@@ -1,8 +1,9 @@
 "use client";
 import { useFormContext, Controller } from "react-hook-form";
 
-import { BaseChips } from "@/components/atoms/form/inputs/BaseChips";
 import { CommonFieldProps } from "@/types/types";
+
+import { SingleSelectChips } from "../chips/SingleSelectChips";
 
 import { FieldWrapper } from "./Wrapper";
 
@@ -20,7 +21,11 @@ export const ChipsField = ({
         name={name}
         control={control}
         render={({ field: { onChange, value } }) => (
-          <BaseChips options={options} value={value} onChange={onChange} />
+          <SingleSelectChips
+            options={options}
+            value={value}
+            onChange={onChange}
+          />
         )}
       />
     </FieldWrapper>
