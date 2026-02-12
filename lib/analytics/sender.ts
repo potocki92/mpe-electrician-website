@@ -1,5 +1,5 @@
-import { TrackEventPayload } from "./types";
 import { getSessionId } from "./session";
+import { TrackEventPayload } from "./types";
 
 /** Max retries for sending events */
 const MAX_RETRIES = 3;

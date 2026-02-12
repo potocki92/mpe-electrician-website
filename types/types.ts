@@ -40,6 +40,11 @@ export interface Lead {
   created_at: string;
 }
 
+export interface LeadEmailPayload {
+  id: string;
+  email: string;
+  file_url: string | null;
+}
 export interface LeadItemProps {
   lead: Lead;
   isArchivedView: boolean;

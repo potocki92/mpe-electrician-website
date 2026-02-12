@@ -14,7 +14,7 @@ import { useState } from "react";
 import { GenericMobileList } from "@/components/genericMobileList/GenericMobileList";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/helpers/classnames";
 import { Lead } from "@/types/types";
 
 import { LeadStatusSelect } from "./LeadStatusSelect";
@@ -148,12 +148,7 @@ export const LeadList = ({
   );
 };
 
-function LeadDetailsCard({
-  lead,
-}: {
-  lead: Lead;
-  isMobile?: boolean;
-}) {
+function LeadDetailsCard({ lead }: { lead: Lead; isMobile?: boolean }) {
   return (
     <div
       className={cn(

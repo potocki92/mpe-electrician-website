@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 
-import { trackContactStep } from "@/lib/utils";
+import { trackContactStep } from "@/lib/analytics/tracking";
 import { StepConfig } from "@/types/types";
 
 

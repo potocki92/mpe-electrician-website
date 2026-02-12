@@ -1,5 +1,5 @@
-import { TrackEventPayload } from "./types";
 import { sendBatch } from "./sender";
+import { TrackEventPayload } from "./types";
 
 /** Queue for pending analytics events */
 const eventQueue: TrackEventPayload[] = [];

@@ -5,7 +5,7 @@ const BUCKET_NAME = "lead-attachments";
 
 export const leadsService = {
   /**
-   * Przesyła plik (PDF lub Obraz) do Supabase Storage
+   * Upload attachment to Supabase Storage
    */
   async uploadAttachment(file: File): Promise<string | null> {
     try {
@@ -30,9 +30,9 @@ export const leadsService = {
       return null;
     }
   },
-
+  
   /**
-   * Tworzy nowy rekord leada w bazie
+   * Create new lead
    */
   async createLead(leadData: Lead) {
     const supabase = createClient();
@@ -43,6 +43,26 @@ export const leadsService = {
       .single();
 
     if (error) throw error;
+    return data;
+  },
+
+  /**
+   * Fetch full lead by ID
+   */
+  async getLeadById(id: string): Promise<Lead | null> {
+    const supabase = createClient();
+
+    const { data, error } = await supabase
+      .from("leads")
+      .select("*")
+      .eq("id", id)
+      .single<Lead>();
+
+    if (error) {
+      console.error("Get lead error:", error);
+      return null;
+    }
+
     return data;
   },
 };

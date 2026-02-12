@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import { BrandLogo, BrandSeparator, BrandText } from "@/components/brand/atoms";
 import { cn } from "@/lib/utils";
 

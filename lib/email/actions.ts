@@ -5,7 +5,7 @@ import { resend } from "./resend";
 import { getAdminEmailHtml } from "./templates/AdminTemplate";
 import { getClientEmailHtml } from "./templates/ClientTemplate";
 
-export const sendLeadEmails = async (lead: Lead, serviceNames: string[]) => {
+export const sendLeadEmails = async (lead: Lead, serviceNames?: string[]) => {
   // Mapowanie danych (jeśli nazwy pól z formularza różnią się od Lead)
   const leadData = {
     ...lead,

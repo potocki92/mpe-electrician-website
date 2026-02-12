@@ -1,6 +1,7 @@
 "use client";
 
-import { BREAKPOINTS, BreakpointKey } from "../config/breakpoints";
+import { BreakpointKey, BREAKPOINTS } from "@/lib/config/breakpoints";
+
 import { useMediaQuery } from "./useMediaQuery";
 
 /**

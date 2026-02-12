@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, MouseEvent } from "react";
+
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { trackEvent } from "@/lib/analytics/track";
 

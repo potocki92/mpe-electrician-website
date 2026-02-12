@@ -1,17 +1,17 @@
 "use client";
 
 import {
-Trash2,
-ArchiveRestore,
-Calendar,
-MessageSquare,
-ImageIcon,
-FileText,
-Eye,
-ExternalLink,
-ChevronDown,
-ChevronUp,
-Download,
+  Trash2,
+  ArchiveRestore,
+  Calendar,
+  MessageSquare,
+  ImageIcon,
+  FileText,
+  Eye,
+  ExternalLink,
+  ChevronDown,
+  ChevronUp,
+  Download,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -23,13 +23,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/helpers/classnames";
 import { LeadItemProps } from "@/types/types";
 
 import { LeadBadge } from "./LeadBadge";
 import { LeadContactInfo } from "./LeadContactInfo";
 import { LeadStatusSelect } from "./LeadStatusSelect";
-
 
 export function LeadItem({
   lead,

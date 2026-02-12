@@ -1,5 +1,5 @@
-import { TrackEventPayload } from "./types";
 import { enqueueEvent } from "./queue";
+import { TrackEventPayload } from "./types";
 
 /**
  * Adds an analytics event to the queue

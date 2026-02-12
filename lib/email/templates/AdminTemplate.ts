@@ -1,6 +1,6 @@
 import { Lead } from "@/types/types";
 
-export const getAdminEmailHtml = (lead: Lead, serviceNames: string[]) => {
+export const getAdminEmailHtml = (lead: Lead, serviceNames?: string[]) => {
   // Spójna paleta kolorów
   const theme = {
     bg: "#f1f5f9",
@@ -21,14 +21,18 @@ export const getAdminEmailHtml = (lead: Lead, serviceNames: string[]) => {
     minute: "2-digit",
   });
 
-  const servicesList = serviceNames
+   const services = serviceNames?.length
+    ? serviceNames
+    : lead.service_type ?? [];
+
+  const servicesList = services
     .map(
       (s) =>
         `<span style="display:inline-block; background:${theme.tagBg}; color:${theme.tagText}; padding:6px 12px; border-radius:6px; margin:0 4px 4px 0; font-size:12px; font-weight:600;">${s}</span>`,
     )
     .join("");
 
-  const attachmentUrl = lead.file_url || (lead as any).photoUrl;
+  const attachmentUrl = lead.file_url ?? null;
 
   return `
     <!DOCTYPE html>

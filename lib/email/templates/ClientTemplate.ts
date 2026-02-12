@@ -2,7 +2,7 @@ import { Lead } from "@/types/types";
 
 import { EMAIL_CONFIG } from "../constants";
 
-export const getClientEmailHtml = (lead: Lead, serviceNames: string[]) => {
+export const getClientEmailHtml = (lead: Lead, serviceNames?: string[]) => {
   // Kolory marki - łatwe do zmiany w jednym miejscu
   const theme = {
     bg: "#f8fafc", // Bardzo jasny szary (tło)

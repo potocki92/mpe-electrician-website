@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
 import type { User } from "@supabase/supabase-js";
+import { useState, useEffect, useCallback } from "react";
 
 import {
   getAdminSession,
