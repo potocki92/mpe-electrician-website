@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { trackEvent } from "@/lib/analytics/track";
+
+import { useBreakpoint } from "@/hooks/useBreakpoint";
+import { trackEvent } from "@/lib/analytics";
 
 /**
  * PageAnalytics Component
@@ -18,18 +20,20 @@ import { trackEvent } from "@/lib/analytics/track";
  * @returns {null} Does not render any UI
  */
 export const PageAnalytics = () => {
+  const isMobile = !useBreakpoint("md", "up");
+
   useEffect(() => {
     if (typeof window === "undefined") return;
 
     const page = window.location.pathname;
-    const device: "mobile" | "desktop" = window.innerWidth < 768 ? "mobile" : "desktop";
+    const device: "mobile" | "desktop" = isMobile ? "mobile" : "desktop";
 
     try {
       trackEvent({ event: "page_view", page, device });
     } catch (err) {
       console.error("[Analytics][Page] Failed to track page view", err);
     }
-  }, []);
+  }, [isMobile]);
 
   return null;
 };

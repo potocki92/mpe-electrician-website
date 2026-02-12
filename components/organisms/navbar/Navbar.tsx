@@ -1,6 +1,8 @@
 "use client";
-import { NavbarLayout } from "@/components/navbar"
-import { NavbarProvider } from "@/context/NavbarContext"
+
+import { NavbarProvider } from "@/context/NavbarContext";
+
+import { NavbarLayout } from "./NavbarLayout";
 
 export const Navbar = () => {
     return (

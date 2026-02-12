@@ -1,5 +1,6 @@
 "use client"
-import { Brand } from "@/components/brand/molecules/Brand";
+
+import { Brand } from "@/components/molecules/brand";
 
 export const FooterBrandInfo = () => (
   <div className="md:col-span-5 space-y-6">

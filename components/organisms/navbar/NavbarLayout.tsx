@@ -1,13 +1,6 @@
 "use client";
-import { NavbarLogo } from "@/components/navbar/atoms";
-import {
-  NavbarContactButton,
-  NavbarMenuToggle,
-} from "@/components/navbar/molecules";
-import {
-  NavbarDesktopList,
-  NavbarMobileDrawer,
-} from "@/components/navbar/organisms";
+import { NavbarLogo } from "@/components/atoms/navbar";
+import { NavbarContactButton, NavbarDesktopList, NavbarMenuToggle, NavbarMobileDrawer } from "@/components/molecules/navbar";
 import { useNavbar } from "@/hooks/navbar/useNavbar";
 import { useNavbarActions } from "@/hooks/navbar/useNavbarActions";
 import { useIsMobile } from "@/hooks/useIsMobile";

@@ -3,7 +3,7 @@ import { format } from "date-fns";
 import { useState } from "react";
 
 import { useServiceContext } from "@/context/ServiceContext";
-import { trackEvent } from "@/lib/analytics/track";
+import { trackEvent } from "@/lib/analytics";
 import { leadsService } from "@/lib/supabase/leads-service";
 import { ContactFormData, SubmitStatus } from "@/types/types";
 
@@ -20,6 +20,7 @@ export const useContactSubmit = () => {
 // 🔹 1. FORM START (intencja)
     trackEvent({
       event: "form_submit",
+      formId: "contact_submit",
       page: window.location.pathname,
     })
 

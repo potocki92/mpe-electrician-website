@@ -1,5 +1,5 @@
 "use client";
-import { NavbarLink } from "@/components/navbar/atoms";
+import { NavbarLink } from "@/components/atoms/navbar";
 import { NAVBAR_LINKS } from "@/constants/navbar";
 import { useNavbarActions } from "@/hooks/navbar/useNavbarActions";
 

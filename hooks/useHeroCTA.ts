@@ -2,8 +2,9 @@
 
 import { useState, MouseEvent } from "react";
 
-import { useBreakpoint } from "@/hooks/useBreakpoint";
-import { trackEvent } from "@/lib/analytics/track";
+import { trackEvent } from "@/lib/analytics";
+
+import { useBreakpoint } from "./useBreakpoint";
 
 /**
  * Configuration options for useHeroCTA hook.
@@ -51,6 +52,7 @@ export const useHeroCTA = (options: UseHeroCTAOptions = {}) => {
   const handleCTA = (e: MouseEvent<HTMLElement>) => {
     trackEvent({
       event: "cta_click",
+      ctaId: "hero_cta",
       page: typeof window !== "undefined" ? window.location.pathname : "",
       device: isMobile ? "mobile" : "desktop",
     });

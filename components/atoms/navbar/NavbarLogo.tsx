@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 
-import { Brand } from "@/components/brand/molecules";
+import { Brand } from "@/components/molecules/brand";
+
 
 interface NavbarLogoProps {
   onClick: (e: React.MouseEvent) => void;
