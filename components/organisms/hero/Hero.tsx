@@ -1,6 +1,6 @@
 "use client";
 
-import { HeroBackground } from "@/components/atoms/hero";
+import { HeroBackground } from "@/components/molecules/hero";
 import { ParticlesBackground } from "@/components/particlesBackground";
 import { HeroContent } from "@/components/molecules/hero";
 import { HeroStats } from "./HeroStats";
