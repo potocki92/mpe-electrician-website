@@ -2,7 +2,8 @@
 
 import { HeroBackground } from "@/components/atoms/hero";
 import { ParticlesBackground } from "@/components/particlesBackground";
-import { HeroContent, HeroStats } from "@/components/molecules/hero";
+import { HeroContent } from "@/components/molecules/hero";
+import { HeroStats } from "./HeroStats";
 import { Section } from "@/components/section/Section";
 
 interface HeroProps {
