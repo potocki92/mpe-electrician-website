@@ -1,6 +1,6 @@
 "use client";
 
-import { HeroCta } from "@/components/atoms/hero";
+import { HeroCta } from "./HeroCTA";
 import { HERO_CONTENT } from "@/constants/hero";
 
 interface HeroCTAWrapperProps {
