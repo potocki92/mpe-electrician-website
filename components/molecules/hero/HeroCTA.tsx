@@ -1,8 +1,7 @@
 "use client";
 
 import { ContactDrawer } from "@/components/organisms/drawer/ContactDrawer";
-import { HeroButton } from "./HeroButton";
-import { HeroSubLabel } from "./HeroSubLabel";
+import { HeroSubLabel, HeroButton } from "@/components/atoms/hero";
 import { useHeroCTA } from "@/hooks/useHeroCTA";
 
 interface HeroCtaProps {
