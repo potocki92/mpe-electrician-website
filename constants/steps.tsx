@@ -1,12 +1,19 @@
-// steps.tsx
-import { FieldErrors, UseFormRegister } from "react-hook-form";
+import { z } from "zod";
 
-import { ContactStep } from "@/components/organisms/contact-form/steps/ContactStep";
-import { ContactFormData, StepConfig, Steps } from "@/types/types";
+import {
+  CheckboxFieldConfig,
+  ChipsFieldConfig,
+  FileFieldConfig,
+  GeoFieldConfig,
+  InputFieldConfig,
+  SelectFieldConfig,
+  ServiceSelectFieldConfig,
+} from "@/types/form-fields";
+import { RawStepConfig } from "@/types/types";
 
-export const STEPS_RAW = [
+export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
   {
-    id: Steps?.SERVICES,
+    id: 1,
     legend: "Wybierz zakres prac — możesz zaznaczyć pakiet lub kilka usług",
     title: "W czym możemy pomóc?",
     description:
@@ -16,14 +23,15 @@ export const STEPS_RAW = [
       {
         id: "client-type",
         name: "clientType",
-        type: "radio",
         label: "Dla kogo jest zlecenie?",
+        type: "radio",
         options: [
           { label: "Osoba prywatna", value: "private" },
           { label: "Firma", value: "business" },
         ],
         hint: "Dopasujemy wycenę do rodzaju zlecenia",
-      },
+        schema: z.enum(["private", "business"]),
+      } as SelectFieldConfig,
       {
         id: "services",
         name: "services",
@@ -31,7 +39,8 @@ export const STEPS_RAW = [
         label: "Zakres prac",
         placeholder: "Wybierz zakres prac",
         hint: "Możesz wybrać kilka usług jednocześnie (dotyczy pojedynczych)",
-      },
+        schema: z.array(z.string()).default([]),
+      } as ServiceSelectFieldConfig,
       {
         id: "location",
         name: "location",
@@ -39,11 +48,12 @@ export const STEPS_RAW = [
         label: "Gdzie realizujemy zlecenie?",
         placeholder: "Miejscowość lub kod pocztowy",
         hint: "Działamy lokalnie — sprawdzimy dostępność",
-      },
+        schema: z.string().min(2, "Podaj miejscowość lub kod pocztowy"),
+      } as GeoFieldConfig,
     ],
   },
   {
-    id: Steps?.DETAILS,
+    id: 2,
     legend: "Szczegóły zgłoszenia",
     title: "Opisz szczegóły zlecenia",
     description: "Im więcej informacji, tym dokładniejsza wycena",
@@ -60,13 +70,8 @@ export const STEPS_RAW = [
           { label: "Elastycznie", value: "flexible", icon: "🛠" },
           { label: "Tylko wycena", value: "quote_only", icon: "🧾" },
         ],
-      },
-      {
-        id: "preferredDate",
-        name: "preferredDate",
-        type: "calendar",
-        label: "Preferowana data realizacji",
-      },
+        schema: z.enum(["asap", "this_month", "flexible", "quote_only"]),
+      } as ChipsFieldConfig,
       {
         id: "message",
         name: "message",
@@ -74,18 +79,20 @@ export const STEPS_RAW = [
         label: "Dodatkowe informacje",
         placeholder:
           " • Dom czy mieszkanie?\n • Nowa instalacja czy modernizacja?\n • Przybliżona liczba punktów",
-      },
+        schema: z.string().optional(),
+      } as InputFieldConfig,
       {
         id: "attachments",
         name: "attachments",
         type: "file",
         label: "Pokaż nam, co jest do zrobienia (opcjonalnie)",
         hint: "Zdjęcie rozdzielni lub rzut mieszkania przyspieszy wycenę",
-      },
+        schema: z.any().optional(),
+      } as FileFieldConfig,
     ],
   },
   {
-    id: Steps?.CONTACT,
+    id: 3,
     legend: "Dane kontaktowe i zgody",
     title: "Gdzie wysłać wycenę?",
     description: "Skontaktujemy się maksymalnie w ciągu 24 godzin",
@@ -97,7 +104,8 @@ export const STEPS_RAW = [
         type: "input",
         label: "Imię",
         placeholder: "Twoje imię",
-      },
+        schema: z.string().min(2, "Podaj swoje imię"),
+      } as InputFieldConfig,
       {
         id: "phone",
         name: "phone",
@@ -105,7 +113,8 @@ export const STEPS_RAW = [
         label: "Telefon",
         placeholder: "Numer telefonu",
         hint: "Oddzwonimy tylko raz",
-      },
+        schema: z.string().min(9, "Numer telefonu jest za krótki"),
+      } as InputFieldConfig,
       {
         id: "email",
         name: "email",
@@ -113,7 +122,8 @@ export const STEPS_RAW = [
         label: "Email",
         placeholder: "Adres email",
         hint: "Wyślemy tu wycenę",
-      },
+        schema: z.string().email("Niepoprawny format email"),
+      } as InputFieldConfig,
       {
         id: "privacy",
         name: "privacyPolicy",
@@ -134,102 +144,12 @@ export const STEPS_RAW = [
             </a>
           </>
         ),
-      },
+        schema: z.literal(true, {
+          errorMap: () => ({
+            message: "Musisz zaakceptować politykę prywatności",
+          }),
+        }),
+      } as CheckboxFieldConfig,
     ],
-  },
-] as const;
-
-export const ContactInfoStep = ({
-  register,
-  errors,
-}: {
-  register: any;
-  errors: any;
-}) => (
-  <ContactStep
-    fields={STEPS_RAW[2].fields}
-    legend={STEPS_RAW[2].legend}
-    title={STEPS_RAW[2].title}
-    description={STEPS_RAW[2].description}
-    register={register}
-    errors={errors}
-  />
-);
-
-export const STEPS_CONFIG: StepConfig[] = [
-  {
-    step: Steps.SERVICES,
-    fields: STEPS_RAW[0].fields.map((f) => f.name as keyof ContactFormData),
-    component: ({
-      register,
-      errors,
-    }: {
-      register: UseFormRegister<ContactFormData>;
-      errors?: FieldErrors<ContactFormData>;
-    }) => (
-      <ContactStep
-        fields={STEPS_RAW[0].fields}
-        title={STEPS_RAW[0].title}
-        description={STEPS_RAW[0].description}
-        legend={STEPS_RAW[0].legend}
-        register={register}
-        errors={errors}
-      />
-    ),
-    ui: {
-      title: STEPS_RAW[0].title,
-      subtitle: STEPS_RAW[0].description,
-      nextLabel: STEPS_RAW[0].ui.nextLabel,
-    },
-  },
-  {
-    step: Steps.DETAILS,
-    fields: STEPS_RAW[1].fields.map((f) => f.name as keyof ContactFormData),
-    component: ({
-      register,
-      errors,
-    }: {
-      register: UseFormRegister<ContactFormData>;
-      errors?: FieldErrors<ContactFormData>;
-    }) => (
-      <ContactStep
-        fields={STEPS_RAW[1].fields}
-        title={STEPS_RAW[1].title}
-        description={STEPS_RAW[1].description}
-        legend={STEPS_RAW[1].legend}
-        register={register}
-        errors={errors}
-      />
-    ),
-    ui: {
-      title: STEPS_RAW[1].title,
-      subtitle: STEPS_RAW[1].description,
-      nextLabel: STEPS_RAW[1].ui.nextLabel,
-    },
-  },
-  {
-    step: Steps.CONTACT,
-    fields: STEPS_RAW[2].fields.map((f) => f.name as keyof ContactFormData),
-    component: ({
-      register,
-      errors,
-    }: {
-      register: UseFormRegister<ContactFormData>;
-      errors?: FieldErrors<ContactFormData>;
-    }) => (
-      <ContactStep
-        fields={STEPS_RAW[2].fields}
-        title={STEPS_RAW[2].title}
-        description={STEPS_RAW[2].description}
-        legend={STEPS_RAW[2].legend}
-        register={register}
-        errors={errors}
-      />
-    ),
-    ui: {
-      title: STEPS_RAW[2].title,
-      subtitle: STEPS_RAW[2].description,
-      submitLabel: STEPS_RAW[2].ui.submitLabel,
-    },
   },
 ];

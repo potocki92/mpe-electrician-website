@@ -15,6 +15,8 @@ type StepRootProps<E extends React.ElementType> = {
   prevStep: () => void;
   resetSteps?: () => void;
   isLastStep?: boolean;
+  currentStepConfig?: any;
+  canProceed?: boolean; // <- dodaj, jeśli potrzebujesz
 } & Omit<React.ComponentPropsWithoutRef<E>, "as" | "children">;
 
 export const StepRoot = <E extends React.ElementType = "section">({
@@ -23,16 +25,19 @@ export const StepRoot = <E extends React.ElementType = "section">({
   step,
   totalSteps,
   nextStep,
-  resetSteps,
   prevStep,
+  resetSteps,
   isLastStep,
+  currentStepConfig,
+  canProceed, // <- wyciągamy
   ...props
 }: StepRootProps<E>) => {
   const Component = as ?? "section";
+
   return (
-    <StepContext.Provider value={{ step, totalSteps, nextStep, prevStep }}>
+    <StepContext.Provider value={{ step, totalSteps, nextStep, prevStep, canProceed }}>
       <Component
-        {...props}
+        {...props} // <- props już nie zawiera canProceed
         className="md:min-w-140 mx-auto p-8 mb-15 border border-white/10 rounded-3xl backdrop-blur-sm shadow-2xl flex flex-col gap-5"
       >
         {children}
@@ -40,6 +45,7 @@ export const StepRoot = <E extends React.ElementType = "section">({
     </StepContext.Provider>
   );
 };
+
 
 type StepComponent = typeof StepRoot & {
   Indicator: typeof StepIndicator;

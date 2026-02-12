@@ -3,11 +3,8 @@
 import { ComponentType } from "react";
 import { FieldErrors, UseFormRegister } from "react-hook-form";
 
-import {
-  ContactFormData,
-  FieldComponents,
-  FormFieldConfig,
-} from "@/types/types";
+import { FormFieldConfig } from "@/types/form-fields";
+import { ContactFormData, FieldComponents } from "@/types/types";
 
 import { InputField } from "./Input";
 
@@ -22,5 +19,8 @@ export const FormField = ({
 }) => {
   const Component = (FieldComponents[field.type] ||
     InputField) as ComponentType<any>;
+
+  console.log(errors);
+
   return <Component {...field} register={register} errors={errors} />;
 };

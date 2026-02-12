@@ -8,19 +8,19 @@ import {
   StepConfig,
 } from "@/types/types";
 
-import { STEPS_RAW } from "./steps";
+// import { STEPS_RAW } from "./steps";
 
-export const CONTACT_STEPS_CONFIG: StepConfig[] = STEPS_RAW.map((step) => ({
-  step: step.id,
-  fields: step.fields.map((f) => f.name as keyof ContactFormData),
-  component: () => <ContactStepWrapper step={step} />,
-  ui: {
-    title: step.title,
-    subtitle: step.description,
-    nextLabel: "nextLabel" in step.ui ? step.ui.nextLabel : undefined,
-    submitLabel: "submitLabel" in step.ui ? step.ui.submitLabel : undefined,
-  },
-}));
+// export const CONTACT_STEPS_CONFIG: StepConfig[] = STEPS_RAW.map((step) => ({
+//   step: step.id,
+//   fields: step.fields.map((f) => f.name as keyof ContactFormData),
+//   component: () => <ContactStepWrapper step={step} />,
+//   ui: {
+//     title: step.title,
+//     subtitle: step.description,
+//     nextLabel: "nextLabel" in step.ui ? step.ui.nextLabel : undefined,
+//     submitLabel: "submitLabel" in step.ui ? step.ui.submitLabel : undefined,
+//   },
+// }));
 
 const ContactStepWrapper = ({ step }: { step: RawStepConfig }) => {
   const {

@@ -12,6 +12,7 @@ interface FieldWrapperProps {
   hint?: string | ReactNode;
   children: React.ReactNode;
   isCheckbox?: boolean;
+  externalError?: string;
 }
 
 export const FieldWrapper = ({
@@ -20,11 +21,12 @@ export const FieldWrapper = ({
   hint,
   children,
   isCheckbox,
+  externalError,
 }: FieldWrapperProps) => {
   const {
     formState: { errors },
   } = useFormContext();
-  const error = errors[name];
+  const error = errors[name] || { message: externalError };
 
   return (
     <div className="flex w-full flex-col gap-1.5">

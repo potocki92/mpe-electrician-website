@@ -54,7 +54,10 @@ export const useServices = () => {
         const data = await getServices();
         if (isMounted && data) setServices(data);
       } catch (error) {
-        console.error("Error fetching services:", error);
+        console.error("Fetch error details:", {
+          message: error instanceof Error ? error.message : "Unknown error",
+          fullError: error,
+        });
       } finally {
         if (isMounted) setIsLoading(false);
       }
@@ -71,15 +74,14 @@ export const useServices = () => {
   const packages = useMemo(
     () =>
       services.filter(
-        (s) => s.type === ServiceType.PACKAGE || s.type === ServiceType.COMPLEX
+        (s) => s.type === ServiceType.PACKAGE || s.type === ServiceType.COMPLEX,
       ),
-    [services]
+    [services],
   );
 
   const singles = useMemo(
-    () =>
-      services.filter((s) => s.type === ServiceType.SINGLE || !s.type),
-    [services]
+    () => services.filter((s) => s.type === ServiceType.SINGLE || !s.type),
+    [services],
   );
 
   return { services, packages, singles, isLoading };

@@ -15,30 +15,13 @@ import { AreaField } from "@/components/molecules/form/field/TextArea";
 import { ContactFormSchema } from "@/components/organisms/contact-form/contactSchema";
 import { ServiceSelect } from "@/components/organisms/ServiceSelect";
 
-export type LeadStatus =
-  | "new"
-  | "pending"
-  | "contacted"
-  | "archived"
-  | "rejected";
+import { Lead, LeadStatus } from "./domain";
+import { FieldType, FormFieldConfig } from "./form-fields";
 
 export type SubmitStatus = "idle" | "success" | "error";
 export type NavigationVariants = "desktop" | "mobile";
 export type AdminTabId = "leads" | "services";
 export type GridSpan = "full" | "half";
-
-export interface Lead {
-  id: string;
-  name: string;
-  phone: string;
-  email: string;
-  service_type: string[];
-  preferred_date: string | null;
-  message: string | null;
-  file_url: string | null;
-  status: LeadStatus;
-  created_at: string;
-}
 
 export interface LeadEmailPayload {
   id: string;
@@ -81,31 +64,7 @@ export type CommonFieldProps = {
   className?: string;
 };
 
-export const CONTROLLED_FIELDS = [
-  "chips",
-  "file",
-  "calendar",
-  "service-select",
-] as const;
-
-export type ControlledFieldType = (typeof CONTROLLED_FIELDS)[number];
-
-export type UncontrolledFieldType =
-  | "input"
-  | "checkbox"
-  | "radio"
-  | "textarea"
-  | "select"
-  | "geo";
-
-export type FieldType = ControlledFieldType | UncontrolledFieldType;
-
-export type ContactFormData = z.infer<typeof ContactFormSchema>;
-// export interface FormFieldConfig extends CommonFieldProps {
-//   readonly id: string;
-//   readonly type: FieldType;
-//   readonly name: keyof ContactFormData;
-// }
+export type ContactFormData = ContactFormSchema;
 export interface RawStepConfig {
   id: number;
   title: string;
@@ -115,21 +74,6 @@ export interface RawStepConfig {
   ui: {
     submitLabel?: string;
     nextLabel?: string;
-  };
-}
-export interface StepConfig {
-  step: number;
-  fields: (keyof ContactFormData)[];
-  component: (props: {
-    register: UseFormRegister<ContactFormData>;
-    errors?: FieldErrors<ContactFormData>;
-  }) => ReactNode;
-
-  ui: {
-    title: string;
-    subtitle: string;
-    nextLabel?: string;
-    submitLabel?: string;
   };
 }
 
@@ -229,6 +173,9 @@ export interface StepContextType {
   totalSteps: number;
   nextStep: () => void;
   prevStep: () => void;
+  canProceed?: boolean; // <- dodajemy
+  isLastStep?: boolean; // jeśli też chcesz wiedzieć, czy to ostatni krok
+  resetSteps?: () => void; // opcjonalnie, jeśli resetujesz
 }
 
 export interface FileUploadProps {
@@ -243,64 +190,11 @@ export interface FieldConfig<T> {
   type: FieldType;
 }
 
-export interface BaseField<
-  TType extends FieldType,
-  TValue,
-> extends CommonFieldProps {
-  readonly id: string;
-  readonly type: TType;
-  readonly name: keyof ContactFormData;
-  readonly defaultValue?: TValue;
-  readonly required?: boolean;
-  readonly dependsOn?: readonly FieldCondition[];
-}
-export interface InputFieldConfig extends BaseField<
-  "input" | "textarea",
-  string
-> {
-  autoComplete?: string;
-}
-export interface CheckboxFieldConfig extends BaseField<"checkbox", boolean> {}
-export interface SelectFieldConfig extends BaseField<
-  "select" | "radio",
-  string
-> {
-  options: readonly FieldOption[];
-}
-export interface ChipsFieldConfig extends BaseField<"chips", string[]> {
-  options: readonly FieldOption[];
-}
-export interface FileFieldConfig extends BaseField<"file", File | null> {
-  accept?: string;
-}
-export interface CalendarFieldConfig extends BaseField<"calendar", string> {
-  minDate?: string;
-  maxDate?: string;
-}
-export interface GeoFieldConfig extends BaseField<"geo", string> {}
-export interface ServiceSelectFieldConfig extends BaseField<
-  "service-select",
-  string[]
-> {}
-export type FormFieldConfig =
-  | InputFieldConfig
-  | CheckboxFieldConfig
-  | SelectFieldConfig
-  | ChipsFieldConfig
-  | FileFieldConfig
-  | CalendarFieldConfig
-  | GeoFieldConfig
-  | ServiceSelectFieldConfig;
-
-export type ConditionOperator = "equals" | "notEquals" | "includes" | "exists";
-export interface FieldCondition {
-  field: keyof ContactFormData;
-  operator: ConditionOperator;
-  value?: unknown;
-}
 export const fieldToZod = (field: FormFieldConfig): ZodTypeAny => {
+  if (field.schema) {
+    return field.schema;
+  }
   let schema: ZodTypeAny;
-
   switch (field.type) {
     case "input":
     case "textarea":
@@ -338,8 +232,6 @@ export const fieldToZod = (field: FormFieldConfig): ZodTypeAny => {
     schema = schema.refine((v) => v !== undefined && v !== null && v !== "", {
       message: "Pole wymagane",
     });
-  } else {
-    schema = schema.optional();
   }
 
   return schema;

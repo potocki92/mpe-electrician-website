@@ -3,7 +3,8 @@ import { FieldErrors, UseFormRegister } from "react-hook-form";
 
 import { FormFieldset } from "@/components/atoms/form/layout";
 import { Form } from "@/components/molecules/form";
-import { ContactFormData, FormFieldConfig } from "@/types/types";
+import { FormFieldConfig } from "@/types/form-fields";
+import { ContactFormData } from "@/types/types";
 
 export interface ContactStepProps {
   legend?: string;

@@ -1,5 +1,6 @@
 "use client";
 
+import { ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { Form } from "@/components/molecules/form";
@@ -9,8 +10,15 @@ import { StepNavigation } from "./steps/StepNavigation";
 
 interface ContactFormLayoutProps {
   form: any;
-  stepControls: any;
-  renderStep: () => React.ReactNode;
+  stepControls: {
+    step: number;
+    totalSteps: number;
+    nextStep: () => void;
+    prevStep: () => void;
+    resetSteps?: () => void;
+    isLastStep?: boolean;
+  };
+  renderStep: ReactNode;
   onSubmit: (data: any) => void;
   portalElement: HTMLElement | null;
   children?: React.ReactNode;
@@ -52,7 +60,7 @@ export const ContactFormLayout = ({
                 stepKey={stepControls.step}
                 className="min-h-75"
               >
-                {renderStep()}
+                {renderStep}
               </Step.Transition>
             </Step.Content>
 

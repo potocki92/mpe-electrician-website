@@ -1,62 +1,61 @@
 "use client";
 import { ChevronLeft, ChevronRight, Send } from "lucide-react";
+import { UseFormReturn } from "react-hook-form";
 
 import { StepButton } from "@/components/atoms/step";
-import { cn } from "@/lib/utils";
-
-interface StepNavButtonsProps {
-  isFirstStep: boolean;
-  isLastStep: boolean;
-  isSubmitting: boolean;
-  isValid: boolean;
-  onPrev: () => void;
-  onNext?: () => void;
-  labels: {
-    next: string;
-    submit: string;
-  };
-}
+import { ContactFormSchema } from "@/components/organisms/contact-form/contactSchema";
+import { ContactFormData } from "@/types/types";
 
 export const StepNavButtons = ({
   isFirstStep,
   isLastStep,
   isSubmitting,
-  isValid,
   onPrev,
   onNext,
   labels,
-}: StepNavButtonsProps) => (
-  <div className="flex gap-3 items-center">
-    {!isFirstStep && (
-      <StepButton
-        type="button"
-        variant="outline"
-        onClick={onPrev}
-        className="h-11 px-4 border-zinc-800 bg-transparent text-zinc-400 hover:text-white shrink-0"
-      >
-        <ChevronLeft className="w-5 h-5" />
-      </StepButton>
-    )}
+  triggerStepFields,
+  form,
+}: {
+  isFirstStep: boolean;
+  isLastStep: boolean;
+  isSubmitting: boolean;
+  onPrev: () => void;
+  onNext?: () => void;
+  labels: { next: string; submit: string };
+  triggerStepFields: (keyof ContactFormSchema)[];
+  form: UseFormReturn<ContactFormData>;
+}) => {
+  const handleNext = async () => {
+    if (!onNext) return;
+    const fieldsToTrigger = triggerStepFields.filter(
+      (f): f is keyof ContactFormData =>
+        typeof f === "string" && f in form.getValues(),
+    );
 
-    <StepButton
-      type={isLastStep ? "submit" : "button"}
-      onClick={isLastStep ? undefined : onNext}
-      isLoading={isSubmitting}
-      disabled={isSubmitting || (isLastStep && !isValid)}
-      className={cn(
-        "flex-1 h-11 text-sm font-medium transition-all active:scale-[0.98]",
-        "bg-yellow-500 text-zinc-950 hover:bg-zinc-200 shadow-sm",
-        isLastStep && "bg-yellow-500 hover:bg-yellow-600 text-black",
+    if (!fieldsToTrigger.length) {
+      onNext(); // jeśli nie ma pól do walidacji, idź dalej
+      return;
+    }
+    // trigger tylko bieżącego kroku
+    const isValid = await form.trigger(fieldsToTrigger);
+    if (isValid) onNext();
+  };
+
+  return (
+    <div className="flex gap-3 items-center">
+      {!isFirstStep && (
+        <StepButton type="button" variant="outline" onClick={onPrev}>
+          <ChevronLeft />
+        </StepButton>
       )}
-    >
-      <div className="flex items-center justify-center gap-2">
-        <span>{isLastStep ? labels.submit : labels.next}</span>
-        {isLastStep ? (
-          <Send className="w-4 h-4" />
-        ) : (
-          <ChevronRight className="w-4 h-4" />
-        )}
-      </div>
-    </StepButton>
-  </div>
-);
+
+      <StepButton
+        type={isLastStep ? "submit" : "button"}
+        onClick={isLastStep ? undefined : handleNext}
+        isLoading={isSubmitting}
+      >
+        {isLastStep ? labels.submit : labels.next}
+      </StepButton>
+    </div>
+  );
+};

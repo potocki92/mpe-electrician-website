@@ -11,7 +11,7 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 
-import { ContactForm } from "../contact-form/ContactForm";
+// import { ContactForm } from "../contact-form/ContactForm";
 
 interface ContactDrawerProps {
   open: boolean;
@@ -38,10 +38,10 @@ export const ContactDrawer = ({
           <DrawerDescription>Zostaw dane – oddzwonimy</DrawerDescription>
         </DrawerHeader>
         <div className="no-scrollbar overflow-y-auto px-4">
-          <ContactForm
+          {/* <ContactForm
             onSuccessClose={() => onOpenChange(false)}
             portalTargetId="drawer-footer-actions"
-          />
+          /> */}
         </div>
         <DrawerFooter id="drawer-footer-actions" className="pt-2 pb-6 px-4" />
       </DrawerContent>

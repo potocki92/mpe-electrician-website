@@ -4,30 +4,32 @@ import { useFormContext } from "react-hook-form";
 
 import { StepNavButtons } from "@/components/molecules/step/StepNavButtons";
 import { StepTrustBar } from "@/components/molecules/step/StepTrustBar";
-import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
+import { REGISTRATION_STEPS } from "@/constants/steps";
 import { useStepContext } from "@/context/StepContext";
+import { FormFieldConfig } from "@/types/form-fields";
+import { ContactFormData } from "@/types/types";
 
 export const StepNavigation = memo(() => {
   const { step, totalSteps, nextStep, prevStep } = useStepContext();
-  const {
-    formState: { isSubmitting, isValid },
-  } = useFormContext();
+  const form = useFormContext<ContactFormData>();
 
-  const currentStepConfig = CONTACT_STEPS_CONFIG.find((s) => s.step === step);
-
+  const currentStepConfig = REGISTRATION_STEPS[step];
   return (
     <div className="w-full space-y-4">
       <StepNavButtons
-        isFirstStep={step === 1}
-        isLastStep={step === totalSteps}
-        isSubmitting={isSubmitting}
-        isValid={isValid}
+        isFirstStep={step === 0}
+        isLastStep={step === totalSteps - 1}
         onPrev={prevStep}
-        onNext={nextStep}
+        onNext={nextStep} // StepNavButtons i tak wywoła trigger
+        isSubmitting={form.formState.isSubmitting}
         labels={{
           next: currentStepConfig?.ui.nextLabel ?? "Kontynuuj",
           submit: currentStepConfig?.ui.submitLabel ?? "Wyślij",
         }}
+        triggerStepFields={
+          currentStepConfig?.fields.map((f: FormFieldConfig) => f.name) || []
+        }
+        form={form} // <-- przekazujesz cały kontekst, StepNavButtons go używa do trigger()
       />
       <StepTrustBar />
     </div>

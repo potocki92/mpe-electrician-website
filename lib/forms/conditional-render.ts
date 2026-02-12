@@ -1,4 +1,5 @@
-import { ContactFormData, FormFieldConfig } from "@/types/types";
+import { FormFieldConfig } from "@/types/form-fields";
+import { ContactFormData,  } from "@/types/types";
 
 /**
  * Determines if a form field should render based on dependency conditions.
