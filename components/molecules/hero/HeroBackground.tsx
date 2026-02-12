@@ -1,7 +1,6 @@
 "use client";
 
-import { HeroImage } from "@/components/atoms/HeroImage";
-import { HeroOverlay } from "@/components/atoms/HeroOverlay";
+import { HeroImage, HeroOverlay } from "@/components/atoms/hero";
 import type { BreakpointKey } from "@/lib/config/breakpoints";
 
 export interface HeroBackgroundProps {
