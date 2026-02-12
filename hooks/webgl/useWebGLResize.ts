@@ -1,0 +1,32 @@
+"use client";
+
+import { useEffect } from "react";
+
+/**
+ * Handles canvas resizing with DPR scaling.
+ */
+export const useWebGLResize = (
+  canvas: HTMLCanvasElement | null,
+  gl: WebGL2RenderingContext | null
+) => {
+  useEffect(() => {
+    if (!canvas || !gl) return;
+
+    const resize = () => {
+      const dpr = window.devicePixelRatio || 1;
+
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+
+      canvas.style.width = `${window.innerWidth}px`;
+      canvas.style.height = `${window.innerHeight}px`;
+
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    };
+
+    resize();
+    window.addEventListener("resize", resize);
+
+    return () => window.removeEventListener("resize", resize);
+  }, [canvas, gl]);
+};
