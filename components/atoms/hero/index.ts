@@ -4,7 +4,6 @@ export { HeroAccentText } from "./HeroAccentText";
 export { HeroEyebrow } from "./HeroEyebrow";
 export { HeroLocationBadge } from "./HeroLocationBadge";
 export { HeroImage } from "./HeroImage";
-export { HeroLocationBadge } from "./HeroLocationBadge"
 export { HeroButton } from "./HeroButton";
 export { HeroOverlay } from "./HeroOverlay";
 export { HeroSubLabel } from "./HeroSubLabel";
