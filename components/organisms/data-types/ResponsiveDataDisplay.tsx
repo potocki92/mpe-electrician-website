@@ -1,29 +1,23 @@
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { DataTable } from "./DataTable";
 import { DataList } from "./DataList";
-import { ResponsiveDataDisplayProps } from "./types";
 
-/**
- * Responsive data rendering component.
- *
- * @template T Row object type
- */
-export function ResponsiveDataDisplay<T extends { id: string | number }>({
+export function ResponsiveDataGrid<T extends { id: string | number }>({
   data,
-}: ResponsiveDataDisplayProps<T>) {
-  const isDesktop = useBreakpoint(768);
+  columns,
+}: {
+  data: T[];
+  columns: any[];
+}) {
+  const isDesktop = useBreakpoint("md"); // min-width 768px
 
   if (!data.length) {
-    return (
-      <div className="p-8 text-center text-muted-foreground">
-        No data available.
-      </div>
-    );
+    return <div className="p-8 text-center text-muted-foreground">No data</div>;
   }
 
   return isDesktop ? (
-    <DataTable data={data} />
+    <DataTable data={data} columns={columns} />
   ) : (
-    <DataList data={data} />
+    <DataList data={data} columns={columns} />
   );
 }
