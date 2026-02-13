@@ -3,7 +3,7 @@
 import { Trash2, Paperclip, User, Edit2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/helpers/classnames";
+import { cn } from "@/lib/utils";
 import { ColumnDef, Lead } from "@/types/types";
 
 import { LeadBadge } from "./LeadBadge";

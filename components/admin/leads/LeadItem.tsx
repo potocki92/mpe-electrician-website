@@ -23,7 +23,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { cn } from "@/lib/helpers/classnames";
+import { cn } from "@/lib/utils";
 import { LeadItemProps } from "@/types/types";
 
 import { LeadBadge } from "./LeadBadge";

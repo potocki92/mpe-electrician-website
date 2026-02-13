@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 
-import { Brand } from "../brand/molecules/Brand";
+import { Brand } from "@/components/molecules/brand/Brand";
 
 interface AdminHeaderProps {
   onLogout: () => void;
