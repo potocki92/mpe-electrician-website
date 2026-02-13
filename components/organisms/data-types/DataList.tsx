@@ -1,29 +1,25 @@
-import { DataListProps } from "./types";
-import { DataListItem } from "@/components/molecules/data-display/DataListItem";
-import { generateSchema } from "./generateSchema";
+import { DataColumn, BaseRow } from "../molecules/types";
+import { DataListContainer } from "@/components/atoms/DataListContainer";
+import { ListRowRenderer } from "../molecules/ListRowRenderer";
 
-/**
- * Mobile list renderer.
- *
- * @template T Row type
- */
-export function DataList<T extends { id: string | number }>({
+interface Props<T extends BaseRow> {
+  data: T[];
+  columns: DataColumn<T>[];
+}
+
+export function DataList<T extends BaseRow>({
   data,
   columns,
-}: DataListProps<T>) {
-  if (!data.length) return null;
-
-  const resolvedColumns = columns ?? generateSchema(data[0]);
-
+}: Props<T>) {
   return (
-    <div className="space-y-4 md:hidden">
+    <DataListContainer>
       {data.map((row) => (
-        <DataListItem
+        <ListRowRenderer
           key={row.id}
           row={row}
-          columns={resolvedColumns}
+          columns={columns}
         />
       ))}
-    </div>
+    </DataListContainer>
   );
 }
