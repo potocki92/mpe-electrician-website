@@ -1,33 +1,33 @@
-import { DataTableProps } from "./types";
-import { DataRow } from "@/components/molecules/data-display/DataRow";
-import { DataTableHead } from "@/components/molecules/data-display/DataTableHead";
-import { generateSchema } from "./generateSchema";
+import { DataColumn, BaseRow } from "../molecules/types";
+import { DataTableShell } from "@/components/atoms/DataTableShell";
+import { DataTableElement } from "@/components/atoms/DataTableElement";
+import { DataTableBody } from "@/components/atoms/DataTableBody";
+import { TableHeader } from "../molecules/TableHeader";
+import { TableRowRenderer } from "../molecules/TableRowRenderer";
 
-/**
- * Desktop table renderer.
- *
- * @template T Row type
- */
-export function DataTable<T extends { id: string | number }>({
+interface Props<T extends BaseRow> {
+  data: T[];
+  columns: DataColumn<T>[];
+}
+
+export function DataTable<T extends BaseRow>({
   data,
   columns,
-}: DataTableProps<T>) {
-  if (!data.length) return null;
-
-  const resolvedColumns = columns ?? generateSchema(data[0]);
-
+}: Props<T>) {
   return (
-    <table className="w-full hidden md:table border-collapse">
-      <DataTableHead columns={resolvedColumns} />
-      <tbody>
-        {data.map((row) => (
-          <DataRow
-            key={row.id}
-            row={row}
-            columns={resolvedColumns}
-          />
-        ))}
-      </tbody>
-    </table>
+    <DataTableShell>
+      <DataTableElement>
+        <TableHeader columns={columns} />
+        <DataTableBody>
+          {data.map((row) => (
+            <TableRowRenderer
+              key={row.id}
+              row={row}
+              columns={columns}
+            />
+          ))}
+        </DataTableBody>
+      </DataTableElement>
+    </DataTableShell>
   );
 }
