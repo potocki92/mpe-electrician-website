@@ -9,9 +9,7 @@ import { HeroStats } from "./HeroStats";
 export const Hero = () => {
   return (
     <>
-      <Section
-        className="relative w-screen min-h-100dvh flex items-center overflow-hidden"
-      >
+      <Section className="relative w-screen min-h-100dvh flex items-center overflow-hidden">
         <Section.Body className="px-0 z-10 w-full flex items-center">
           <HeroCanvas />
           <HeroBackground />

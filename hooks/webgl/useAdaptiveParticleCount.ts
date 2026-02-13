@@ -1,22 +1,30 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * Returns optimized particle count based on device capabilities.
  *
- * - Reduces particles on low-end devices
- * - Adapts to screen size
+ * - Handles SSR safely
  */
-export const useAdaptiveParticleCount = (
-  baseCount: number
-): number => {
-  return useMemo(() => {
-    const width = window.innerWidth;
+export const useAdaptiveParticleCount = (baseCount: number): number => {
+  const [count, setCount] = useState(baseCount);
 
-    if (width < 640) return Math.floor(baseCount * 0.4);
-    if (width < 1024) return Math.floor(baseCount * 0.7);
+  useEffect(() => {
+    // Nie działa w SSR, tylko w przeglądarce
+    const updateCount = () => {
+      const width = window.innerWidth;
 
-    return baseCount;
+      if (width < 640) setCount(Math.floor(baseCount * 0.4));
+      else if (width < 1024) setCount(Math.floor(baseCount * 0.7));
+      else setCount(baseCount);
+    };
+
+    updateCount();
+
+    window.addEventListener("resize", updateCount);
+    return () => window.removeEventListener("resize", updateCount);
   }, [baseCount]);
+
+  return count;
 };

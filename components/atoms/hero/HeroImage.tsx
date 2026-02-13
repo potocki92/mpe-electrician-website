@@ -1,16 +1,18 @@
 "use client";
 
 import Image from "next/image";
+
 import { useBreakpoint } from "@/hooks/useBreakpoint";
+import { useEffect, useState } from "react";
 
 export interface HeroImageProps {
-  /** 
+  /**
    * Path to the desktop version of the image.
    * Should be optimized (e.g., WebP/AVIF).
    */
   desktopSrc: string;
 
-  /** 
+  /**
    * Path to the mobile version of the image.
    * Typically smaller file size.
    */
@@ -73,9 +75,16 @@ export const HeroImage = ({
   opacityClassName = "opacity-60 md:opacity-70",
   breakpoint = "md",
 }: HeroImageProps) => {
-  const isDesktop = useBreakpoint(breakpoint, "up");
+  const [hydrated, setHydrated] = useState(false);
 
-  const src = isDesktop ? desktopSrc : mobileSrc;
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
+
+  const breakpointMatches = useBreakpoint(breakpoint, "up");
+
+  // Wybieramy obraz dopiero po hydratacji
+  const src = hydrated && breakpointMatches ? desktopSrc : mobileSrc;
 
   return (
     <Image

@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, RefObject } from "react";
 
 /**
  * Handles canvas resizing with DPR scaling.
  */
 export const useWebGLResize = (
-  canvas: HTMLCanvasElement | null,
+  canvasRef: RefObject<HTMLCanvasElement | null>,
   gl: WebGL2RenderingContext | null
 ) => {
   useEffect(() => {
+    const canvas = canvasRef.current;
     if (!canvas || !gl) return;
 
     const resize = () => {
@@ -28,5 +29,5 @@ export const useWebGLResize = (
     window.addEventListener("resize", resize);
 
     return () => window.removeEventListener("resize", resize);
-  }, [canvas, gl]);
+  }, [canvasRef, gl]);
 };

@@ -1,16 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useEffect, RefObject } from "react";
 
 /**
  * Initializes WebGL2 context safely.
  */
-export const useWebGLContext = (
-  canvas: HTMLCanvasElement | null
-) => {
+export const useWebGLContext = (canvasRef: RefObject<HTMLCanvasElement | null>) => {
   const [gl, setGl] = useState<WebGL2RenderingContext | null>(null);
 
   useEffect(() => {
+    const canvas = canvasRef.current;
     if (!canvas) return;
 
     const context = canvas.getContext("webgl2", {
@@ -19,7 +18,7 @@ export const useWebGLContext = (
     }) as WebGL2RenderingContext | null;
 
     setGl(context);
-  }, [canvas]);
+  }, [canvasRef]);
 
   return gl;
 };
