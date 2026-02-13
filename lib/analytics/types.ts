@@ -1,4 +1,8 @@
-export type AnalyticsEvent = "page_view" | "cta_click" | "drawer_open" | "form_submit";
+export type AnalyticsEvent =
+  | "page_view"
+  | "cta_click"
+  | "drawer_open"
+  | "form_submit";
 
 export interface PageViewPayload {
   event: "page_view";
@@ -25,8 +29,8 @@ export interface FormSubmitPayload {
   formId: string;
   page?: string;
   device?: "mobile" | "desktop";
+  sessionId?: string;
 }
-
 export type TrackEventPayload =
   | PageViewPayload
   | CtaClickPayload
