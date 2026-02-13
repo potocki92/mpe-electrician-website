@@ -47,17 +47,19 @@ export const Step3Schema = ContactFormSchema.pick({
   privacyPolicy: true,
 });
 
-export const CONTACT_FORM_DEFAULT_VALUES = {
+export const CONTACT_FORM_DEFAULT_VALUES = [{
   clientType: "private",
   packageId: null,
   services: [],
   location: "",
+},{
   timeline: "",
   preferredDate: null,
   message: "",
   attachments: null,
+},{
   name: "",
   phone: "",
   email: "",
   privacyPolicy: false,
-};
+}];
