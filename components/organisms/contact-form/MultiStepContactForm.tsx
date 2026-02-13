@@ -9,116 +9,123 @@ import { useZodForm } from "@/hooks/useZodForm";
 import { ContactFormLayout } from "./ContactFormLayout";
 import {
   ContactFormSchema,
-  Step1Schema,
-  Step2Schema,
-  Step3Schema,
-  STEP_DEFAULT_VALUES,
+  CONTACT_FORM_DEFAULT_VALUES,
 } from "./contactSchema";
+
+/**
+ * Field groups assigned to each step of the multi-step form.
+ *
+ * These field arrays are used for step-level validation.
+ * Instead of validating the entire schema on each step,
+ * we only validate the fields relevant to the current step
+ * using `form.trigger(fields)`.
+ */
+const STEP_FIELDS: (keyof typeof CONTACT_FORM_DEFAULT_VALUES)[][] = [
+  ["clientType", "packageId", "services", "location"],
+  ["timeline", "preferredDate", "message", "attachments"],
+  ["name", "phone", "email", "privacyPolicy"],
+];
 
 /**
  * MultiStepContactForm
  *
- * A multi-step contact form built with:
- * - react-hook-form (form state management)
- * - Zod (step-level and full-schema validation)
- * - A shared global state to persist data across steps
+ * A production-ready multi-step form implementation built with:
+ * - react-hook-form
+ * - Zod schema validation
  *
- * Architecture Overview:
- * -------------------------------------------------------
- * 1. The form is divided into multiple steps (Step1, Step2, Step3).
- * 2. Each step uses its own Zod schema to validate only its relevant fields.
- * 3. All form data is stored in a single global state object (`formValues`).
- * 4. When navigating to the next step:
- *    - Current step data is merged into `formValues`
- *    - The active step index is incremented
- * 5. On the final step:
- *    - The complete form is validated using `ContactFormSchema`
- *    - The full dataset is submitted to `/api/contact`
+ * Architectural principles:
+ * - Single global form instance
+ * - Single global Zod schema
+ * - Step-based validation using `trigger`
+ * - No form state reset when navigating between steps
  *
- * Why this approach:
- * -------------------------------------------------------
- * - Prevents data loss when navigating back to previous steps
- * - Ensures the backend always receives the complete form payload
- * - Avoids runtime validation errors caused by partial step data
- * - Keeps validation scoped to the active step for better UX
+ * This approach ensures:
+ * - Persistent form state across steps
+ * - Full data submission at the final step
+ * - Granular validation per step
  *
- * Key Benefits:
- * -------------------------------------------------------
- * ✔ Persistent state across steps
- * ✔ Single source of truth for the entire form
- * ✔ Safe full-schema validation before submission
- * ✔ Easily extendable with additional steps
- *
- * Requirements:
- * -------------------------------------------------------
- * - STEP_DEFAULT_VALUES must contain default values for all steps
- * - CONTACT_STEPS_CONFIG must define the component for each step
- * - useZodForm must support schema-based validation
- *
- * Notes:
- * -------------------------------------------------------
- * - The backend performs final validation for security.
- * - Only the active step is validated on navigation.
- * - The complete dataset is submitted only on the last step.
+ * @component
+ * @returns {JSX.Element} Multi-step contact form component
  */
-export const MultiStepContactForm = () => {
-  const [step, setStep] = useState(0);
+export const MultiStepContactForm = (): JSX.Element => {
+  /**
+   * Tracks the current step index.
+   */
+  const [step, setStep] = useState<number>(0);
 
-  // 🔥 GLOBALNY STAN CAŁEGO FORMULARZA
-  const [formValues, setFormValues] = useState({
-    ...STEP_DEFAULT_VALUES[0],
-    ...STEP_DEFAULT_VALUES[1],
-    ...STEP_DEFAULT_VALUES[2],
-  });
-
-  const stepSchemas = [Step1Schema, Step2Schema, Step3Schema];
-
+  /**
+   * Initialize the form with:
+   * - A single global schema
+   * - Global default values
+   *
+   * Using a single schema prevents form re-initialization
+   * and state reset when the step changes.
+   */
   const { form, handleSubmit, error } = useZodForm({
-    schema: stepSchemas[step],
-    defaultValues: formValues, // 🔥 zawsze pełny stan
+    schema: ContactFormSchema,
+    defaultValues: CONTACT_FORM_DEFAULT_VALUES,
     submitHandler: async (data) => {
-      // zapisujemy aktualny krok do globalnego stanu
-      const updatedValues = { ...formValues, ...data };
-      setFormValues(updatedValues);
-
-      // jeśli nie ostatni krok → idziemy dalej
-      if (step < stepSchemas.length - 1) {
-        setStep((prev) => prev + 1);
-        return true;
-      }
-
-      // 🔥 OSTATNI KROK → wysyłamy CAŁY formularz
       try {
-        const parsed = ContactFormSchema.parse(updatedValues);
-
-        const res = await fetch("/api/contact", {
+        const response = await fetch("/api/contact", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(parsed),
+          body: JSON.stringify(data),
         });
 
-        if (!res.ok) {
-          const text = await res.text();
-          console.error("API error:", res.status, text);
+        if (!response.ok) {
+          console.error("API request failed");
           return false;
         }
 
         return true;
       } catch (err) {
-        console.error("Submit failed:", err);
+        console.error("Submission error:", err);
         return false;
       }
     },
   });
 
+  /**
+   * Handles navigation to the next step.
+   *
+   * - Validates only the current step fields
+   * - If valid, moves to the next step
+   * - If on the last step, triggers full form submission
+   */
+  const nextStep = async (): Promise<void> => {
+    const fields = STEP_FIELDS[step];
+    const isValid = await form.trigger(fields);
+
+    if (!isValid) return;
+
+    if (step < STEP_FIELDS.length - 1) {
+      setStep((prev) => prev + 1);
+    } else {
+      await form.handleSubmit(handleSubmit)();
+    }
+  };
+
+  /**
+   * Handles navigation to the previous step.
+   */
+  const prevStep = (): void => {
+    setStep((prev) => prev - 1);
+  };
+
+  /**
+   * Resolves the component associated with the current step.
+   */
   const CurrentStepComponent = CONTACT_STEPS_CONFIG[step].component;
 
+  /**
+   * Control object passed into the layout step wrapper.
+   */
   const stepControls = {
     step,
-    totalSteps: stepSchemas.length,
-    nextStep: () => form.handleSubmit(handleSubmit)(),
-    prevStep: () => setStep((prev) => prev - 1),
-    isLastStep: step === stepSchemas.length - 1,
+    totalSteps: STEP_FIELDS.length,
+    nextStep,
+    prevStep,
+    isLastStep: step === STEP_FIELDS.length - 1,
   };
 
   return (
