@@ -32,3 +32,10 @@ export interface DataHeaderCellProps {
 export interface DataTableShellProps {
   children: ReactNode;
 }
+
+/**
+* Props for DataTableElement component. 
+*/
+export interface DataTableElementProps {
+  children: ReactNode;
+}
