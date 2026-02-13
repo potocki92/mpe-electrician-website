@@ -10,7 +10,7 @@ export const StepIndicator = ({ className = "" }) => {
     //   ))}
     // </div>
     <p className="text-sm text-muted-foreground">
-      Krok {step} z {totalSteps}
+      Krok {step + 1} z {totalSteps}
     </p>
   );
 };
