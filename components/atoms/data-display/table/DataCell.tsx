@@ -1,9 +1,12 @@
-import { DataCellProps } from "./types";
+import { DataCellProps } from "../types";
 
 /**
  * Atomic table cell component.
  *
- * @param props.children Content rendered inside the cell
+ * Represents a single `<td>` element within a table row.
+ * Designed as a low-level primitive used inside DataTableRow.
+ *
+ * @param props.children - Content rendered inside the cell
  * @returns Table cell element
  */
 export function DataCell({ children }: DataCellProps) {

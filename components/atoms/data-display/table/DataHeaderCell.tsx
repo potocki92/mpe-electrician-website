@@ -1,9 +1,11 @@
-import { DataHeaderCellProps } from "./types";
+import { DataHeaderCellProps } from "../types";
 
 /**
  * Atomic table header cell component.
  *
- * @param props.children Header label
+ * Represents a `<th>` element used inside table header rows.
+ *
+ * @param props.children - Header label
  * @returns Table header cell element
  */
 export function DataHeaderCell({ children }: DataHeaderCellProps) {

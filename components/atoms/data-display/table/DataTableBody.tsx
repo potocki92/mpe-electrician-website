@@ -1,0 +1,13 @@
+import { DataTableBodyProps } from "../types";
+
+/**
+ * Table body wrapper component.
+ *
+ * Represents the `<tbody>` element.
+ *
+ * @param props.children - Table rows
+ * @returns Table body element
+ */
+export function DataTableBody({ children }: DataTableBodyProps) {
+  return <tbody>{children}</tbody>;
+}
