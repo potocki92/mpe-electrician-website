@@ -1,7 +1,7 @@
 "use client";
 
-import { HERO_STATS } from "@/constants/hero";
 import { HeroStatItem } from "@/components/molecules/hero";
+import { HERO_STATS } from "@/constants/hero";
 
 interface HeroStatsProps {
   /** Optional Tailwind class overrides for stats container */

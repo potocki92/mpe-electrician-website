@@ -1,36 +1,8 @@
 "use client";
 
 import { HeroImage, HeroOverlay } from "@/components/atoms/hero";
-import type { BreakpointKey } from "@/lib/config/breakpoints";
 
-export interface HeroBackgroundProps {
-  /** Desktop background image source */
-  desktopSrc: string;
-
-  /** Mobile background image source */
-  mobileSrc: string;
-
-  /** Accessible alt text */
-  alt: string;
-
-  /**
-   * Overlay visual variant
-   * @default "gradient"
-   */
-  overlayVariant?: "dark" | "gradient" | "none";
-
-  /**
-   * Preload image with high priority
-   * @default true
-   */
-  priority?: boolean;
-
-  /**
-   * Breakpoint at which desktop image is used
-   * @default "md"
-   */
-  breakpoint?: BreakpointKey;
-}
+import { HeroBackgroundProps } from "./types";
 
 /**
  * Hero background organism component.

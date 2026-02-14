@@ -3,10 +3,7 @@
 import { HeroEyebrow, HeroDescription } from "@/components/atoms/hero";
 import { HERO_CONTENT } from "@/constants/hero";
 
-interface HeroSubContentProps {
-  /** Optional Tailwind class overrides */
-  className?: string;
-}
+import { HeroSubContentProps } from "./types";
 
 /**
  * HeroSubContent molecule

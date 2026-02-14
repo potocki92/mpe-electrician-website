@@ -66,7 +66,7 @@ export function useZodForm<TSchema extends ZodType<any, any>>({
   const form = useForm<zInfer<TSchema>>({
     resolver: zodResolver(schema),
     mode: "onChange",
-    shouldUnregister: true,
+    shouldUnregister: false,
     defaultValues,
   });
 

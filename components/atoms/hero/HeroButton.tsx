@@ -2,12 +2,7 @@
 
 import { ArrowRight } from "lucide-react";
 
-interface HeroButtonProps {
-  /** Text displayed inside the button */
-  label: string;
-  /** Click handler function */
-  onClick: () => void;
-}
+import { HeroButtonProps } from "@/components/molecules/hero/types";
 
 /**
  * Styled hero CTA button with arrow icon.
@@ -21,7 +16,7 @@ export const HeroButton = ({ label, onClick }: HeroButtonProps) => (
   <button
     onClick={onClick}
     aria-label={label}
-    className="group relative w-full sm:w-auto h-14 sm:h-16 px-8 text-base sm:text-lg font-bold
+    className="cursor-pointer group relative w-full sm:w-auto h-14 sm:h-16 px-8 text-base sm:text-lg font-bold
       bg-yellow-500 text-black hover:bg-yellow-400 rounded-xl transition-all
       shadow-[0_0_20px_-5px_rgba(234,179,8,0.4)]
       hover:shadow-[0_0_30px_-5px_rgba(234,179,8,0.6)]

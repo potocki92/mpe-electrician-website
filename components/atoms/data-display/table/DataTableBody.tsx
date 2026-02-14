@@ -10,4 +10,4 @@ import { DataTableBodyProps } from "../types";
  */
 export const DataTableBody = ({ children }: DataTableBodyProps) => {
   return <tbody>{children}</tbody>;
-}
+};

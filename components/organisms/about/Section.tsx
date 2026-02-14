@@ -1,11 +1,12 @@
 "use client";
 
-import { AboutCard } from "@/components/about/molecules";
 import { Section } from "@/components/section";
 import { ABOUT_CONTENT } from "@/constants/about";
 import { useScrollReveal } from "@/hooks/scroll/useScrollReveal";
 
-export const About = () => {
+import { AboutCard } from "./Card";
+
+export const AboutSection = () => {
   const { isVisible, ref } = useScrollReveal(0.1);
 
   return (

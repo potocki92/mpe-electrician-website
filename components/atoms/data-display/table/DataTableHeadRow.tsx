@@ -10,4 +10,4 @@ import { DataTableHeadRowProps } from "../types";
  */
 export const DataTableHeadRow = ({ children }: DataTableHeadRowProps) => {
   return <tr className="bg-muted/40">{children}</tr>;
-}
+};

@@ -1,15 +1,12 @@
 "use client";
 
-import { ContactDrawer } from "@/components/organisms/drawer/ContactDrawer";
 import { HeroSubLabel, HeroButton } from "@/components/atoms/hero";
+import { ContactDrawer } from "@/components/organisms/drawer/ContactDrawer";
 import { useHeroCTA } from "@/hooks/useHeroCTA";
 
-interface HeroCtaProps {
-  /** Main CTA label */
-  label: string;
-  /** Subtext displayed under the button */
-  subLabel: string;
-}
+import { HeroCtaProps } from "./types";
+
+
 
 /**
  * Hero CTA molecule.

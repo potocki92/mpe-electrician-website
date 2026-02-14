@@ -1,7 +1,8 @@
 "use client";
 
-import { HeroCta } from "./HeroCTA";
 import { HERO_CONTENT } from "@/constants/hero";
+
+import { HeroCta } from "./HeroCTA";
 
 interface HeroCTAWrapperProps {
   /** Optional Tailwind class overrides */

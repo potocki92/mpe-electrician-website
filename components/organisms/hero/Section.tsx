@@ -1,9 +1,9 @@
 "use client";
 
-import { HeroStats } from "@/components/hero/organisms";
 import { HeroBackground, HeroContent } from "@/components/molecules/hero";
-import { ParticlesBackground } from "@/components/particlesBackground";
 import { Section } from "@/components/section";
+
+import { HeroStats } from "./HeroStats";
 
 interface HeroProps {
   /** Optional Tailwind class overrides for the Hero wrapper */
@@ -21,13 +21,12 @@ interface HeroProps {
  * @example
  * <Hero className="min-h-screen" />
  */
-export const Hero = ({ className = "" }: HeroProps) => {
+export const HeroSection = ({ className = "" }: HeroProps) => {
   return (
     <Section
       className={`relative w-screen min-h-100dvh flex items-center overflow-hidden ${className}`}
     >
       <Section.Body className="px-0 z-10 w-full flex items-center">
-        {/* <ParticlesBackground /> */}
         <HeroBackground
           desktopSrc="/images/hero-tools-bg.webp"
           mobileSrc="/images/hero-tools-bg-mobile.webp"

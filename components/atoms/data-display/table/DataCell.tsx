@@ -10,9 +10,5 @@ import { DataCellProps } from "../types";
  * @returns Table cell element
  */
 export const DataCell = ({ children }: DataCellProps) => {
-  return (
-    <td className="px-4 py-3 border align-top text-sm">
-      {children}
-    </td>
-  );
-}
+  return <td className="px-4 py-3 border align-top text-sm">{children}</td>;
+};

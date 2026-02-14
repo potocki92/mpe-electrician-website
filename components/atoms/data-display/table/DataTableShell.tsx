@@ -9,9 +9,5 @@ import { DataTableShellProps } from "../types";
  * @returns Scrollable container
  */
 export const DataTableShell = ({ children }: DataTableShellProps) => {
-  return (
-    <div className="w-full overflow-x-auto">
-      {children}
-    </div>
-  );
-}
+  return <div className="w-full overflow-x-auto">{children}</div>;
+};

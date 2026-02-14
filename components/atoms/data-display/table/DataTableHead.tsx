@@ -12,4 +12,4 @@ import { DataTableHeadProps } from "../types";
  */
 export const DataTableHead = ({ children }: DataTableHeadProps) => {
   return <thead>{children}</thead>;
-}
+};

@@ -2,13 +2,12 @@ import { z } from "zod";
 
 export const ClientTypeEnum = z.enum(["private", "business"]);
 export const PackageEnum = z.enum(["apartment", "developer", "commercial"]);
-export const TimelineEnum = z.enum([
-  "asap",
-  "this_month",
-  "flexible",
-  "quote_only",
-]);
-
+export const TimelineEnum = z.enum(
+  ["asap", "this_month", "flexible", "quote_only"],
+  {
+    required_error: "Wybierz preferowany termin realizacji",
+  },
+);
 export const ContactFormSchema = z.object({
   clientType: ClientTypeEnum,
   packageId: PackageEnum.optional(),
@@ -18,9 +17,23 @@ export const ContactFormSchema = z.object({
   preferredDate: z.date().optional().nullable(),
   message: z.string().optional(),
   attachments: z.any().optional(),
-  name: z.string().min(2, "Podaj swoje imię"),
-  phone: z.string().min(9, "Numer telefonu jest za krótki"),
-  email: z.string().email("Niepoprawny format email"),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Imię jest wymagane")
+    .min(2, "Imię musi mieć co najmniej 2 znaki"),
+  phone: z
+    .string()
+    .trim()
+    .min(1, "Numer telefonu jest wymagany")
+    .regex(/^[0-9+\s-]{9,}$/, "Niepoprawny numer telefonu"),
+
+  email: z
+    .string()
+    .trim()
+    .min(1, "Adres email jest wymagany")
+    .email("Niepoprawny format email"),
+
   privacyPolicy: z.literal(true, {
     errorMap: () => ({ message: "Musisz zaakceptować politykę prywatności" }),
   }),
@@ -55,7 +68,7 @@ export const STEP_DEFAULT_VALUES = [
     location: "",
   },
   {
-    timeline: "",
+    timeline: undefined,
     preferredDate: null,
     message: "",
     attachments: null,

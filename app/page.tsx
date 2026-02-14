@@ -1,9 +1,9 @@
 import dynamic from "next/dynamic";
 
 import { AvailabilityBar } from "@/components/availability-bar";
-import { Hero } from "@/components/organisms/hero";
+import { HeroSection } from "@/components/organisms/hero";
 import { Navbar } from "@/components/organisms/navbar";
-const About = dynamic(() => import("@/components/about/organisms").then(mod => mod.About));
+const About = dynamic(() => import("@/components/organisms/about/Section").then(mod => mod.AboutSection));
 const Services = dynamic(() => import("@/components/services/Services").then(mod => mod.Services));
 const Contact = dynamic(() => import("@/components/contact/Contact").then(mod => mod.Contact));
 const Footer = dynamic(() => import("@/components/footer").then(mod => mod.Footer));
@@ -16,7 +16,7 @@ export default function Home() {
       {/* <AvailabilityBar /> */}
       <Navbar />
       <main className="min-h-screen">
-        <Hero />
+        <HeroSection />
         <About />
         <Services />
         <Contact />

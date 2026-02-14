@@ -1,13 +1,9 @@
 "use client";
 
+import { HeroCTAWrapper } from "./HeroCTAWrapper";
 import { HeroHeader } from "./HeroHeader";
 import { HeroSubContent } from "./HeroSubContent";
-import { HeroCTAWrapper } from "./HeroCTAWrapper";
-
-interface HeroContentProps {
-  /** Optional Tailwind class overrides */
-  className?: string;
-}
+import { HeroContentProps } from "./types";
 
 /**
  * HeroContent molecule

@@ -14,4 +14,4 @@ export const DataHeaderCell = ({ children }: DataHeaderCellProps) => {
       {children}
     </th>
   );
-}
+};

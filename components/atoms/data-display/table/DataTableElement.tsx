@@ -9,9 +9,5 @@ import { DataTableElementProps } from "../types";
  * @returns Styled table element
  */
 export const DataTableElement = ({ children }: DataTableElementProps) => {
-  return (
-    <table className="w-full border-collapse text-sm">
-      {children}
-    </table>
-  );
-}
+  return <table className="w-full border-collapse text-sm">{children}</table>;
+};

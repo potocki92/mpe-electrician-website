@@ -31,15 +31,15 @@ types.ts
 
 ## Desktop Table Components
 
-| Component | Description |
-|-----------|-------------|
-| `DataTableShell` | Scrollable wrapper |
-| `DataTableElement` | Root `<table>` |
-| `DataTableHeadRow` | Header `<tr>` |
-| `DataHeaderCell` | Header `<th>` |
-| `DataTableBody` | `<tbody>` |
-| `DataTableRow` | Row `<tr>` |
-| `DataCell` | Data `<td>` |
+| Component          | Description        |
+| ------------------ | ------------------ |
+| `DataTableShell`   | Scrollable wrapper |
+| `DataTableElement` | Root `<table>`     |
+| `DataTableHeadRow` | Header `<tr>`      |
+| `DataHeaderCell`   | Header `<th>`      |
+| `DataTableBody`    | `<tbody>`          |
+| `DataTableRow`     | Row `<tr>`         |
+| `DataCell`         | Data `<td>`        |
 
 ### Example Usage
 
@@ -63,12 +63,12 @@ types.ts
 ```
 
 ## Mobile List Components
- 
-| Component | Description |
-|-----------|-------------|
+
+| Component         | Description           |
+| ----------------- | --------------------- |
 | DataListContainer | Vertical list wrapper |
-| DataListLabel | Field label |
-| DataListValue | Field value |
+| DataListLabel     | Field label           |
+| DataListValue     | Field value           |
 
 ### Example Usage
 
@@ -83,9 +83,8 @@ types.ts
 
 ## Design Principles
 
-•	Atomic Design
-•	Strict typing via types.ts
-•	No business logic
-•	Pure presentation layer
-•	Fully responsive-ready
-
+• Atomic Design
+• Strict typing via types.ts
+• No business logic
+• Pure presentation layer
+• Fully responsive-ready

@@ -2,16 +2,7 @@
 
 import Image from "next/image";
 
-interface HeroStatItemProps {
-  /** Icon image URL/path */
-  icon: string;
-  /** Main value displayed (e.g., "24/7") */
-  value: string;
-  /** Label displayed under the value */
-  label: string;
-  /** Optional Tailwind class overrides */
-  className?: string;
-}
+import { HeroStatItemProps } from "./types";
 
 /**
  * HeroStatItem molecule / block

@@ -3,10 +3,7 @@
 import { HeroLocationBadge, HeroHeading, HeroAccentText } from "@/components/atoms/hero";
 import { HERO_CONTENT } from "@/constants/hero";
 
-interface HeroHeaderProps {
-  /** Optional Tailwind class overrides */
-  className?: string;
-}
+import { HeroHeaderProps } from "./types";
 
 /**
  * HeroHeader molecule

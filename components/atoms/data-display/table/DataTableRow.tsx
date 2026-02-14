@@ -9,9 +9,5 @@ import { DataTableRowProps } from "../types";
  * @returns Table row element
  */
 export const DataTableRow = ({ children }: DataTableRowProps) => {
-  return (
-    <tr className="hover:bg-muted/40 transition-colors">
-      {children}
-    </tr>
-  );
-}
+  return <tr className="hover:bg-muted/40 transition-colors">{children}</tr>;
+};

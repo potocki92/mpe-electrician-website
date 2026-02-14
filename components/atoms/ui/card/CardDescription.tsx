@@ -1,15 +1,17 @@
 "use client";
 
-import { CardDescriptionProps } from "./types";
 import { cn } from "@/lib/utils";
 
+import { CardDescriptionProps } from "./types";
+
 /**
- * CardDescription
- *
- * Paragraph text for card components.
+ * Pure visual card description atom.
  */
-export const CardDescription = ({ children, className }: CardDescriptionProps) => (
-  <p className={cn("text-white/50 leading-relaxed text-sm", className)}>
+export const CardDescription = ({
+  children,
+  className,
+}: CardDescriptionProps) => (
+  <p className={cn("text-sm leading-relaxed", className)}>
     {children}
   </p>
 );
