@@ -1,5 +1,6 @@
 "use client";
 
+/*
 import { ReactNode } from "react";
 import { createPortal } from "react-dom";
 
@@ -71,5 +72,86 @@ export const ContactFormLayout = ({
         </Step>
       </div>
     </>
+  );
+};
+*/
+
+"use client";
+
+import { FormProvider } from "react-hook-form";
+import { useMultiStepForm } from "@/hooks/useMultiStepForm";
+import { ContactFormLayout } from "./ContactFormLayout";
+import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
+import { ContactFormSchema } from "./contactSchema";
+
+const DEFAULT_VALUES = {
+  clientType: "private",
+  packageId: null,
+  services: [],
+  location: "",
+  timeline: undefined,
+  preferredDate: null,
+  message: "",
+  attachments: null,
+  name: "",
+  phone: "",
+  email: "",
+  privacyPolicy: false,
+};
+
+export const MultiStepContactForm = () => {
+  const {
+    form,
+    step,
+    totalSteps,
+    isLastStep,
+    nextStep,
+    prevStep,
+    isSubmitting,
+  } = useMultiStepForm({
+    schema: ContactFormSchema,
+    defaultValues: DEFAULT_VALUES,
+    steps: [
+      {
+        fields: ["clientType", "packageId", "services", "location"],
+      },
+      {
+        fields: ["timeline", "preferredDate", "message", "attachments"],
+      },
+      {
+        fields: ["name", "phone", "email", "privacyPolicy"],
+      },
+    ],
+    onSubmit: async (data) => {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      if (!res.ok) {
+        throw new Error("API error");
+      }
+    },
+  });
+
+  const CurrentStepComponent = CONTACT_STEPS_CONFIG[step].component;
+
+  return (
+    <FormProvider {...form}>
+      <ContactFormLayout
+        form={form}
+        stepControls={{
+          step,
+          totalSteps,
+          nextStep,
+          prevStep,
+          isLastStep,
+        }}
+        renderStep={<CurrentStepComponent />}
+        onSubmit={(e) => e.preventDefault()}
+        portalElement={null}
+      />
+    </FormProvider>
   );
 };
