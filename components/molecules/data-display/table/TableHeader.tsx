@@ -1,12 +1,17 @@
-import { DataColumn } from "./types";
+import { DataColumn, BaseRow } from "../types";
 import { DataTableHeadRow } from "@/components/atoms/DataTableHeadRow";
 import { DataHeaderCell } from "@/components/atoms/DataHeaderCell";
 
-interface Props<T> {
+/**
+ * Renders table header row.
+ *
+ * @template T Row object type
+ */
+export function TableHeader<T extends BaseRow>({
+  columns,
+}: {
   columns: DataColumn<T>[];
-}
-
-export function TableHeader<T>({ columns }: Props<T>) {
+}) {
   return (
     <thead>
       <DataTableHeadRow>

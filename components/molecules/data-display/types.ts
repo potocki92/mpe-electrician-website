@@ -1,12 +1,18 @@
 import { ReactNode } from "react";
-import { BaseDataRow } from "@/components/atoms/data-display/types";
+
+/**
+ * Base row contract for all table/list data.
+ */
+export interface BaseRow {
+  id: string | number;
+}
 
 /**
  * Describes a recursive column definition.
  *
  * @template T Row object type
  */
-export interface DataColumn<T extends BaseDataRow> {
+export interface DataColumn<T extends BaseRow> {
   /**
    * Property key of the row object.
    */
@@ -18,6 +24,11 @@ export interface DataColumn<T extends BaseDataRow> {
   header: string;
 
   /**
+   * Optional Tailwind / className for header or cell.
+   */
+  className?: string;
+
+  /**
    * Optional custom render function.
    */
   render?: (row: T) => ReactNode;
@@ -25,25 +36,29 @@ export interface DataColumn<T extends BaseDataRow> {
   /**
    * Nested column definitions.
    */
-  children?: DataColumn<BaseDataRow>[];
+  children?: DataColumn<BaseRow>[];
 }
 
 /**
- * Props for RecursiveDataCell component.
- *
- * @template T Row object type
+ * Props for table row renderer.
  */
-export interface RecursiveDataCellProps<T extends BaseDataRow> {
-  row: T;
-  column: DataColumn<T>;
-}
-
-/**
- * Props for DataRow component.
- *
- * @template T Row object type
- */
-export interface DataRowProps<T extends BaseDataRow> {
+export interface TableRowRendererProps<T extends BaseRow> {
   row: T;
   columns: DataColumn<T>[];
+}
+
+/**
+ * Props for list row renderer.
+ */
+export interface ListRowRendererProps<T extends BaseRow> {
+  row: T;
+  columns: DataColumn<T>[];
+}
+
+/**
+ * Props for recursive table cell.
+ */
+export interface RecursiveDataCellProps<T extends BaseRow> {
+  row: T;
+  column: DataColumn<T>;
 }
