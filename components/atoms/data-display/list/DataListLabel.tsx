@@ -8,7 +8,7 @@ import { DataListLabelProps } from "../types";
  * @param props.children - Label text
  * @returns Styled label element
  */
-export function DataListLabel({ children }: DataListLabelProps) {
+export const DataListLabel = ({ children }: DataListLabelProps) => {
   return (
     <div className="text-xs uppercase font-semibold text-muted-foreground">
       {children}

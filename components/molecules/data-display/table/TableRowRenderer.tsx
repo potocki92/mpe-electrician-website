@@ -8,10 +8,10 @@ import { TableRowRendererProps } from "../types";
  * Handles primitive values, custom render functions
  * and nested recursive column structures.
  */
-export function TableRowRenderer<T extends { id: string | number }>({
+export const TableRowRenderer = <T extends { id: string | number }>({
   row,
   columns,
-}: TableRowRendererProps<T>) {
+}: TableRowRendererProps<T>) => {
   return (
     <DataTableRow>
       {columns.map((column) => (

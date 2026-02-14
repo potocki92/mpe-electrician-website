@@ -8,7 +8,7 @@ import { DataTableShellProps } from "../types";
  * @param props.children - Table element
  * @returns Scrollable container
  */
-export function DataTableShell({ children }: DataTableShellProps) {
+export const DataTableShell = ({ children }: DataTableShellProps) => {
   return (
     <div className="w-full overflow-x-auto">
       {children}

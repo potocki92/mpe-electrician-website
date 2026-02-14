@@ -8,6 +8,6 @@ import { DataListValueProps } from "../types";
  * @param props.children - Value content
  * @returns Styled value element
  */
-export function DataListValue({ children }: DataListValueProps) {
+export const DataListValue = ({ children }: DataListValueProps) => {
   return <div className="text-sm">{children}</div>;
 }

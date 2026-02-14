@@ -8,6 +8,6 @@ import { DataTableHeadRowProps } from "../types";
  * @param props.children - Header cells
  * @returns Table header row element
  */
-export function DataTableHeadRow({ children }: DataTableHeadRowProps) {
+export const DataTableHeadRow = ({ children }: DataTableHeadRowProps) => {
   return <tr className="bg-muted/40">{children}</tr>;
 }

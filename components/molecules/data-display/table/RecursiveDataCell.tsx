@@ -1,16 +1,20 @@
-import { DataCell } from "@/components/atoms/DataCell";
+import { DataCell, DataHeaderCell, DataTableElement, DataTableBody, DataTableHeadRow, DataTableShell, DataTableHead } from "@/components/atoms/table";
+
 import { RecursiveDataCellProps, BaseRow } from "../types";
 import { TableRowRenderer } from "./TableRowRenderer";
 
 /**
  * Recursively renders table cell content.
  *
+ * Uses atomic table primitives to preserve
+ * design-system consistency.
+ *
  * Supports unlimited nested depth.
  */
-export function RecursiveDataCell<T extends BaseRow>({
+export const RecursiveDataCell = <T extends BaseRow>({
   row,
   column,
-}: RecursiveDataCellProps<T>) {
+}: RecursiveDataCellProps<T>) => {
   const value = row[column.key];
 
   if (column.children && value && typeof value === "object") {
@@ -18,26 +22,29 @@ export function RecursiveDataCell<T extends BaseRow>({
 
     return (
       <DataCell>
-        <table className="w-full border text-xs">
-          <thead>
-            <tr>
-              {column.children.map((child) => (
-                <th key={child.key} className="border px-2 py-1">
-                  {child.header}
-                </th>
+        <DataTableShell>
+          <DataTableElement>
+            <DataTableHead>
+              <DataTableHeadRow>
+                {column.children.map((child) => (
+                  <DataHeaderCell key={child.key}>
+                    {child.header}
+                  </DataHeaderCell>
+                ))}
+              </DataTableHeadRow>
+            </DataTableHead>
+
+            <DataTableBody>
+              {rows.map((nestedRow) => (
+                <TableRowRenderer
+                  key={(nestedRow as BaseRow).id}
+                  row={nestedRow as BaseRow}
+                  columns={column.children!}
+                />
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((nestedRow) => (
-              <TableRowRenderer
-                key={(nestedRow as BaseRow).id}
-                row={nestedRow as BaseRow}
-                columns={column.children!}
-              />
-            ))}
-          </tbody>
-        </table>
+            </DataTableBody>
+          </DataTableElement>
+        </DataTableShell>
       </DataCell>
     );
   }

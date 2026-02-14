@@ -9,6 +9,6 @@ import { DataListContainerProps } from "../types";
  * @param props.children - List items
  * @returns Vertical stack container
  */
-export function DataListContainer({ children }: DataListContainerProps) {
+export const DataListContainer = ({ children }: DataListContainerProps) => {
   return <div className="space-y-4">{children}</div>;
 }

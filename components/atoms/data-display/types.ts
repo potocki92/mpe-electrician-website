@@ -69,3 +69,8 @@ export interface DataListLabelProps extends WithChildren {}
  * Props for DataListValue component.
  */
 export interface DataListValueProps extends WithChildren {}
+
+/**
+ * Props for DataTableHead component.
+ */
+export interface DataTableHeadProps extends WithChildren {}

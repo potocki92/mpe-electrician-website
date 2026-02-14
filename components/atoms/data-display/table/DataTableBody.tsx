@@ -8,6 +8,6 @@ import { DataTableBodyProps } from "../types";
  * @param props.children - Table rows
  * @returns Table body element
  */
-export function DataTableBody({ children }: DataTableBodyProps) {
+export const DataTableBody = ({ children }: DataTableBodyProps) => {
   return <tbody>{children}</tbody>;
 }

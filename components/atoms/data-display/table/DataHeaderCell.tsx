@@ -8,7 +8,7 @@ import { DataHeaderCellProps } from "../types";
  * @param props.children - Header label
  * @returns Table header cell element
  */
-export function DataHeaderCell({ children }: DataHeaderCellProps) {
+export const DataHeaderCell = ({ children }: DataHeaderCellProps) => {
   return (
     <th className="px-4 py-3 border text-left font-semibold text-sm uppercase tracking-wide">
       {children}

@@ -8,7 +8,7 @@ import { DataTableElementProps } from "../types";
  * @param props.children - Table content (thead, tbody, etc.)
  * @returns Styled table element
  */
-export function DataTableElement({ children }: DataTableElementProps) {
+export const DataTableElement = ({ children }: DataTableElementProps) => {
   return (
     <table className="w-full border-collapse text-sm">
       {children}
