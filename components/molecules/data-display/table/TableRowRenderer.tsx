@@ -1,4 +1,4 @@
-import { DataTableRow } from "@/components/atoms/DataTableRow";
+import { DataTableRow } from "@/components/atoms/data-display/table";
 import { RecursiveDataCell } from "./RecursiveDataCell";
 import { TableRowRendererProps } from "../types";
 

@@ -1,11 +1,8 @@
 import {
-  DataColumn,
   BaseRow,
   ListRowRendererProps,
 } from "../types";
-import { DataListCard } from "@/components/atoms/DataListCard";
-import { DataListLabel } from "@/components/atoms/DataListLabel";
-import { DataListValue } from "@/components/atoms/DataListValue";
+import { DataListCard, DataListLabel, DataListValue } from "@/components/atoms/data-display/list";
 
 /**
  * Recursively renders mobile list representation of table data.
@@ -13,10 +10,10 @@ import { DataListValue } from "@/components/atoms/DataListValue";
  * Designed for responsive layouts where table-based
  * structures are not suitable.
  */
-export function ListRowRenderer<T extends BaseRow>({
+export const ListRowRenderer = <T extends BaseRow>({
   row,
   columns,
-}: ListRowRendererProps<T>) {
+}: ListRowRendererProps<T>) => {
   return (
     <DataListCard>
       {columns.map((column) => {

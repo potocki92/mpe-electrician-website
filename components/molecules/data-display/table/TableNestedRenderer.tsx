@@ -1,4 +1,4 @@
-import { DataTableShell, DataTableElement, DataTableBody  } from "@/components/atoms/table";
+import { DataTableShell, DataTableElement, DataTableBody  } from "@/components/atoms/data-display/table";
 import { TableHeader } from "./TableHeader";
 import { TableRowRenderer } from "./TableRowRenderer";
 import { DataColumn, BaseRow } from "../types";

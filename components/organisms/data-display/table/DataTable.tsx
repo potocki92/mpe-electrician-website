@@ -1,5 +1,5 @@
 import { DataTableProps } from "../types";
-import { DataTableShell, DataTableElement, DataTableBody} from "@/components/atoms/data-table/table/table";
+import { DataTableShell, DataTableElement, DataTableBody} from "@/components/atoms/data-display/table";
 import { TableHeader, TableRowRenderer } from "@/components/molecules/data-display/table";
 import { generateColumnsFromData } from "@/lib/utils/generateColumnFromData";
 

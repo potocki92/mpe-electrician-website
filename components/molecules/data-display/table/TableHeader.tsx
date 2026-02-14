@@ -1,5 +1,5 @@
 import { DataColumn, BaseRow } from "../types";
-import { DataTableHeadRow, DataHeaderCell } from "@/components/atoms/table";
+import { DataTableHeadRow, DataHeaderCell } from "@/components/atoms/data-display/table";
 
 /**
  * Renders table header row.

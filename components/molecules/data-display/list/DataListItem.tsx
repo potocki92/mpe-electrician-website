@@ -5,13 +5,13 @@ import { DataColumn, BaseRow } from "../types";
  *
  * Shares the same schema as table.
  */
-export function DataListItem<T extends BaseRow>({
+export const DataListItem = <T extends BaseRow>({
   row,
   columns,
 }: {
   row: T;
   columns: DataColumn<T>[];
-}) {
+}) => {
   return (
     <div className="border rounded-lg p-4 shadow-sm space-y-2">
       {columns.map((column) => {

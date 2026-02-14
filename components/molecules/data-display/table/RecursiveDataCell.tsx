@@ -1,4 +1,12 @@
-import { DataCell, DataHeaderCell, DataTableElement, DataTableBody, DataTableHeadRow, DataTableShell, DataTableHead } from "@/components/atoms/table";
+import { 
+  DataCell, 
+  DataHeaderCell, 
+  DataTableElement, 
+  DataTableBody, 
+  DataTableHeadRow, 
+  DataTableShell, 
+  DataTableHead 
+} from "@/components/atoms/data-display/table";
 
 import { RecursiveDataCellProps, BaseRow } from "../types";
 import { TableRowRenderer } from "./TableRowRenderer";
