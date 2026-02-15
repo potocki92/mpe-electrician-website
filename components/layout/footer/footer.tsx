@@ -4,6 +4,7 @@ import { FooterBottomBar } from "./footer-bottom-bar";
 import { FooterBrandInfo } from "./footer-brand-info";
 import { FooterContactSection } from "./footer-contact-section";
 import { FooterLayout } from "./footer-layout";
+import { FooterServicesSection } from "./footer-service-section";
 
 /**
  * Footer
