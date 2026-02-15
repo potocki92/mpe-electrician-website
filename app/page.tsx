@@ -6,7 +6,7 @@ import { Navbar } from "@/components/organisms/navbar";
 const About = dynamic(() => import("@/components/organisms/about/Section").then(mod => mod.AboutSection));
 const Services = dynamic(() => import("@/components/services/Services").then(mod => mod.Services));
 const Contact = dynamic(() => import("@/components/contact/Contact").then(mod => mod.Contact));
-const Footer = dynamic(() => import("@/components/footer").then(mod => mod.Footer));
+const Footer = dynamic(() => import("@/components/layout/footer").then(mod => mod.Footer));
 const WhatsAppButton = dynamic(() => import("@/components/whatsapp/molecules").then(mod => mod.WhatsAppButton));
 
 
