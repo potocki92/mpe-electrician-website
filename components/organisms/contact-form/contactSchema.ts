@@ -74,7 +74,7 @@ export const STEP_DEFAULT_VALUES =
     phone: "",
     email: "",
     privacyPolicy: false,
-  },
+  };
 
 export const CONTACT_STEPS = [
   {
