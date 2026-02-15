@@ -22,7 +22,7 @@ export const Footer = () => {
   return (
     <FooterLayout
       brand={<FooterBrandInfo />}
-      contact={
+      content={
         <>
           <FooterContactSection />
           <FooterServicesSection />
