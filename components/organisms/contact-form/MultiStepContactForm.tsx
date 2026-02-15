@@ -1,84 +1,78 @@
 "use client";
 
 import { useState } from "react";
-import { FormProvider } from "react-hook-form";
-
-import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
-import { useZodForm } from "@/hooks/useZodForm";
+import { FormProvider, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 
 import { ContactFormLayout } from "./ContactFormLayout";
-import {
-  Step1Schema,
-  Step2Schema,
-  Step3Schema,
-  STEP_DEFAULT_VALUES,
-} from "./contactSchema";
+import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
+import { ContactFormSchema, CONTACT_DEFAULT_VALUES, CONTACT_STEPS } from "./contactSchema";
+
+type ContactFormValues = z.infer<typeof ContactFormSchema>;
 
 export const MultiStepContactForm = () => {
   const [step, setStep] = useState(0);
-  const stepSchemas = [Step1Schema, Step2Schema, Step3Schema];
 
-  const { form, handleSubmit, error } = useZodForm({
-    schema: stepSchemas[step],
-    defaultValues: STEP_DEFAULT_VALUES[step],
-    submitHandler: async (data) => {
-      if (step < stepSchemas.length - 1) {
-        setStep(step + 1);
-        return true;
-      } else {
-        try {
-          const res = await fetch("/api/contact", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(data),
-          });
-
-          if (!res.ok) {
-            let errorData;
-            try {
-              errorData = await res.json();
-            } catch {
-              errorData = await res.text();
-            }
-            console.error("API error:", res.status, errorData);
-            return false;
-          }
-
-          return true;
-        } catch (err) {
-          console.error("Submit failed:", err);
-          return false;
-        }
-      }
-    },
+  const form = useForm<ContactFormValues>({
+    resolver: zodResolver(ContactFormSchema),
+    mode: "onChange",
+    shouldUnregister: false, // KLUCZOWE
+    defaultValues: CONTACT_DEFAULT_VALUES,
   });
 
-  const CurrentStepComponent = CONTACT_STEPS_CONFIG[step].component;
+  const totalSteps = CONTACT_STEPS.length;
+  const isLastStep = step === totalSteps - 1;
 
-  const stepControls = {
-    step,
-    totalSteps: stepSchemas.length,
-    nextStep: () => form.handleSubmit(handleSubmit)(),
-    prevStep: () => setStep(step - 1),
-    isLastStep: step === stepSchemas.length - 1,
+  const nextStep = async () => {
+    const isValid = await form.trigger(CONTACT_STEPS[step].fields);
+
+    if (!isValid) return;
+
+    if (!isLastStep) {
+      setStep((prev) => prev + 1);
+      return;
+    }
+
+    form.handleSubmit(onFinalSubmit)();
   };
+
+  const prevStep = () => {
+    if (step > 0) setStep((prev) => prev - 1);
+  };
+
+  const onFinalSubmit = async (data: ContactFormValues) => {
+    const res = await fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+
+    if (!res.ok) {
+      console.error("API error");
+    } else {
+      form.reset();
+      setStep(0);
+    }
+  };
+
+  const CurrentStepComponent = CONTACT_STEPS_CONFIG[step].component;
 
   return (
     <FormProvider {...form}>
       <ContactFormLayout
         form={form}
-        stepControls={stepControls}
-        renderStep={
-          <CurrentStepComponent
-            register={form.register}
-            errors={form.formState.errors}
-          />
-        }
-        onSubmit={form.handleSubmit(handleSubmit)}
+        stepControls={{
+          step,
+          totalSteps,
+          nextStep,
+          prevStep,
+          isLastStep,
+        }}
+        renderStep={<CurrentStepComponent />}
+        onSubmit={(e) => e.preventDefault()}
         portalElement={null}
       />
-
-      {error && <p className="text-red-500 mt-2">{error}</p>}
     </FormProvider>
   );
 };
