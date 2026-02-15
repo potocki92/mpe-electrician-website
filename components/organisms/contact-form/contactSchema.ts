@@ -105,7 +105,7 @@ export const Step3Schema = ContactFormSchema.pick({
   privacyPolicy: true,
 });
 
-export const STEP_DEFAULT_VALUES = 
+export const CONTACT_DEFAULT_VALUES = 
   {
     clientType: "private",
     packageId: undefined,
