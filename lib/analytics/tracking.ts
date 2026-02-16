@@ -1,4 +1,4 @@
-import { StepConfig } from "@/types/types";
+import { StepConfig } from "@/types/form-steps";
 
 /**
  * Tracks a contact step view in dataLayer.

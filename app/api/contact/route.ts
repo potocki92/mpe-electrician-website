@@ -7,21 +7,18 @@ import { leadsService } from "@/lib/supabase/leads-service";
 
 function getClientIp(req: NextRequest) {
   return (
-    req.headers.get("x-forwarded-for") ||
-    req.headers.get("x-real-ip") ||
-    "unknown"
+    req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "::1"
   );
 }
 
 export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
-
   // 1️⃣ Parsowanie JSON
   let body: unknown;
   try {
     body = await req.json();
-  } catch (err) {
+  } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
@@ -30,7 +27,7 @@ export async function POST(req: NextRequest) {
   if (!parseResult.success) {
     return NextResponse.json(
       { error: "Invalid input", details: parseResult.error.format() },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -44,7 +41,7 @@ export async function POST(req: NextRequest) {
   if (!rateLimit.allowed) {
     return NextResponse.json(
       { error: "Too many submissions", retryAfter: rateLimit.retryAfter },
-      { status: 429 }
+      { status: 429 },
     );
   }
 
@@ -53,16 +50,20 @@ export async function POST(req: NextRequest) {
   if (formData.attachments) {
     attachmentUrl = await leadsService.uploadAttachment(formData.attachments);
   }
-
+  let savedLead;
   // 5️⃣ Zapis leadu do Supabase
   try {
-    await leadsService.createLead({
+    savedLead = await leadsService.createLead({
       name: formData.name,
+      phone: formData.phone,
       email: formData.email,
-      message: formData.message,
-      session_id: sessionId,
-      ip,
-      attachment_url: attachmentUrl,
+      service_type: formData.services,
+      preferred_date: formData.preferredDate
+        ? formData.preferredDate.toISOString()
+        : null,
+      message: formData.message ?? null,
+      file_url: attachmentUrl,
+      status: "new",
       created_at: new Date().toISOString(),
     });
   } catch (err) {
@@ -76,7 +77,7 @@ export async function POST(req: NextRequest) {
       event: "form_submit",
       formId: "contact_form",
       page: "/contact",
-      device: getDeviceType(),
+      device: getDeviceType(req.headers.get("user-agent") || undefined),
       sessionId,
     });
   } catch (err) {
@@ -86,5 +87,5 @@ export async function POST(req: NextRequest) {
   // 7️⃣ Możesz też wysłać event do GA4 / Plausible
   // np. await sendToGA4({ event: "form_submit", ...formData });
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ lead: savedLead });
 }

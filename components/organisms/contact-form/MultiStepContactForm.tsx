@@ -1,13 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { ContactFormLayout } from "./ContactFormLayout";
 import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
-import { ContactFormSchema, CONTACT_DEFAULT_VALUES, CONTACT_STEPS } from "./contactSchema";
+
+import { ContactFormLayout } from "./ContactFormLayout";
+import {
+  ContactFormSchema,
+  CONTACT_DEFAULT_VALUES,
+  CONTACT_STEPS,
+} from "./contactSchema";
 
 type ContactFormValues = z.infer<typeof ContactFormSchema>;
 
@@ -42,37 +47,56 @@ export const MultiStepContactForm = () => {
   };
 
   const onFinalSubmit = async (data: ContactFormValues) => {
-    const res = await fetch("/api/contact", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    });
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
 
-    if (!res.ok) {
-      console.error("API error");
-    } else {
+      if (!res.ok) {
+        console.error("API error");
+        return;
+      }
+
+      const { lead } = await res.json();
+      if (!lead?.id) {
+        console.error("Lead ID missing");
+        return;
+      }
+
+      // Wywołaj email
+      await fetch("/api/send-notification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          leadId: lead.id,
+          serviceNames: data.services || [],
+        }),
+      });
+
       form.reset();
       setStep(0);
+    } catch (err) {
+      console.error("Form submission failed", err);
     }
   };
 
   const CurrentStepComponent = CONTACT_STEPS_CONFIG[step].component;
 
   return (
-    <FormProvider {...form}>
-      <ContactFormLayout
-        form={form}
-        stepControls={{
-          step,
-          totalSteps,
-          nextStep,
-          prevStep,
-          isLastStep,
-        }}
-        renderStep={<CurrentStepComponent />}
-        onSubmit={(e) => e.preventDefault()}
-        portalElement={null}
-      />
-    </FormProvider>
+    <ContactFormLayout
+      form={form}
+      stepControls={{
+        step,
+        totalSteps,
+        nextStep,
+        prevStep,
+        isLastStep,
+      }}
+      renderStep={<CurrentStepComponent />}
+      onSubmit={onFinalSubmit}
+      portalElement={null}
+    />
   );
 };

@@ -3,6 +3,7 @@ import { TrackEventPayload } from "./types";
 
 /** Max retries for sending events */
 const MAX_RETRIES = 3;
+const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 /**
  * Sends a batch of events with retry and timeout
@@ -14,7 +15,7 @@ export const sendBatch = async (events: TrackEventPayload[], attempt = 1): Promi
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 3000);
 
-    await fetch("/api/analytics/edge", {
+    await fetch(`${baseUrl}/api/analytics/edge`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(

@@ -1,9 +1,8 @@
-// src/lib/rate-limit/form-rate-limit-queries.ts
-import { createClient } from "./client"
+import { createAdminClient } from "./admin";
 const RATE_LIMIT_MS = 5 * 60 * 1000; // 5 minut
 
 export const checkFormRateLimit = async (sessionId: string) => {
-  const supabase = createClient();
+  const supabase = createAdminClient();
   const now = new Date();
 
   const { data, error } = await supabase

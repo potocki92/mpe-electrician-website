@@ -17,7 +17,13 @@ export const processQueue = async () => {
 
   while (eventQueue.length > 0) {
     const batch = eventQueue.splice(0, 10);
-    await sendBatch(batch);
+    try {
+      await sendBatch(batch);
+    } catch (err) {
+      console.error("[Analytics] sendBatch failed", err);
+      // opcjonalnie: push batch z powrotem do kolejki
+      eventQueue.unshift(...batch);
+    }
   }
 
   isProcessing = false;
@@ -26,6 +32,7 @@ export const processQueue = async () => {
 /** Adds an event to the queue and triggers processing */
 export const enqueueEvent = (payload: TrackEventPayload) => {
   eventQueue.push(payload);
+  void processQueue();
 };
 
 /** Automatic interval processing */

@@ -1,5 +1,4 @@
 import { ReactNode } from "react";
-import { FieldErrors, UseFormRegister } from "react-hook-form";
 
 import { ContactFormData } from "./types";
 
@@ -11,11 +10,8 @@ export interface StepUI {
 }
 export interface StepConfig {
   step: number;
-  fields: ContactFormData[];
-  component: (props: {
-    register: UseFormRegister<ContactFormData>;
-    errors?: FieldErrors<ContactFormData>;
-  }) => ReactNode;
+  fields: (keyof ContactFormData)[];
+  component: () => ReactNode;
 
   ui: StepUI;
 }

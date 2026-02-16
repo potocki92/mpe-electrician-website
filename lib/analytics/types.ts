@@ -4,6 +4,12 @@ export type AnalyticsEvent =
   | "drawer_open"
   | "form_submit";
 
+export type GeoInfo = {
+  country: string;
+  region: string;
+  city: string;
+};
+
 export interface PageViewPayload {
   event: "page_view";
   page: string;
@@ -36,3 +42,7 @@ export type TrackEventPayload =
   | CtaClickPayload
   | DrawerOpenPayload
   | FormSubmitPayload;
+
+export type TrackEventWithGeo = TrackEventPayload & {
+  geo?: GeoInfo;
+}

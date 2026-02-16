@@ -12,7 +12,7 @@ import { InputField } from "@/components/molecules/form/field/Input";
 import { RadioField } from "@/components/molecules/form/field/Radio";
 import { SelectField } from "@/components/molecules/form/field/Select";
 import { AreaField } from "@/components/molecules/form/field/TextArea";
-import { ContactFormSchema } from "@/components/organisms/contact-form/contactSchema";
+import { ContactFormSchema, ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
 import { ServiceSelect } from "@/components/organisms/ServiceSelect";
 
 import { Lead, LeadStatus } from "./domain";
@@ -64,7 +64,7 @@ export type CommonFieldProps = {
   className?: string;
 };
 
-export type ContactFormData = ContactFormSchema;
+export type ContactFormData = ContactFormValues;
 export interface RawStepConfig {
   id: number;
   title: string;

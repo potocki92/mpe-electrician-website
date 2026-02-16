@@ -15,10 +15,9 @@ const ACCEPTED_FILE_TYPES = [
   "image/jpeg",
   "image/png",
   "image/webp",
-]
+];
 
-export const ContactFormSchema = z
-.object({
+export const ContactFormSchema = z.object({
   clientType: ClientTypeEnum,
 
   packageId: PackageEnum.optional(),
@@ -26,38 +25,38 @@ export const ContactFormSchema = z
   services: z.array(z.string()).default([]),
 
   location: z
-      .string()
-      .trim()
-      .min(2, "Podaj miejscowość lub kod pocztowy")
-      .max(120, "Lokalizacja jest za długa"),
+    .string()
+    .trim()
+    .min(2, "Podaj miejscowość lub kod pocztowy")
+    .max(120, "Lokalizacja jest za długa"),
 
   timeline: TimelineEnum,
 
   preferredDate: z
-      .preprocess((val) => {
-        if (!val) return null;
-        if (val instanceof Date) return val;
-        return new Date(val as string);
-      }, z.date().nullable())
-      .optional(),
+    .preprocess((val) => {
+      if (!val) return null;
+      if (val instanceof Date) return val;
+      return new Date(val as string);
+    }, z.date().nullable())
+    .optional(),
 
   message: z
-      .string()
-      .trim()
-      .max(2000, "Wiadomość może mieć maksymalnie 2000 znaków")
-      .optional(),
+    .string()
+    .trim()
+    .max(2000, "Wiadomość może mieć maksymalnie 2000 znaków")
+    .optional(),
 
   attachments: z
-      .instanceof(File)
-      .optional()
-      .refine(
-        (file) => !file || file.size <= MAX_FILE_SIZE,
-        "Plik jest za duży (max 10MB)"
-      )
-      .refine(
-        (file) => !file || ACCEPTED_FILE_TYPES.includes(file.type),
-        "Nieobsługiwany format pliku (PDF, JPG, PNG, WEBP)"
-      ),
+    .instanceof(File)
+    .optional()
+    .refine(
+      (file) => !file || file.size <= MAX_FILE_SIZE,
+      "Plik jest za duży (max 10MB)",
+    )
+    .refine(
+      (file) => !file || ACCEPTED_FILE_TYPES.includes(file.type),
+      "Nieobsługiwany format pliku (PDF, JPG, PNG, WEBP)",
+    ),
 
   name: z
     .string()
@@ -105,21 +104,20 @@ export const Step3Schema = ContactFormSchema.pick({
   privacyPolicy: true,
 });
 
-export const CONTACT_DEFAULT_VALUES = 
-  {
-    clientType: "private",
-    packageId: undefined,
-    services: [],
-    location: "",
-    timeline: undefined,
-    preferredDate: null,
-    message: "",
-    attachments: undefined,
-    name: "",
-    phone: "",
-    email: "",
-    privacyPolicy: false,
-  };
+export const CONTACT_DEFAULT_VALUES: z.infer<typeof ContactFormSchema> = {
+  clientType: "private",
+  packageId: undefined,
+  services: [],
+  location: "",
+  timeline: "asap",
+  preferredDate: null,
+  message: "",
+  attachments: undefined,
+  name: "",
+  phone: "",
+  email: "",
+  privacyPolicy: true,
+};
 
 export const CONTACT_STEPS = [
   {
@@ -133,3 +131,4 @@ export const CONTACT_STEPS = [
   },
 ];
 
+export type ContactFormValues = z.infer<typeof ContactFormSchema>;

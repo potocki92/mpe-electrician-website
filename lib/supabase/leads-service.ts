@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
-import { Lead } from "@/types/types";
+import { Lead, LeadInsert } from "@/types/domain";
 
 const BUCKET_NAME = "lead-attachments";
 
@@ -34,7 +34,7 @@ export const leadsService = {
   /**
    * Create new lead
    */
-  async createLead(leadData: Lead) {
+  async createLead(leadData: LeadInsert) {
     const supabase = createClient();
     const { data, error } = await supabase
       .from("leads")

@@ -2,14 +2,16 @@
 
 import { ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { UseFormReturn } from "react-hook-form";
 
 import { Form } from "@/components/molecules/form";
 import { Step } from "@/components/molecules/step";
 
+import { ContactFormValues } from "./contactSchema";
 import { StepNavigation } from "./steps/StepNavigation";
 
 interface ContactFormLayoutProps {
-  form: any;
+  form: UseFormReturn<ContactFormValues>;
   stepControls: {
     step: number;
     totalSteps: number;
@@ -19,7 +21,7 @@ interface ContactFormLayoutProps {
     isLastStep?: boolean;
   };
   renderStep: ReactNode;
-  onSubmit: (data: any) => void;
+  onSubmit: (data: ContactFormValues) => void;
   portalElement: HTMLElement | null;
   children?: React.ReactNode;
 }

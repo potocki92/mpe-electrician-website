@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { sendLeadEmails } from "@/lib/email/actions";
 import { leadsService } from "@/lib/supabase/leads-service";
-import type { Lead } from "@/types/types";
+import { Lead } from "@/types/domain";
 
 // Logger
 function log(level: "info" | "warn" | "error", message: string, meta?: object) {
