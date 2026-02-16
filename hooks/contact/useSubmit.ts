@@ -7,6 +7,8 @@ import { trackEvent } from "@/lib/analytics";
 import { SubmitStatus } from "@/types/types";
 import { submitContact } from "@/lib/api/api";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
+import { createAppError } from "@/lib/error/error.utils";
+import { ERROR_REGISTRY } from "@/lib/error/error.registry";
 
 export const useContactSubmit = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -25,10 +27,20 @@ export const useContactSubmit = () => {
       // 1️⃣ Zapis lead w Supabase
       const response = await submitContact(data);
 
-      if (!response.success) throw new Error(response.error || "Server error");
-
+      if (!response.success) {
+        throw createAppError({
+            registryKey: "CONTACT_SUBMIT_ERROR",
+            meta: { response },
+        })
+      }
       const leadId = response.data.lead?.id;
-      if (!leadId) throw new Error("Lead ID missing");
+      if (!leadId) {
+        throw createAppError({
+          registryKey: "CONTACT_SUBMIT_ERROR",
+          userMessage: "Brak ID leada po zapisie",
+          meta: { response },
+        })
+      }
 
       // 2️⃣ Track analytics dopiero po poprawnym zapisie lead
       trackEvent({
@@ -47,9 +59,24 @@ export const useContactSubmit = () => {
 
       return { success: true, leadId };
     } catch (err) {
-      console.error("[Contact Submit] Error sending form:", err);
-      setSubmitStatus("error");
-      return { success: false };
+      catch (err: any) {
+        const appErr =
+        err instanceof Error && "icon" in err
+        ? err
+      : createAppError({
+          registryKey: "CONTACT_SUBMIT_ERROR",
+          message: err?.message,
+          meta: { originalError: err },
+        });
+
+  // Logujemy centralnie AppError
+  console.error(appErr.toString(), appErr.meta);
+
+  // Aktualizacja statusu submit
+  setSubmitStatus("error");
+
+  return { success: false, message: appErr.userMessage };
+}
     } finally {
       setIsSubmitting(false);
     }
