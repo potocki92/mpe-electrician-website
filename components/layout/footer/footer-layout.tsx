@@ -1,11 +1,32 @@
-import { ReactNode } from "react";
+import { FooterLayoutProps } from "./footer.types";
 
-interface FooterLayoutProps {
-  brand: ReactNode;
-  content: ReactNode;
-  bottomBar: ReactNode;
-}
-
+/**
+ * FooterLayout Component
+ *
+ * Main layout component for the website footer.
+ * Composes the brand section, content sections, and bottom bar.
+ *
+ * Features:
+ * - Responsive grid layout: single column on small screens, three columns on medium and larger screens.
+ * - Maximum width container with padding for consistent spacing.
+ * - Accepts pre-built footer sections as props (`brand`, `content`, `bottomBar`) for modularity.
+ *
+ * Example usage:
+ * ```tsx
+ * <FooterLayout
+ *   brand={<FooterBrandInfo />}
+ *   content={
+ *     <>
+ *       <FooterContactSection />
+ *       <FooterServicesSection />
+ *     </>
+ *   }
+ *   bottomBar={<FooterBottomBar />}
+ * />
+ * ```
+ *
+ * @returns JSX element representing the full footer layout
+ */
 export const FooterLayout = ({
   brand,
   content,

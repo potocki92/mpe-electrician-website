@@ -7,16 +7,23 @@ import { FooterLayout } from "./footer-layout";
 import { FooterServicesSection } from "./footer-service-section";
 
 /**
- * Footer
+ * Footer Component
  *
- * Final footer component.
- * Page-level composition that assembles all footer sections:
- * - Brand info
- * - Contact section
- * - Services section
- * - Bottom bar
+ * Page-level footer that assembles all footer sections into a single layout.
  *
- * Uses FooterLayout as organism wrapper.
+ * Features:
+ * - Brand section with logo and description (`FooterBrandInfo`).
+ * - Contact section with phone, email, and location (`FooterContactSection`).
+ * - Services section listing offered services (`FooterServicesSection`).
+ * - Bottom bar with copyright info and admin panel link (`FooterBottomBar`).
+ * - Fully responsive layout via `FooterLayout`.
+ *
+ * Example usage:
+ * ```tsx
+ * <Footer />
+ * ```
+ *
+ * @returns JSX element representing the full page footer
  */
 export const Footer = () => {
   return (
@@ -29,6 +36,6 @@ export const Footer = () => {
         </>
       }
       bottomBar={<FooterBottomBar />}
-      />
-  )
+    />
+  );
 };

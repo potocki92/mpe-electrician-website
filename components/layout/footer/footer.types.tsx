@@ -1,40 +1,70 @@
-import type { ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
+import type { ComponentType, ReactNode } from "react";
 
 /**
- * Props for FooterBottomBar organism
+ * Props for the FooterBottomBar organism
+ * 
+ * This component currently does not accept any props.
  */
 export interface FooterBottomBarProps {}
 
 /**
- * Props for FooterBrandInfo organism
+ * Props for the FooterBrandInfo organism
+ * 
+ * This component currently does not accept any props.
  */
 export interface FooterBrandInfoProps {}
 
 /**
- * Props for FooterContactSection organism
+ * Props for the FooterContactSection organism
+ * 
+ * This component currently does not accept any props.
  */
 export interface FooterContactSectionProps {}
 
 /**
- * Props for FooterServicesSection organism
+ * Props for the FooterServicesSection organism
+ * 
+ * This component currently does not accept any props.
  */
 export interface FooterServicesSectionProps {}
 
 /**
- * Props for FooterContactItem molecule
+ * Props for a single footer list item
  */
-export interface FooterContactItemProps {
-  href: string;
-  icon: LucideIcon;
+export interface FooterListItemProps {
+  /** Content of the list item (text, icon, or other React nodes) */
   children: ReactNode;
 }
 
 /**
- * Props for FooterSection molecule
+ * Props for a single contact item in the footer
+ */
+export interface FooterContactItemProps {
+  /** URL or special link (tel/mailto) */
+  href?: string;
+  /** Icon component from lucide-react */
+  icon: ComponentType<{ className?: string }>;
+  /** Display text or React nodes */
+  children: ReactNode;
+}
+
+/**
+ * Props for a single admin link in the footer
+ */
+export interface FooterAdminLinkProps {
+  /** The destination URL the link should navigate to */
+  href: string;
+  /** Link text or React nodes */
+  children: ReactNode;
+}
+
+/**
+ * Props for the FooterSection molecule
  */
 export interface FooterSectionProps {
+  /** Section title */
   title: string;
+  /** Section content (any React node) */
   children: ReactNode;
 }
 
@@ -42,30 +72,20 @@ export interface FooterSectionProps {
  * Props for FooterServicesList molecule
  */
 export interface FooterServicesListProps {
+  /** List of service names to display */
   services: string[];
 }
 
 /**
- * Props for FooterLayout organism
+ * Props for the main FooterLayout organism
  */
 export interface FooterLayoutProps {
-  /**
-   * Brand section (logo + description)
-   */
+  /** Brand section (logo + description) */
   brand: ReactNode;
 
-  /**
-   * Contact section (phone, email, location)
-   */
-  contact: ReactNode;
+  /** Content section (contact info, services, etc.) */
+  content: ReactNode;
 
-  /**
-   * Services section (list of services)
-   */
-  services: ReactNode;
-
-  /**
-   * Bottom bar (copyright + admin link)
-   */
+  /** Bottom bar (copyright info + admin link) */
   bottomBar: ReactNode;
-};
+}
