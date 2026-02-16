@@ -3,12 +3,15 @@ import { TrackEventPayload } from "./types";
 
 /** Max retries for sending events */
 const MAX_RETRIES = 3;
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const baseUrl = process.env.URL || "http://localhost:3000";
 
 /**
  * Sends a batch of events with retry and timeout
  */
-export const sendBatch = async (events: TrackEventPayload[], attempt = 1): Promise<void> => {
+export const sendBatch = async (
+  events: TrackEventPayload[],
+  attempt = 1,
+): Promise<void> => {
   if (!events.length) return;
 
   try {
@@ -23,7 +26,7 @@ export const sendBatch = async (events: TrackEventPayload[], attempt = 1): Promi
           ...e,
           sessionId: getSessionId(),
           timestamp: new Date().toISOString(),
-        }))
+        })),
       ),
       signal: controller.signal,
     });
