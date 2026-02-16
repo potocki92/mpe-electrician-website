@@ -1,4 +1,5 @@
 import { Phone, Mail, MapPin } from "lucide-react";
+
 import { FOOTER_LINKS } from "./footer.constants";
 import { FooterSection } from "./subcomponents";
 

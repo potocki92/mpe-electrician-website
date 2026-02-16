@@ -1,14 +1,15 @@
 "use client";
 
 import { Lock } from "lucide-react";
+
 import { FooterAdminLink } from "./subcomponents";
 
 /**
  * Komponenty pomocnicze (dawne atomy), które żyją tylko tutaj
  */
 const FooterCopy = () => (
-  <p className="text-sm text-muted-foreground/60">
-    © {new Date().getFullYear()} MPE Electrician. Wszelkie prawa zastrzeżone.
+  <p className="text-xs text-muted-foreground text-center sm:text-left">
+    &copy; {new Date().getFullYear()} <strong>MPE Electrician</strong>. Wszelkie prawa zastrzeżone.
   </p>
 );
 

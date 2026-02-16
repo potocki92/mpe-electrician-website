@@ -1,4 +1,4 @@
-import { FooterSectionProps, FooterContactItemProps } from "../footer.types";
+import { FooterContactItemProps, FooterSectionProps } from "./footer.types";
 
 export const FooterSection = ({ title, children }: FooterSectionProps) => (
   <section>

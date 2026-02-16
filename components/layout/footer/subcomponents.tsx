@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ReactNode } from "react";
-import { FooterSectionProps, FooterContactItemProps } from "./footer.types";
+
+import { FooterSectionProps } from "./footer.types";
 
 export const FooterSection = ({ title, children }: FooterSectionProps) => (
   <section>
@@ -12,7 +13,7 @@ export const FooterSection = ({ title, children }: FooterSectionProps) => (
 );
 
 export const FooterListItem = ({ children }: { children: ReactNode }) => (
-  <li className="text-sm text-muted-foreground">
+  <li className="text-sm text-muted-foreground border-l-2 border-transparent hover:border-primary/40 hover:pl-2 transition-all">
     {children}
   </li>
 );
