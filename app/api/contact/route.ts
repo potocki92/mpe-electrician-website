@@ -4,7 +4,7 @@ import { ContactFormSchema } from "@/components/organisms/contact-form/contactSc
 import { getDeviceType, trackEvent } from "@/lib/analytics";
 import { checkFormRateLimit } from "@/lib/supabase/form-rate-limit-queries";
 import { leadsServiceAdmin } from "@/lib/supabase/leads-service-admin";
-import { sendNotification, NotificationPayload } from "@/lib/api/api.notification";
+import { sendNotificationBackend, NotificationPayload } from "@/lib/api/notification.backend"
 
 function getClientIp(req: NextRequest) {
   return (
@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
       leadId: savedLead.id,
       serviceNames: formData.services || [],
     };
-    const notificationResult = await sendNotification(notificationPayload);
+    const notificationResult = await sendNotificationBackend(notificationPayload);
     if (!notificationResult.success) {
       console.error("[Contact API] Notification failed", notificationResult.error);
     }

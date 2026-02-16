@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { TrackEvent } from "@/lib/analytics/types";
 import { enrichEventsWithGeo } from "@/lib/analytics/enrich";
+import { storeAnalyticsBackend } from "@/lib/analytics/store.backend";
 
 export const runtime = "edge";
 
@@ -17,11 +18,9 @@ export async function POST(req: NextRequest) {
   // 1️⃣ Parse JSON
   try {
     const body = await req.json();
-
     if (!Array.isArray(body)) {
       throw new Error("Expected array of events");
     }
-
     events = body;
   } catch (err) {
     console.warn("[Analytics][Edge] Invalid JSON", err);
@@ -39,25 +38,15 @@ export async function POST(req: NextRequest) {
 
   // 3️⃣ Forward to store
   try {
-    const url = new URL("/api/analytics/store", req.url);
+    const result = await storeAnalyticsBackend(enrichedEvents);
 
-    const res = await fetch(url.toString(), {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-internal-analytics": "true",
-      },
-      body: JSON.stringify(enrichedEvents),
-    });
-
-    if (!res.ok) {
-      throw new Error(`Store failed with status ${res.status}`);
+    if (!result.success) {
+      throw new Error(result.error);
     }
 
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("[Analytics][Edge] Forward failed", err);
-
     return NextResponse.json(
       { error: "Analytics store request failed" },
       { status: 500 },
