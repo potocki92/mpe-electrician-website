@@ -1,5 +1,5 @@
 import { TrackEventPayload } from "@/lib/analytics/types";
-import { sendAnalyticsBatch } from "@/lib/api/api.analytics";
+import { sendAnalyticsBatch } from "@/lib/api/api";
 
 /** Max retries */
 const MAX_RETRIES = 3;

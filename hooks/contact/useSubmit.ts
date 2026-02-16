@@ -6,6 +6,7 @@ import { ContactFormValues } from "@/components/organisms/contact-form/contactSc
 import { useServiceContext } from "@/context/ServiceContext";
 import { trackEvent } from "@/lib/analytics";
 import {  SubmitStatus } from "@/types/types";
+import { submitContact } from "@/lib/api/api";
 
 export const useContactSubmit = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -23,21 +24,16 @@ export const useContactSubmit = () => {
     });
 
     try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
+      const response = await submitContact(data)
 
-      if (!response.ok) throw new Error("Server responded with error");
+      if (!response.ok) throw new Error(response.error || "Server error");
 
-      const json = await response.json();
-      const leadId = json?.lead?.id;
+      const leadId = response.data.leas.id;
       if (!leadId) throw new Error("Lead ID missing");
 
       setServices([]);
-      
       setSubmitStatus("success");
+      
       return { success: true, leadId };
     } catch (err) {
       console.error("Błąd wysyłania formularza:", err);

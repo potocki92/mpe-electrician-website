@@ -1,15 +1,16 @@
+import { httpClient, ApiResponse } from "./httpClient";
+
 export type NotificationPayload = {
   leadId: string;
   serviceNames: string[];
 };
 
-export const sendNotification = async (payload: NotificationPayload) => {
-  try {
-    // Tutaj logika wysyłki powiadomienia np. z leadsServiceAdmin
-    await leadsServiceAdmin.sendNotification(payload.leadId, payload.serviceNames);
-    return { success: true };
-  } catch (err) {
-    console.error("[Notification API] sendNotification failed", err);
-    return { success: false, error: (err as Error).message };
-  }
+export const sendNotification = async (
+  payload: NotificationPayload
+): Promise<ApiResponse<null>> => {
+  return httpClient<null>("/api/notifications/send", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
 };
