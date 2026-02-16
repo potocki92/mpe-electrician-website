@@ -5,19 +5,18 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { ContactThankYouModal } from "@/components/ContactThankYouModal";
 import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
+import { useContactSubmit } from "@/hooks/contact";
 
 import { ContactFormLayout } from "./ContactFormLayout";
-import {
-  ContactFormSchema,
-  CONTACT_DEFAULT_VALUES,
-  CONTACT_STEPS,
-} from "./contactSchema";
+import { CONTACT_DEFAULT_VALUES, CONTACT_STEPS, ContactFormSchema } from "./contactSchema";
 
 type ContactFormValues = z.infer<typeof ContactFormSchema>;
 
 export const MultiStepContactForm = () => {
   const [step, setStep] = useState(0);
+  const { onFinalSubmit, isSuccess, resetStatus } = useContactSubmit();
 
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(ContactFormSchema),
@@ -31,7 +30,6 @@ export const MultiStepContactForm = () => {
 
   const nextStep = async () => {
     const isValid = await form.trigger(CONTACT_STEPS[step].fields);
-
     if (!isValid) return;
 
     if (!isLastStep) {
@@ -39,63 +37,43 @@ export const MultiStepContactForm = () => {
       return;
     }
 
-    form.handleSubmit(onFinalSubmit)();
+    // Wywołanie hooka do wysyłki
+    form.handleSubmit(async (data) => {
+      const result = await onFinalSubmit(data);
+      if (result.success) {
+        form.reset();
+        setStep(0);
+      }
+    })();
   };
 
   const prevStep = () => {
     if (step > 0) setStep((prev) => prev - 1);
   };
 
-  const onFinalSubmit = async (data: ContactFormValues) => {
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-
-      if (!res.ok) {
-        console.error("API error");
-        return;
-      }
-
-      const { lead } = await res.json();
-      if (!lead?.id) {
-        console.error("Lead ID missing");
-        return;
-      }
-
-      await fetch("/api/send-notification", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          leadId: lead.id,
-          serviceNames: data.services || [],
-        }),
-      });
-
-      form.reset();
-      setStep(0);
-    } catch (err) {
-      console.error("Form submission failed", err);
-    }
-  };
-
   const CurrentStepComponent = CONTACT_STEPS_CONFIG[step].component;
 
   return (
-    <ContactFormLayout
-      form={form}
-      stepControls={{
-        step,
-        totalSteps,
-        nextStep,
-        prevStep,
-        isLastStep,
-      }}
-      renderStep={<CurrentStepComponent />}
-      onSubmit={onFinalSubmit}
-      portalElement={null}
-    />
+    <>
+      <ContactFormLayout
+        form={form}
+        stepControls={{
+          step,
+          totalSteps,
+          nextStep,
+          prevStep,
+          isLastStep,
+        }}
+        renderStep={<CurrentStepComponent />}
+        onSubmit={onFinalSubmit} // hook obsługuje też zwykłe submity
+        portalElement={null}
+      />
+
+      {/* Modal pokazuje się automatycznie po sukcesie */}
+      <ContactThankYouModal
+        isOpen={isSuccess}
+        onClose={resetStatus} // reset statusu po zamknięciu modalu
+      />
+    </>
   );
 };

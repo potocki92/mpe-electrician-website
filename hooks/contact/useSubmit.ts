@@ -1,16 +1,18 @@
 "use client";
+
 import { useState } from "react";
 
+import { ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
 import { useServiceContext } from "@/context/ServiceContext";
 import { trackEvent } from "@/lib/analytics";
-import { ContactFormData, SubmitStatus } from "@/types/types";
+import {  SubmitStatus } from "@/types/types";
 
 export const useContactSubmit = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus>("idle");
   const { setServices } = useServiceContext();
 
-  const onSubmit = async (data: ContactFormData) => {
+  const onFinalSubmit = async (data: ContactFormValues) => {
     setIsSubmitting(true);
     setSubmitStatus("idle");
 
@@ -29,12 +31,24 @@ export const useContactSubmit = () => {
 
       if (!response.ok) throw new Error("Server responded with error");
 
-      const { leadId } = await response.json();
+      const json = await response.json();
+      console.log("API response:", json);
+
+      const leadId = json?.lead?.id;
+      if (!leadId) throw new Error("Lead ID missing");
+
+      await fetch("/api/send-notification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          leadId,
+          serviceNames: data.services || [],
+        }),
+      });
 
       setServices([]);
       setSubmitStatus("success");
       return { success: true, leadId };
-
     } catch (err) {
       console.error("Błąd wysyłania formularza:", err);
       setSubmitStatus("error");
@@ -47,8 +61,8 @@ export const useContactSubmit = () => {
   return {
     isSubmitting,
     submitStatus,
-    onSubmit,
     isSuccess: submitStatus === "success",
+    onFinalSubmit,
     resetStatus: () => setSubmitStatus("idle"),
   };
 };
