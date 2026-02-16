@@ -19,8 +19,5 @@ export const FormField = ({
 }) => {
   const Component = (FieldComponents[field.type] ||
     InputField) as ComponentType<any>;
-
-  console.log(errors);
-
   return <Component {...field} register={register} errors={errors} />;
 };

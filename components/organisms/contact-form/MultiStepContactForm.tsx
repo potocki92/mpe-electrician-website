@@ -22,7 +22,7 @@ export const MultiStepContactForm = () => {
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(ContactFormSchema),
     mode: "onChange",
-    shouldUnregister: false, // KLUCZOWE
+    shouldUnregister: false,
     defaultValues: CONTACT_DEFAULT_VALUES,
   });
 
@@ -65,7 +65,6 @@ export const MultiStepContactForm = () => {
         return;
       }
 
-      // Wywołaj email
       await fetch("/api/send-notification", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

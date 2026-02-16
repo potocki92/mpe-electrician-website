@@ -3,18 +3,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { ContactFormSchema } from "@/components/organisms/contact-form/contactSchema";
 import { getDeviceType, trackEvent } from "@/lib/analytics";
 import { checkFormRateLimit } from "@/lib/supabase/form-rate-limit-queries";
-import { leadsService } from "@/lib/supabase/leads-service";
+import { leadsServiceAdmin } from "@/lib/supabase/leads-service-admin";
 
 function getClientIp(req: NextRequest) {
   return (
     req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "::1"
   );
 }
-
 export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
-  // 1️⃣ Parsowanie JSON
   let body: unknown;
   try {
     body = await req.json();
@@ -22,7 +20,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  // 2️⃣ Walidacja Zod
   const parseResult = ContactFormSchema.safeParse(body);
   if (!parseResult.success) {
     return NextResponse.json(
@@ -33,7 +30,6 @@ export async function POST(req: NextRequest) {
 
   const formData = parseResult.data;
 
-  // 3️⃣ Rate limiting
   const ip = getClientIp(req);
   const sessionId = ip;
   const rateLimit = await checkFormRateLimit(sessionId);
@@ -45,15 +41,13 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // 4️⃣ Upload attachment jeśli istnieje
   let attachmentUrl: string | null = null;
   if (formData.attachments) {
-    attachmentUrl = await leadsService.uploadAttachment(formData.attachments);
+    attachmentUrl = await leadsServiceAdmin.uploadAttachment(formData.attachments);
   }
   let savedLead;
-  // 5️⃣ Zapis leadu do Supabase
   try {
-    savedLead = await leadsService.createLead({
+    savedLead = await leadsServiceAdmin.createLead({
       name: formData.name,
       phone: formData.phone,
       email: formData.email,
@@ -71,7 +65,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Failed to save lead" }, { status: 500 });
   }
 
-  // 6️⃣ Track event do Supabase Analytics (nie blokuje użytkownika)
   try {
     await trackEvent({
       event: "form_submit",
@@ -83,9 +76,6 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error("[Contact API] Analytics tracking failed", err);
   }
-
-  // 7️⃣ Możesz też wysłać event do GA4 / Plausible
-  // np. await sendToGA4({ event: "form_submit", ...formData });
 
   return NextResponse.json({ lead: savedLead });
 }

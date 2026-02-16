@@ -30,7 +30,7 @@ export const ContactFormSchema = z.object({
     .min(2, "Podaj miejscowość lub kod pocztowy")
     .max(120, "Lokalizacja jest za długa"),
 
-  timeline: TimelineEnum,
+  timeline: TimelineEnum.optional(),
 
   preferredDate: z
     .preprocess((val) => {
@@ -83,33 +83,12 @@ export const ContactFormSchema = z.object({
   }),
 });
 
-export const Step1Schema = ContactFormSchema.pick({
-  clientType: true,
-  packageId: true,
-  services: true,
-  location: true,
-});
-
-export const Step2Schema = ContactFormSchema.pick({
-  timeline: true,
-  preferredDate: true,
-  message: true,
-  attachments: true,
-});
-
-export const Step3Schema = ContactFormSchema.pick({
-  name: true,
-  phone: true,
-  email: true,
-  privacyPolicy: true,
-});
-
 export const CONTACT_DEFAULT_VALUES: z.infer<typeof ContactFormSchema> = {
   clientType: "private",
   packageId: undefined,
   services: [],
   location: "",
-  timeline: "asap",
+  timeline: undefined,
   preferredDate: null,
   message: "",
   attachments: undefined,
