@@ -2,7 +2,7 @@
 
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export type TrackEventWithGeo = {
+export type WithGeo = {
   event: string;
   page?: string;
   device?: string;
@@ -24,7 +24,7 @@ export type TrackEventWithGeo = {
  * - Cron workers
  */
 export const storeAnalyticsEvents = async (
-  events: TrackEventWithGeo[],
+  events: WithGeo[],
 ): Promise<void> => {
   if (!events.length) return;
 

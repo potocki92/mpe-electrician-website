@@ -1,42 +1,53 @@
 "use client";
 
 import { useState } from "react";
-
 import { ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
 import { useServiceContext } from "@/context/ServiceContext";
 import { trackEvent } from "@/lib/analytics";
-import {  SubmitStatus } from "@/types/types";
+import { SubmitStatus } from "@/types/types";
 import { submitContact } from "@/lib/api/api";
+import { useBreakpoint } from "@/hooks/useBreakpoint";
 
 export const useContactSubmit = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus>("idle");
   const { setServices } = useServiceContext();
 
+  // 🔹 używamy breakpoints do wykrycia device
+  const isDesktop = useBreakpoint("lg"); // np. lg = 1024px
+  const deviceType = isDesktop ? "desktop" : "mobile";
+
   const onFinalSubmit = async (data: ContactFormValues) => {
     setIsSubmitting(true);
     setSubmitStatus("idle");
 
-    trackEvent({
-      event: "form_submit",
-      formId: "contact_submit",
-      page: window.location.pathname,
-    });
-
     try {
-      const response = await submitContact(data)
+      // 1️⃣ Zapis lead w Supabase
+      const response = await submitContact(data);
 
-      if (!response.ok) throw new Error(response.error || "Server error");
+      if (!response.success) throw new Error(response.error || "Server error");
 
-      const leadId = response.data.leas.id;
+      const leadId = response.data.lead?.id;
       if (!leadId) throw new Error("Lead ID missing");
 
+      // 2️⃣ Track analytics dopiero po poprawnym zapisie lead
+      trackEvent({
+        event: "form_submit",
+        formId: "contact_submit",
+        page: window.location.pathname,
+        device: deviceType,
+        sessionId: window.navigator?.userAgent, // opcjonalnie
+      }).catch((err) =>
+        console.error("[Analytics] trackEvent failed", err)
+      );
+
+      // 3️⃣ Reset services context i status submit
       setServices([]);
       setSubmitStatus("success");
-      
+
       return { success: true, leadId };
     } catch (err) {
-      console.error("Błąd wysyłania formularza:", err);
+      console.error("[Contact Submit] Error sending form:", err);
       setSubmitStatus("error");
       return { success: false };
     } finally {
