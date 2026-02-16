@@ -29,7 +29,6 @@ export async function POST(req: NextRequest) {
   }
 
   const formData = parseResult.data;
-
   const ip = getClientIp(req);
   const sessionId = ip;
   const rateLimit = await checkFormRateLimit(sessionId);
@@ -45,6 +44,7 @@ export async function POST(req: NextRequest) {
   if (formData.attachments) {
     attachmentUrl = await leadsServiceAdmin.uploadAttachment(formData.attachments);
   }
+
   let savedLead;
   try {
     savedLead = await leadsServiceAdmin.createLead({
@@ -65,6 +65,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Failed to save lead" }, { status: 500 });
   }
 
+  try {
+    await fetch(`${process.env.URL}/api/send-notification`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+      leadId: savedLead.id,
+      serviceNames: formData.services || [],
+    }),
+  });
+} catch (err) {
+  console.error("[Contact API] Notification failed", err);
+}
   try {
     await trackEvent({
       event: "form_submit",

@@ -32,21 +32,11 @@ export const useContactSubmit = () => {
       if (!response.ok) throw new Error("Server responded with error");
 
       const json = await response.json();
-      console.log("API response:", json);
-
       const leadId = json?.lead?.id;
       if (!leadId) throw new Error("Lead ID missing");
 
-      await fetch("/api/send-notification", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          leadId,
-          serviceNames: data.services || [],
-        }),
-      });
-
       setServices([]);
+      
       setSubmitStatus("success");
       return { success: true, leadId };
     } catch (err) {
