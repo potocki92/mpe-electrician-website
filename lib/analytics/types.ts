@@ -46,3 +46,11 @@ export type TrackEventPayload =
 export type TrackEventWithGeo = TrackEventPayload & {
   geo?: GeoInfo;
 }
+
+export type TrackEvent = {
+  event: string;
+  page?: string;
+  device?: string;
+  sessionId?: string;
+  timestamp?: string;
+}

@@ -4,6 +4,7 @@ import { ContactFormSchema } from "@/components/organisms/contact-form/contactSc
 import { getDeviceType, trackEvent } from "@/lib/analytics";
 import { checkFormRateLimit } from "@/lib/supabase/form-rate-limit-queries";
 import { leadsServiceAdmin } from "@/lib/supabase/leads-service-admin";
+import { sendNotification, NotificationPayload } from "@/lib/api/api.notification";
 
 function getClientIp(req: NextRequest) {
   return (
@@ -66,16 +67,16 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    await fetch(`${process.env.URL}/api/send-notification`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    const notificationPayload: NotificationPayload = {
       leadId: savedLead.id,
       serviceNames: formData.services || [],
-    }),
-  });
-} catch (err) {
-  console.error("[Contact API] Notification failed", err);
+    };
+    const notificationResult = await sendNotification(notificationPayload);
+    if (!notificationResult.success) {
+      console.error("[Contact API] Notification failed", notificationResult.error);
+    }
+  } catch (err) {
+    console.error("[Contact API] Notification failed", err);
 }
   try {
     await trackEvent({
