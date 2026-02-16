@@ -11,7 +11,7 @@ export const sendBatch = async (
   if (!events.length) return;
 
   try {
-    const redult =  storeAnalyticsBackend(events);
+    const result =  storeAnalyticsBackend(events);
     if (!result.success) {
       throw new Error(result.error);
     }
