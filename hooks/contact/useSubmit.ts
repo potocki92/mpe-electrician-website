@@ -42,42 +42,47 @@ export const useContactSubmit = () => {
         })
       }
 
-      // 2️⃣ Track analytics dopiero po poprawnym zapisie lead
-      trackEvent({
-        event: "form_submit",
-        formId: "contact_submit",
-        page: window.location.pathname,
-        device: deviceType,
-        sessionId: window.navigator?.userAgent, // opcjonalnie
-      }).catch((err) =>
-        console.error("[Analytics] trackEvent failed", err)
-      );
-
-      // 3️⃣ Reset services context i status submit
-      setServices([]);
-      setSubmitStatus("success");
-
-      return { success: true, leadId };
-    } catch (err) {
-      catch (err: any) {
-        const appErr =
-        err instanceof Error && "icon" in err
-        ? err
-      : createAppError({
-          registryKey: "CONTACT_SUBMIT_ERROR",
-          message: err?.message,
-          meta: { originalError: err },
+      // 2️⃣ Track analytics do zapisie lead
+      try {
+        await trackEvent({
+            event: "form_submit",
+            formId: "contact_submit",
+            page: window.location.pathname,
+            device: deviceType,
+            sessionId: window.navigator?.userAgent,
         });
+     } catch (err) {
+        const appErr = createAppError({
+            registryKey: "ANALYTICS_ERROR",
+            userMessage: `Nie udało się wysłać eventu analytics: form_submit na stronie ${window.location.pathname}`,
+            message: (err as any)?.message,
+            meta: {
+                originalError: err,
+                event: "form_submit",
+                formId: "contact_submit",
+                page: window.location.pathname,
+                device: deviceType,
+            },
+        });
+        console.error(appErr.toString(), appErr.meta);
+        setAnalyticsError(appErr.userMessage);
+    }
+    
+    setServices([]);
+    setSubmitStatus("success");
 
-  // Logujemy centralnie AppError
-  console.error(appErr.toString(), appErr.meta);
-
-  // Aktualizacja statusu submit
-  setSubmitStatus("error");
-
-  return { success: false, message: appErr.userMessage };
+    return { success: true, leadId };
+ } catch (err) {
+    const appErr = createAppError({
+        registryKey: "CONTACT_SUBMIT_ERROR",
+        message: (err as any)?.message,
+        meta: { originalError: err },
+    });
+    console.error(appErr.toString(), appErr.meta);
+    setSubmitStatus("error");
+    return { success: false, message: appErr.userMessage };
 }
-    } finally {
+     finally {
       setIsSubmitting(false);
     }
   };
