@@ -1,3 +1,7 @@
-export * from "./types";
-export * from "./events";
-export * from "./utils";
+export * from "./core/types";
+export * from "./core/events";
+
+export * from "./client/tracking.client";
+export * from "./client/session.client";
+
+export * from "./server/device";

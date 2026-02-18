@@ -1,53 +1,44 @@
-# Analytics Library
+# Analytics Module
 
-Profesjonalny moduł do śledzenia zdarzeń w aplikacji React/Next.js.
+Profesjonalny moduł do śledzenia zdarzeń w aplikacji React/Next.js z separacją na **client**, **server (service)** oraz **core**.  
+Zapewnia typowane eventy, batchowanie, retry, oraz integrację z backendem.
 
----
 
-## Funkcjonalności
+## Struktura katalogów
 
-- Typowanie zależne od eventu (TS podpowiada wymagane pola)
-- Kolejkowanie eventów w pamięci (queue)
-- Batchowanie eventów (max 10 eventów / request)
-- Retry + timeout (odporność na błędy sieci)
-- Nie blokuje UX użytkownika
-- Automatyczne dodawanie `sessionId` i `timestamp`
-- Łatwe rozszerzanie o nowe typy eventów
-
----
-
-## Instalacja
-
-Umieść katalog `/lib/analytics/` w projekcie i importuj moduł:
-
-```ts
-import { trackEvent, getDeviceType } from "@/lib/analytics";
+```
+/lib/analytics/
+├─ client/           # Logika client-side (SPA / PWA)
+│  ├─ queue.client.ts      # Kolejka w pamięci, batch, retry
+│  ├─ events.client.ts     # Publiczna funkcja trackEvent
+│  └─ tracking.client.ts   # Specjalne eventy frontendowe (dataLayer)
+├─ core/             # Typy i logika wspólna
+│  ├─ types.ts             # Typy eventów i payloadów
+│  ├─ sender.ts            # Wysyłka batch z retry
+│  ├─ store.backend.ts     # Fire-and-forget backend save
+│  ├─ enrich.server.ts     # Enrichment payloadów (geo, device, timestamp)
+│  └─ utils.ts             # Pomocnicze funkcje (device detection, sessionId)
+├─ server/           # Backend / API / fire-and-forget
+│  └─ tracking.server.ts   # Prostota: trackServerEvent(key, options)
 ```
 
----
 
-## Typy Eventów
+## Core
+
+### Typy eventów
 
 ```ts
 export type AnalyticsEvent = "page_view" | "cta_click" | "drawer_open" | "form_submit";
 
+export type TrackEventPayload =
+  | PageViewPayload
+  | CtaClickPayload
+  | DrawerOpenPayload
+  | FormSubmitPayload;
+
 export interface PageViewPayload {
   event: "page_view";
   page: string;
-  device?: "mobile" | "desktop";
-}
-
-export interface CtaClickPayload {
-  event: "cta_click";
-  ctaId: string;
-  page?: string;
-  device?: "mobile" | "desktop";
-}
-
-export interface DrawerOpenPayload {
-  event: "drawer_open";
-  drawerId: string;
-  page?: string;
   device?: "mobile" | "desktop";
 }
 
@@ -56,102 +47,105 @@ export interface FormSubmitPayload {
   formId: string;
   page?: string;
   device?: "mobile" | "desktop";
+  sessionId?: string;
 }
-
-export type TrackEventPayload =
-  | PageViewPayload
-  | CtaClickPayload
-  | DrawerOpenPayload
-  | FormSubmitPayload;
 ```
 
----
 
-## Przykład użycia
+## Utils
 
-```ts
-import { trackEvent, getDeviceType } from "@/lib/analytics";
+- `getDeviceType(userAgent?: string)` – wykrywa mobile / desktop po UA
+- `getSessionId()` – unikalny sessionId dla klienta
 
-// Page view
+## Backend helper
+
+- `storeAnalyticsBackend(events: TrackEventWithGeo[])` – zapis w Supabase / DB
+- `enrichServerEvent(payload, { sessionId, userAgent })` – dodaje device, timestamp, geo
+
+
+## Client (SPA / React)
+
+### Kolejka eventów
+- Plik: queue.client.ts
+- Batch max 10 eventów
+- Retry 3x przy błędzie
+- Interval 2s
+- Limit kolejki 500 eventów
+- Logowanie błędów przez createAppError
+
+### Trackowanie eventów
+
+```tsx
+import { trackEvent } from "@/lib/analytics/client/events.client";
+
 trackEvent({
   event: "page_view",
   page: "home",
   device: getDeviceType(),
 });
+```
 
-// CTA click
-trackEvent({
-  event: "cta_click",
-  ctaId: "hero_button",
-  page: "home",
-  device: getDeviceType(),
+### Tracking specjalny (dataLayer)
+
+```tsx
+import { trackContactStep, trackContactSubmit } from "@/lib/analytics/client/tracking.client";
+
+trackContactStep({ step: 1, title: "Kontakt" });
+trackContactSubmit();
+```
+
+## Server / Service
+
+	•	Plik: tracking.server.ts
+	•	Fire-and-forget, zapis w backendzie
+	•	Automatyczne wzbogacanie eventu:
+	•	device → UA
+	•	timestamp → ISO string
+	•	geo → placeholder lub z IP
+	•	Typowy use-case: API route / cron job / worker
+
+  ```tsx
+  import { trackServerEvent } from "@/lib/analytics/server/tracking.server";
+
+await trackServerEvent("contact_form", {
+  sessionId: "::1",
+  userAgent: req.headers.get("user-agent") || undefined,
 });
-
-// Form submit
-trackEvent({
-  event: "form_submit",
-  formId: "contact_form",
-  page: "contact",
-});
 ```
 
----
+### Zalety
+	•	Nie blokuje requestów
+	•	Bez queue w pamięci → bezpieczne w serverless / Edge
+	•	Centralne wzbogacanie eventów
+	•	Obsługa błędów przez createAppError
 
-## Struktura plików
 
+## Błędy i logowanie
+	•	Wszystkie błędy logowane przez createAppError z ErrorCode.ANALYTICS_ERROR
+	•	Nie używamy console.error bezpośrednio w produkcji
+	•	Meta-data dostępne dla developerów (batch, payload, options)
+
+## Najlepsze praktyki
+	1.	Client: używaj trackEvent / queue.client.ts → minimalny wpływ na UX
+	2.	Backend: używaj trackServerEvent → fire-and-forget + enrichment
+	3.	Registry (core) → tylko definicja eventów, nie logika infrastrukturalna
+	4.	Device / sessionId / geo → zawsze wzbogacane w tracking layer, nie w registry
+	5.	Offline / retry → client queue + localStorage (opcjonalnie)
+
+## Typowy przepływ
+
+### Client SPA:
 ```
-/lib/analytics/
-├─ index.ts         # eksport modułu
-├─ types.ts         # typy eventów i payloadów
-├─ events.ts        # publiczna funkcja trackEvent
-├─ queue.ts         # kolejka i batchowanie eventów
-├─ sender.ts        # wysyłka batch do backendu
-├─ utils.ts         # helpery (np. device detection)
-├─ session.ts       # sessionId
-```
-
----
-
-## Jak działa system
-
-```
-[UI/Component] 
+User interaction
       |
-      | trackEvent(payload)
       v
- [queue.ts] enqueueEvent()
-      |
-      | Dodaje event do eventQueue
-      v
- [queue.ts] setInterval -> processQueue()
-      |
-      | Pobiera batch (max 10 eventów)
-      v
- [sender.ts] sendBatch(batch)
-      |
-      | Dodaje sessionId + timestamp
-      | Wysyła POST /api/analytics/edge
-      | Retry 3x jeśli fail
-      v
- [Backend Analytics API]
+trackEvent(payload) -> enqueueEvent -> processQueue -> sendBatch -> storeAnalyticsBackend
 ```
 
- ---
-
- ## Wyjaśnienie przepływu:
-
- 	1.	trackEvent(payload) dodaje event do kolejki (enqueueEvent).
-	2.	Eventy trafiają do eventQueue i są batchowane co 2 sekundy.
-	3.	Funkcja sendBatch dodaje sessionId i timestamp i wysyła POST na /api/analytics/edge.
-	4.	Jeśli wysyłka się nie powiedzie → retry 3x z 500ms opóźnieniem.
-	5.	Backend odbiera paczkę eventów i przetwarza je do analityki.
-
-  ---
-
-  ## Uwagi
-
-  	•	Eventy nie blokują UX użytkownika.
-	•	Można łatwo rozszerzać eventy i payloady.
-	•	Obsługa offline / Web Worker możliwa do implementacji w przyszłości.
-
- 
+### Server / API Route:
+```
+API POST /contact
+      |
+      v
+trackServerEvent("contact_form", { sessionId, userAgent }) -> enrich -> storeAnalyticsBackend
+```
