@@ -1,7 +1,8 @@
-import { TrackEventPayload } from "../core/types";
-import { sendBatch } from "../core/sender";
-import { createAppError } from "@/lib/error/error.utils";
 import { ErrorCode } from "@/lib/error/error.types";
+import { createAppError } from "@/lib/error/error.utils";
+
+import { sendBatch } from "../core/sender";
+import { TrackEventPayload } from "../core/types";
 
 const eventQueue: TrackEventPayload[] = [];
 let isProcessing = false;

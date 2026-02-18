@@ -1,7 +1,8 @@
-import { TrackEventPayload } from "../core/types";
 import { enrichEventsWithGeo } from "../core/enrich";
-import { storeAnalyticsBackend } from "./store.backend";
 import { registerSender } from "../core/queue";
+import { TrackEventPayload } from "../core/types";
+
+import { storeAnalyticsBackend } from "./store.server";
 
 /**
  * Registers server-side batch sender

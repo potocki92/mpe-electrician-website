@@ -18,7 +18,7 @@ export const ResponsiveDataGrid = <T extends { id: string | number }>({
   renderSubComponent,
 }: ResponsiveDataGridProps<T>) => {
   const isDesktop = useBreakpoint("md");
-  
+
   if (!data.length) {
     return <div className="p-8 text-center text-muted-foreground">No data</div>;
   }
@@ -30,6 +30,10 @@ export const ResponsiveDataGrid = <T extends { id: string | number }>({
       renderSubComponent={renderSubComponent}
     />
   ) : (
-    <DataList data={data} columns={columns} />
+    <DataList
+      data={data}
+      columns={columns}
+      renderSubComponent={renderSubComponent}
+    />
   );
 };

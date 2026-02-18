@@ -11,7 +11,7 @@ import {
 } from "@/components/molecules/data-display/table";
 import { generateColumnsFromData } from "@/lib/utils/generateColumnFromData";
 
-import { DataTableProps } from "../types";
+import { DataTableProps } from "../types/grid.types";
 
 /**
  * Desktop table organism.
@@ -50,7 +50,6 @@ export const DataTable = <T extends { id: string | number }>(
               isExpanded={expandedRowId === row.id}
               onRowClick={() => handleRowClick(row.id)}
               renderSubComponent={renderSubComponent}
-              getRowClassName={row.}
             />
           ))}
         </DataTableBody>

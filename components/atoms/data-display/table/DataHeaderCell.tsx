@@ -1,5 +1,5 @@
-import { DataHeaderCellProps } from "../types";
-
+import { DataHeaderCellProps } from "@/components/organisms/data-display/types/base.types";
+import { cn } from "@/lib/utils";
 /**
  * Atomic table header cell component.
  *
@@ -8,9 +8,17 @@ import { DataHeaderCellProps } from "../types";
  * @param props.children - Header label
  * @returns Table header cell element
  */
-export const DataHeaderCell = ({ children }: DataHeaderCellProps) => {
+export const DataHeaderCell = ({
+  children,
+  className,
+}: DataHeaderCellProps) => {
   return (
-    <th className="p-6 text-xs uppercase tracking-widest text-white/50">
+    <th
+      className={cn(
+        `p-6 text-xs uppercase tracking-widest text-white/50`,
+        className,
+      )}
+    >
       {children}
     </th>
   );

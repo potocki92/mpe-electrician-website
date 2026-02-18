@@ -1,6 +1,5 @@
+import { DataCellProps } from "@/components/organisms/data-display/types/base.types";
 import { cn } from "@/lib/utils";
-
-import { DataCellProps } from "../types";
 
 /**
  * Atomic table cell component.
@@ -12,8 +11,6 @@ import { DataCellProps } from "../types";
  * @returns Table cell element
  */
 export const DataCell = ({ children, className }: DataCellProps) => {
-
-  console.log(className);
   
   return (
     <td

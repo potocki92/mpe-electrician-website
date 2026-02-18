@@ -1,4 +1,8 @@
+import { ErrorCode } from "@/lib/error/error.types";
+import { createAppError } from "@/lib/error/error.utils";
+
 import { TrackEventPayload } from "../core/types";
+
 import { enqueueEvent } from "./queue.client";
 
 /**

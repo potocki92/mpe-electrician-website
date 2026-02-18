@@ -1,7 +1,9 @@
-import { storeAnalyticsEvents } from "./analytics.service";
-import { TrackEventWithGeo } from "../core/types";
-import { createAppError } from "@/lib/error/error.utils";
 import { ErrorCode } from "@/lib/error/error.types";
+import { createAppError } from "@/lib/error/error.utils";
+
+import { TrackEventWithGeo } from "../core/types";
+
+import { storeAnalyticsEvents } from "./analytics.server";
 
 /**
  * Backend storage wrapper with AppError integration

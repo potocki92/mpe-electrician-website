@@ -1,4 +1,4 @@
-import { DataTableHeadProps } from "../types";
+import { DataTableHeadProps } from "@/components/organisms/data-display/types/base.types";
 
 /**
  * Table head wrapper component.

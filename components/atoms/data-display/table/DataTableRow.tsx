@@ -1,4 +1,4 @@
-import { DataTableRowProps } from "../types";
+import { DataTableRowProps } from "@/components/organisms/data-display/types/base.types";
 
 /**
  * Table row component.

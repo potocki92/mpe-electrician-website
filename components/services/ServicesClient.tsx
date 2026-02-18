@@ -7,8 +7,8 @@ import { useServiceContext } from "@/context/ServiceContext";
 import { useServices } from "@/hooks/service/useServices";
 import { Service } from "@/types/types";
 
-import { DataColumn } from "../molecules/data-display/types";
 import { ResponsiveDataGrid } from "../organisms/data-display";
+import { DataColumn } from "../organisms/data-display/types/columns.types";
 import { Section } from "../section";
 
 import { ServicesExpandedDetails } from "./_parts/ServicesExpandedDetails";
@@ -38,6 +38,7 @@ export const ServicesClient = () => {
     {
       key: "title",
       header: "Usługa",
+      meta: { mobile: { variant: "main" } },
       render: (item, isExpanded) => (
         <ServiceTitle
           title={item.title}
@@ -49,6 +50,7 @@ export const ServicesClient = () => {
     {
       key: "price_from",
       header: <span className="text-yellow-500">Cena Netto</span>,
+      meta: { mobile: { variant: "secondary" } },
       render: (item) => (
         <ServicesPrice
           from={item.price_from}
@@ -60,7 +62,9 @@ export const ServicesClient = () => {
     {
       key: "id",
       header: "Wybór",
-      className: "text-right",
+      meta: { mobile: { variant: "action" } },
+      headerClassName: "text-right w-[150px]",
+      bodyCellClassName: "text-right",
       render: (item) => (
         <ServicesSelectButton
           isSelected={selectedServices.includes(item.id)}
@@ -96,28 +100,12 @@ export const ServicesClient = () => {
               </h3>
               <div className="h-px bg-white/10 grow" />
             </div>
-            {isDesktop ? (
-              <ServicesDesktopTable
-                services={singles}
-                selectedServices={selectedServices}
-                toggleService={toggleService}
-              />
-            ) : (
-              <ServicesMobileList
-                services={singles}
-                selectedServices={selectedServices}
-                toggleService={toggleService}
-              />
-            )}
+            
           </div>
-          {isDesktop !== null && (
-            <ServicesSummary selectedCount={selectedServices.length} />
-          )}
-
           <ResponsiveDataGrid
             data={singles}
             columns={columns}
-            renderSubComponent={(item) => (
+            renderSubComponent={(item: Service) => (
               <ServicesExpandedDetails description={item.description} />
             )}
           />

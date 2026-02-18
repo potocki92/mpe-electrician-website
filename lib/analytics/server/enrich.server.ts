@@ -1,5 +1,7 @@
 import { TrackEventPayload, TrackEventWithGeo } from "../core/types";
-import { getDeviceType } from "./device";
+import { getDeviceType } from "../utils";
+
+
 
 interface EnrichOptions {
   sessionId?: string;

@@ -1,7 +1,9 @@
-import { TrackEventPayload } from "./types";
-import { storeAnalyticsBackend } from "./store.backend";
-import { createAppError } from "@/lib/error/error.utils";
 import { ErrorCode } from "@/lib/error/error.types";
+import { createAppError } from "@/lib/error/error.utils";
+
+import { storeAnalyticsBackend } from "../server/store.server";
+
+import { TrackEventPayload } from "./types";
 
 const MAX_RETRIES = 3;
 const RETRY_DELAY = 500;

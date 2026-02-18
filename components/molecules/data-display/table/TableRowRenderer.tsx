@@ -16,18 +16,15 @@ export const TableRowRenderer = <T extends { id: string | number }>({
   columns,
   isExpanded,
   onRowClick,
-  getRowClassName,
   renderSubComponent,
 }: TableRowRendererProps<T>) => {
-  
-  console.log(getRowClassName);
   
   return (
     <>
       <DataTableRow
         onClick={onRowClick}
         className={cn(
-          "group transition-all duration-300 hover:bg-white/5 cursor-pointer",
+          "group transition-all duration-300 hover:bg-white/5",
           renderSubComponent && "cursor-pointer"
         )}
       >
@@ -37,7 +34,6 @@ export const TableRowRenderer = <T extends { id: string | number }>({
             row={row}
             column={column}
             isExpanded={isExpanded}
-            getRowClassName={getRowClassName}
           />
         ))}
       </DataTableRow>

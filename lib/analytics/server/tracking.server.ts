@@ -1,8 +1,9 @@
-import { SERVER_EVENT_REGISTRY, ServerEventKey } from "./event.registry";
-import { storeAnalyticsBackend } from "./store.backend";
-import { enrichServerEvent } from "./enrich.server";
-import { createAppError } from "@/lib/error/error.utils";
 import { ErrorCode } from "@/lib/error/error.types";
+import { createAppError } from "@/lib/error/error.utils";
+
+import { enrichServerEvent } from "./enrich.server";
+import { SERVER_EVENT_REGISTRY, ServerEventKey } from "./event.registry";
+import { storeAnalyticsBackend } from "./store.server";
 
 interface TrackServerEventOptions {
   sessionId?: string;
@@ -11,7 +12,7 @@ interface TrackServerEventOptions {
 
 export const trackServerEvent = async (
   key: ServerEventKey,
-  options?: TrackServerEventOptions
+  options?: TrackServerEventOptions,
 ): Promise<void> => {
   try {
     const factory = SERVER_EVENT_REGISTRY[key];

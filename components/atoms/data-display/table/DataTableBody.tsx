@@ -1,4 +1,4 @@
-import { DataTableBodyProps } from "../types";
+import { DataTableBodyProps } from "@/components/organisms/data-display/types/base.types";
 
 /**
  * Table body wrapper component.

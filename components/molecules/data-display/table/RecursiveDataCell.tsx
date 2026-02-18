@@ -26,14 +26,8 @@ export const RecursiveDataCell = <T extends BaseRow>({
   row,
   column,
   isExpanded = false,
-  getRowClassName,
 }: RecursiveDataCellProps<T>) => {
   const value = row[column.key];
-
-  const dynamicClassName =
-    typeof getRowClassName === "function"
-      ? getRowClassName(row)
-      : getRowClassName;
   const [expandedRowId, setExpandedRowId] = useState<string | number | null>(
     null,
   );
@@ -47,10 +41,8 @@ export const RecursiveDataCell = <T extends BaseRow>({
   if (hasChildren) {
     const rows = (Array.isArray(value) ? value : [value]) as T[];
 
-    
-  console.log(getRowClassName);
     return (
-      <DataCell className={dynamicClassName}>
+      <DataCell className={column.bodyCellClassName}>
         <DataTableShell>
           <DataTableElement>
             <DataTableHead>
@@ -81,7 +73,7 @@ export const RecursiveDataCell = <T extends BaseRow>({
   }
 
   return (
-    <DataCell>
+    <DataCell className={column.bodyCellClassName}>
       {column.render ? column.render(row, isExpanded) : String(value ?? "-")}
     </DataCell>
   );

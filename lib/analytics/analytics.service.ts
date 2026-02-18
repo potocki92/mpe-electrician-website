@@ -1,5 +1,3 @@
-// lib/analytics/analytics.service.ts
-
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type WithGeo = {

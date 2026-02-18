@@ -1,4 +1,4 @@
-import { DataTableElementProps } from "../types";
+import { DataTableElementProps } from "@/components/organisms/data-display/types/base.types";
 
 /**
  * Root table element component.
@@ -9,5 +9,5 @@ import { DataTableElementProps } from "../types";
  * @returns Styled table element
  */
 export const DataTableElement = ({ children }: DataTableElementProps) => {
-  return <table className="w-full min-w-0.5 text-left border-collapse">{children}</table>;
+  return <table className="w-full table-fixed text-left border-collapse min-w-full">{children}</table>;
 };

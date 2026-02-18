@@ -1,34 +1,47 @@
+"use client";
+
 import { DataListContainer } from "@/components/atoms/data-display/list";
-import { ListRowRenderer } from "@/components/molecules/data-display/list";
-import { generateColumnsFromData } from "@/lib/utils/generateColumnFromData";
+import { DataListHeader } from "@/components/molecules/data-display/list/DataListHeader";
+import { DataListRow } from "@/components/molecules/data-display/list/DataListRow";
+import { DataListProvider } from "@/context/DataListContext";
+import { useDataList } from "@/hooks/useDataList";
 
-import { DataListProps } from "../types";
+import { BaseDataRow } from "../types/base.types";
+import { DataListProps } from "../types/grid.types";
 
-/**
- * Mobile list organism.
- *
- * Renders data using stacked list layout
- * as an alternative to table representation.
- *
- * @template T Row object type
- */
-export const DataList = <T extends { id: string | number }>({
+
+export const DataList = <T extends BaseDataRow>({
   data,
   columns,
+  renderSubComponent,
+  expandedId,
+  onExpandedChange,
 }: DataListProps<T>) => {
-  if (!data.length) return null;
+  const { headerLabels, ...logic } = useDataList({ columns, expandedId, onExpandedChange });
 
-  const resolvedColumns = columns ?? generateColumnsFromData(data[0]);
+  if (!data?.length) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed p-10 text-muted-foreground">
+        <p className="text-sm">Brak danych do wyświetlenia</p>
+      </div>
+    );
+  }
 
   return (
-    <DataListContainer>
-      {data.map((row) => (
-        <ListRowRenderer
-          key={row.id}
-          row={row}
-          columns={resolvedColumns}
-        />
-      ))}
-    </DataListContainer>
+    <DataListProvider value={{ ...logic, renderSubComponent, canExpand: !!renderSubComponent }}>
+      <div className="flex flex-col gap-3 md:hidden">
+        <DataListHeader leftLabel={headerLabels.left} rightLabel={headerLabels.right} />
+        
+        <DataListContainer>
+          {data.map((row, index) => (
+            <DataListRow 
+              key={row.id} 
+              row={row} 
+              isLast={index === data.length - 1} 
+            />
+          ))}
+        </DataListContainer>
+      </div>
+    </DataListProvider>
   );
-}
+};
