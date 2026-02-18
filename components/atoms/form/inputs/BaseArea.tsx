@@ -2,7 +2,6 @@
 import { forwardRef, TextareaHTMLAttributes } from "react";
 import { UseFormRegisterReturn } from "react-hook-form";
 
-import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 export interface BaseAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
@@ -11,10 +10,12 @@ export interface BaseAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 
 export const BaseArea = forwardRef<HTMLTextAreaElement, BaseAreaProps>(
   ({ className, register, ...props }, ref) => {
+    const { inputType, ...rest } = props as any;
+
     return (
-      <Textarea
+      <textarea
         ref={ref}
-        {...props}
+        {...rest}
         {...register}
         className={cn(
           "w-full rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition-all",

@@ -77,8 +77,7 @@ storeAnalyticsEvents() [analytics.server.ts] -> Supabase DB
 ### enrich.server.ts
 - **Description**: Handles the enrichment of payloads for events originating on the server.
 - **Mechanics**:
-  - Accepts a base payload and optional `EnrichOptions (sessionId, userAgent)`.
-  - Uses `device.server.ts` to attach the device type.
+  - Accepts a base payload and optional `EnrichOptions (sessionId, userAgent)`  - Uses `device.server.ts` to attach the device type.
   - Generates a fresh ISO timestamp.
   - Fills the geo object with safe "unknown" fallbacks.
 ### sender.server.ts

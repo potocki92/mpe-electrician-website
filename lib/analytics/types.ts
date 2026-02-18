@@ -10,42 +10,47 @@ export type GeoInfo = {
   city: string;
 };
 
-export interface PageViewPayload {
-  event: "page_view";
-  page: string;
-  device?: "mobile" | "desktop";
-}
-
-export interface CtaClickPayload {
-  event: "cta_click";
-  ctaId: string;
-  page?: string;
-  device?: "mobile" | "desktop";
-}
-
-export interface DrawerOpenPayload {
-  event: "drawer_open";
-  drawerId: string;
-  page?: string;
-  device?: "mobile" | "desktop";
-}
-
-export interface FormSubmitPayload {
-  event: "form_submit";
-  formId: string;
+interface BasePayload {
   page?: string;
   device?: "mobile" | "desktop";
   sessionId?: string;
 }
+export interface PageViewPayload extends BasePayload {
+  event: "page_view";
+  page: string;
+}
+
+export interface CtaClickPayload extends BasePayload {
+  event: "cta_click";
+  ctaId: string;
+}
+
+export interface DrawerOpenPayload extends BasePayload {
+  event: "drawer_open";
+  drawerId: string;
+}
+
+export interface FormSubmitPayload extends BasePayload {
+  event: "form_submit";
+  formId: string;
+}
+
+export interface ServerEventPayload {
+  event: "order_completed" | "contact_form_success" | "admin_auth";
+  page: string;
+}
+
 export type TrackEventPayload =
   | PageViewPayload
   | CtaClickPayload
   | DrawerOpenPayload
-  | FormSubmitPayload;
+  | FormSubmitPayload
+  | ServerEventPayload;
 
 export type TrackEventWithGeo = TrackEventPayload & {
-  geo?: GeoInfo;
-}
+  geo: GeoInfo;
+  timestamp: string;
+};
 
 export type TrackEvent = {
   event: string;
@@ -53,4 +58,4 @@ export type TrackEvent = {
   device?: string;
   sessionId?: string;
   timestamp?: string;
-}
+};

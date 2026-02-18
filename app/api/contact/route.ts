@@ -1,16 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { ContactFormSchema } from "@/components/organisms/contact-form/contactSchema";
-import { getDeviceType, trackEvent } from "@/lib/analytics";
+import { trackServerEvent } from "@/lib/analytics/server/tracking.server";
+import {
+  sendNotificationBackend,
+  NotificationPayload,
+} from "@/lib/api/notification.backend";
+import { reportError } from "@/lib/error/error.report";
+import { createAppError } from "@/lib/error/error.utils";
 import { checkFormRateLimit } from "@/lib/supabase/form-rate-limit-queries";
 import { leadsServiceAdmin } from "@/lib/supabase/leads-service-admin";
-import { sendNotificationBackend, NotificationPayload } from "@/lib/api/notification.backend"
 
-function getClientIp(req: NextRequest) {
-  return (
-    req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "::1"
-  );
-}
+const getClientIp = (req: NextRequest): string => {
+  const xForwardedFor = req.headers.get("x-forwarded-for");
+  if (xForwardedFor) {
+    return xForwardedFor.split(",")[0].trim();
+  }
+
+  const xRealIp = req.headers.get("x-real-ip");
+  if (xRealIp) return xRealIp;
+
+  const vercelIp = req.headers.get("x-vercel-forwarded-for");
+  if (vercelIp) return vercelIp.split(",")[0].trim();
+
+  return "::1";
+};
 export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
@@ -23,27 +37,51 @@ export async function POST(req: NextRequest) {
 
   const parseResult = ContactFormSchema.safeParse(body);
   if (!parseResult.success) {
-    return NextResponse.json(
-      { error: "Invalid input", details: parseResult.error.format() },
-      { status: 400 },
-    );
+    const e = createAppError({
+      registryKey: "INVALID_INPUT",
+      userMessage: "Nieprawidłowe dane w formularzu",
+      meta: { details: parseResult.error.format() },
+    });
+    reportError(e, "[Contact API] Validation failed");
+    return NextResponse.json({ error: e.userMessage }, { status: 400 });
   }
 
   const formData = parseResult.data;
-  const ip = getClientIp(req);
-  const sessionId = ip;
-  const rateLimit = await checkFormRateLimit(sessionId);
+  const sessionId = getClientIp(req);
 
+  const rateLimit = await checkFormRateLimit(sessionId);
   if (!rateLimit.allowed) {
+    const e = createAppError({
+      registryKey: "RATE_LIMIT",
+      userMessage: "Za dużo prób, spróbuj później",
+      meta: { retryAfter: rateLimit.retryAfter },
+    });
+    reportError(e, "[Contact API] Rate limit hit");
     return NextResponse.json(
-      { error: "Too many submissions", retryAfter: rateLimit.retryAfter },
+      { error: e.userMessage, retryAfter: rateLimit.retryAfter },
       { status: 429 },
     );
   }
 
   let attachmentUrl: string | null = null;
   if (formData.attachments) {
-    attachmentUrl = await leadsServiceAdmin.uploadAttachment(formData.attachments);
+    try {
+      attachmentUrl = await leadsServiceAdmin.uploadAttachment(
+        formData.attachments,
+      );
+    } catch (err) {
+      const e = createAppError({
+        registryKey: "DATABASE_ERROR",
+        message: (err as any)?.message,
+        userMessage: "Nie udało się przesłać załącznika",
+        meta: { sessionId, attachments: formData.attachments },
+      });
+      reportError(e, "[Contact API] Attachment upload failed");
+      return NextResponse.json(
+        { error: "Failed to upload attachment" },
+        { status: 500 },
+      );
+    }
   }
 
   let savedLead;
@@ -62,7 +100,12 @@ export async function POST(req: NextRequest) {
       created_at: new Date().toISOString(),
     });
   } catch (err) {
-    console.error("[Contact API] Lead insert failed", err);
+    const e = createAppError({
+      registryKey: "DATABASE_ERROR",
+      message: (err as any)?.message,
+      meta: { sessionId, formData },
+    });
+    reportError(e, "[Contact API] Lead insert failed");
     return NextResponse.json({ error: "Failed to save lead" }, { status: 500 });
   }
 
@@ -71,23 +114,42 @@ export async function POST(req: NextRequest) {
       leadId: savedLead.id,
       serviceNames: formData.services || [],
     };
-    const notificationResult = await sendNotificationBackend(notificationPayload);
+    const notificationResult =
+      await sendNotificationBackend(notificationPayload);
     if (!notificationResult.success) {
-      console.error("[Contact API] Notification failed", notificationResult.error);
+      const e = createAppError({
+        registryKey: "NETWORK",
+        userMessage: "Nie udało się wysłać powiadomienia",
+        meta: {
+          sessionId,
+          payload: notificationPayload,
+          error: notificationResult.error,
+        },
+      });
+      reportError(e, "[Contact API] Notification failed");
     }
   } catch (err) {
-    console.error("[Contact API] Notification failed", err);
-}
+    const e = createAppError({
+      registryKey: "NETWORK",
+      message: (err as any)?.message,
+      userMessage: "Błąd wysyłania powiadomienia",
+      meta: { sessionId },
+    });
+    reportError(e, "[Contact API] Notification exception");
+  }
+
   try {
-    await trackEvent({
-      event: "form_submit",
-      formId: "contact_form",
-      page: "/contact",
-      device: getDeviceType(req.headers.get("user-agent") || undefined),
+    await trackServerEvent("CONTACT_FORM_SENT", {
       sessionId,
+      userAgent: req.headers.get("user-agent") ?? undefined,
     });
   } catch (err) {
-    console.error("[Contact API] Analytics tracking failed", err);
+    const e = createAppError({
+      registryKey: "ANALYTICS_ERROR",
+      message: (err as any)?.message,
+      meta: { sessionId },
+    });
+    reportError(e, "[Contact API] Analytics tracking failed");
   }
 
   return NextResponse.json({ lead: savedLead });

@@ -1,6 +1,4 @@
-import { TrackEventPayload } from "./types";
-
-export type SenderFn = (events: TrackEventPayload[]) => Promise<void>;
+import { TrackEventPayload, SenderFn } from "./types";
 
 const eventQueue: TrackEventPayload[] = [];
 let isProcessing = false;

@@ -1,5 +1,5 @@
-import { AppErrorOptions } from "./error.types";
 import { ERROR_REGISTRY } from "./error.registry";
+import { AppErrorOptions } from "./error.types";
 
 export class AppError extends Error {
   public code: string;

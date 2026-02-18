@@ -1,7 +1,7 @@
 import { AppError } from "./error";
+import { logError } from "./error.logger";
 import { ERROR_REGISTRY } from "./error.registry";
 import { ErrorCode } from "./error.types";
-import { logError } from "./error.logger";
 
 interface CreateAppErrorOptions {
   code?: ErrorCode;                         // opcjonalny kod błędu
@@ -14,7 +14,7 @@ interface CreateAppErrorOptions {
 
 export const createAppError = (options: CreateAppErrorOptions) => {
   const err = new AppError({
-    code: options.code || ERROR_REGISTRY[options.registryKey!]?.code || ErrorCode.UNKNOWN,
+    code: options.code || ERROR_REGISTRY[options.registryKey!]?.code || "UNKNOWN",
     userMessage: options.userMessage,
     message: options.message,
     meta: options.meta,

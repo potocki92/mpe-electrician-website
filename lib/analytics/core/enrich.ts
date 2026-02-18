@@ -1,16 +1,20 @@
 import { TrackEventPayload, TrackEventWithGeo, GeoInfo } from "./types";
 
 /**
- * Enriches analytics events with geo and timestamp
+ * Enriches events with geo, timestamp and sessionId
  */
 export const enrichEventsWithGeo = (
   events: TrackEventPayload[],
-  geo: GeoInfo
+  geo: GeoInfo,
+  defaultSessionId = "::1"
 ): TrackEventWithGeo[] => {
   return events.map((event) => ({
     ...event,
     geo,
     timestamp: new Date().toISOString(),
-    sessionId: event.sessionId ?? "::1",
+    sessionId:
+      "sessionId" in event
+        ? event.sessionId ?? defaultSessionId
+        : defaultSessionId,
   }));
 };

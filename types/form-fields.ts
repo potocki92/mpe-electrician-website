@@ -1,6 +1,15 @@
 import z from "zod";
 
 import { CommonFieldProps, ContactFormData, FieldOption } from "./types";
+export type HTMLInputType =
+  | "text"
+  | "email"
+  | "tel"
+  | "number"
+  | "password"
+  | "url"
+  | "search"
+  | "hidden";
 
 export const CONTROLLED_FIELDS = [
   "chips",
@@ -38,10 +47,10 @@ export interface BaseField<
   readonly dependsOn?: readonly FieldCondition[];
   readonly schema?: z.ZodTypeAny;
 }
-export interface InputFieldConfig extends BaseField<
-  "input" | "textarea",
-  string
-> {
+export interface InputFieldConfig<
+  TInputType extends HTMLInputType = HTMLInputType
+> extends BaseField<"input" | "textarea", string> {
+  inputType?: TInputType;
   autoComplete?: string;
 }
 export interface CheckboxFieldConfig extends BaseField<"checkbox", boolean> {}

@@ -6,7 +6,7 @@ import { TrackEventWithGeo } from "../core/types";
  * Persists analytics events in Supabase
  */
 export const storeAnalyticsEvents = async (
-  events: TrackEventWithGeo[]
+  events: TrackEventWithGeo[],
 ): Promise<void> => {
   if (!events.length) return;
 
@@ -16,13 +16,13 @@ export const storeAnalyticsEvents = async (
     events.map((e) => ({
       event_type: e.event,
       page: e.page ?? null,
-      device: e.device ?? null,
-      session_id: e.sessionId ?? null,
-      country: e.geo.country,
-      region: e.geo.region,
-      city: e.geo.city,
-      timestamp: e.timestamp,
-    }))
+      device: "device" in e ? (e.device ?? null) : null,
+      session_id: "sessionId" in e ? (e.sessionId ?? null) : null,
+      country: e.geo?.country,
+      region: e.geo?.region,
+      city: e.geo?.city,
+      timestamp: "timestamp" in e ? (e.timestamp ?? null) : null,
+    })),
   );
 
   if (error) {

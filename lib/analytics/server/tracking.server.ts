@@ -1,4 +1,3 @@
-import { ErrorCode } from "@/lib/error/error.types";
 import { createAppError } from "@/lib/error/error.utils";
 
 import { enrichServerEvent } from "./enrich.server";
@@ -22,14 +21,13 @@ export const trackServerEvent = async (
     }
 
     const basePayload = factory();
-
     const enriched = enrichServerEvent(basePayload, options);
 
     await storeAnalyticsBackend([enriched]);
   } catch (err: any) {
-    createAppError({
-      code: ErrorCode.ANALYTICS_ERROR,
-      message: err?.message,
+    throw createAppError({
+      code: "ANALYTICS_ERROR",
+      message: err?.message || "Failed to track server event",
       meta: { key, options },
     });
   }
