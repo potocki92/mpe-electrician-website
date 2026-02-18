@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import { GenericMobileList } from "@/components/genericMobileList/GenericMobileList";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -65,85 +64,7 @@ export const LeadList = ({
           Archiwum ({leads.filter((l) => l.status === "archived").length})
         </Button>
       </div>
-
-      <GenericMobileList
-        data={filteredLeads}
-        headerLabels={{ left: "Dane Klienta", right: "Data" }}
-        renderMain={(lead) => {
-          const isNew = lead.status === "new" || lead.status === "pending";
-          return (
-            <div className="relative space-y-1">
-              {isNew && (
-                <div className="absolute -left-3 top-1 flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-yellow-500"></span>
-                </div>
-              )}
-              <div
-                className={cn(
-                  "font-bold text-sm",
-                  isNew ? "text-yellow-500" : "text-white/90",
-                )}
-              >
-                {lead.name}
-              </div>
-              <div className="flex flex-col gap-0.5 text-xs text-white/50">
-                <div className="flex items-center gap-1.5 italic">
-                  <Mail className="w-3 h-3" />
-                  <span className="truncate max-w-37.5">{lead.email}</span>
-                </div>
-              </div>
-            </div>
-          );
-        }}
-        renderSecondary={(lead) => (
-          <div className="flex flex-col items-end gap-1 text-[10px] text-white/30">
-            <div className="flex items-center gap-1">
-              <Calendar className="w-3 h-3" />
-              {formatDate(lead.created_at)}
-            </div>
-            {lead.file_url && <Paperclip className="w-3 h-3 text-blue-400" />}
-          </div>
-        )}
-        renderActions={(lead) => (
-          <div className="flex flex-wrap items-center justify-between gap-2 w-full mt-2 pt-2 border-t border-white/5">
-            <div onClick={(e) => e.stopPropagation()}>
-              <LeadStatusSelect
-                status={lead.status}
-                onStatusChange={(newStatus) =>
-                  onStatusChange(lead.id, newStatus)
-                }
-              />
-            </div>
-            <div className="flex items-center gap-1">
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-8 w-8 p-0 text-white/60 hover:text-yellow-500"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onEdit?.(lead);
-                }}
-              >
-                <Edit3 className="w-4 h-4" />
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-8 w-8 p-0 text-white/60 hover:text-red-500"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (confirm("Usunąć to zgłoszenie permanentnie?"))
-                    onDelete?.(lead.id);
-                }}
-              >
-                <Trash2 className="w-4 h-4" />
-              </Button>
-            </div>
-          </div>
-        )}
-        renderExpanded={(lead) => <LeadDetailsCard lead={lead} isMobile />}
-      />
+      
     </div>
   );
 };
