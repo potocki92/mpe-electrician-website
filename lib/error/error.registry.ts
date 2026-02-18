@@ -47,4 +47,54 @@ export const ERROR_REGISTRY: Record<ErrorCode, ErrorDescriptor> = {
     icon: ERROR_ICONS.CONTACT_SUBMIT_ERROR,
     defaultUserMessage: "Błąd wysyłania formularza kontaktowego",
   },
+  UPLOAD_ERROR: {
+    code: "UPLOAD_ERROR",
+    icon: ERROR_ICONS.UPLOAD_ERROR,
+    defaultUserMessage: "Nie udało się przesłać pliku",
+  },
+  VALIDATION_ERROR: {
+    code: "VALIDATION_ERROR",
+    icon: ERROR_ICONS.VALIDATION_ERROR,
+    defaultUserMessage: "Błąd walidacji danych",
+  },
+  AUTH_ERROR: {
+    code: "AUTH_ERROR",
+    icon: ERROR_ICONS.AUTH_ERROR,
+    defaultUserMessage: "Błąd autoryzacji",
+  },
+  PERMISSION_DENIED: {
+    code: "PERMISSION_DENIED",
+    icon: ERROR_ICONS.PERMISSION_DENIED,
+    defaultUserMessage: "Brak uprawnień do wykonania tej akcji",
+  },
+  SERVICE_UNAVAILABLE: {
+    code: "SERVICE_UNAVAILABLE",
+    icon: ERROR_ICONS.SERVICE_UNAVAILABLE,
+    defaultUserMessage: "Usługa chwilowo niedostępna",
+  },
+  TIMEOUT: {
+    code: "TIMEOUT",
+    icon: ERROR_ICONS.TIMEOUT,
+    defaultUserMessage: "Przekroczono limit czasu żądania",
+  },
+  CONFLICT: {
+    code: "CONFLICT",
+    icon: ERROR_ICONS.CONFLICT,
+    defaultUserMessage: "Konflikt danych, operacja nie powiodła się",
+  },
+  NOT_IMPLEMENTED: {
+    code: "NOT_IMPLEMENTED",
+    icon: ERROR_ICONS.NOT_IMPLEMENTED,
+    defaultUserMessage: "Funkcja nie została zaimplementowana",
+  },
+  BAD_REQUEST: {
+    code: "BAD_REQUEST",
+    icon: ERROR_ICONS.BAD_REQUEST,
+    defaultUserMessage: "Niepoprawne żądanie",
+  },
+  EXTERNAL_API_ERROR: {
+    code: "EXTERNAL_API_ERROR",
+    icon: ERROR_ICONS.EXTERNAL_API_ERROR,
+    defaultUserMessage: "Błąd zewnętrznej usługi",
+  },
 };

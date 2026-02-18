@@ -6,7 +6,17 @@ export type ErrorCode =
   | "NETWORK"
   | "ANALYTICS_ERROR"
   | "UNKNOWN"
-  | "CONTACT_SUBMIT_ERROR";
+  | "CONTACT_SUBMIT_ERROR"
+  | "UPLOAD_ERROR"
+  | "VALIDATION_ERROR"
+  | "AUTH_ERROR"
+  | "PERMISSION_DENIED"
+  | "SERVICE_UNAVAILABLE"
+  | "TIMEOUT"
+  | "CONFLICT"
+  | "NOT_IMPLEMENTED"
+  | "BAD_REQUEST"
+  | "EXTERNAL_API_ERROR";
 
 export const ERROR_ICONS: Record<ErrorCode, string> = {
   INVALID_INPUT: "⚠️",
@@ -17,6 +27,17 @@ export const ERROR_ICONS: Record<ErrorCode, string> = {
   ANALYTICS_ERROR: "📊",
   UNKNOWN: "❓",
   CONTACT_SUBMIT_ERROR: "💌",
+  UPLOAD_ERROR: "📎",
+  VALIDATION_ERROR: "⚠️",
+  AUTH_ERROR: "🔒",
+  PERMISSION_DENIED: "🚫",
+  SERVICE_UNAVAILABLE: "🛠️",
+  TIMEOUT: "⏱️",
+  CONFLICT: "⚡",
+  NOT_IMPLEMENTED: "📝",
+  BAD_REQUEST: "❗",
+  EXTERNAL_API_ERROR: "🌐"
+
 };
 
 export interface AppErrorOptions {

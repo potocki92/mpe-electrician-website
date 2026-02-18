@@ -3,25 +3,27 @@ export const logError = (
   context?: string,
   meta?: Record<string, any>
 ) => {
+  let logMessage = "";
+  let logMeta = meta || {};
+
   if (err instanceof Error) {
-    console.error(
-      JSON.stringify({
-        timestamp: new Date().toISOString(),
-        context,
-        name: err.name,
-        message: err.message,
-        stack: err.stack,
-        meta: meta || {},
-      })
-    );
+    const appErr = err as any;
+    logMessage =
+      appErr.icon && appErr.code
+        ? `${appErr.icon} [${appErr.code}] ${appErr.userMessage || appErr.message}`
+        : appErr.message;
+    logMeta = { ...(appErr.meta || {}), ...meta };
   } else {
-    console.error(
-      JSON.stringify({
-        timestamp: new Date().toISOString(),
-        context,
-        error: err,
-        meta: meta || {},
-      })
-    );
+    logMessage = typeof err === "string" ? err : JSON.stringify(err);
   }
+
+  console.error(
+    JSON.stringify({
+      timestamp: new Date().toISOString(),
+      context,
+      message: logMessage,
+      meta: logMeta,
+      stack: err instanceof Error ? err.stack : undefined,
+    })
+  );
 };
