@@ -1,7 +1,8 @@
 import { useBreakpoint } from "@/hooks/useBreakpoint";
+
+import { DataList } from "../list/DataList";
+import { DataTable } from "../table/DataTable";
 import { ResponsiveDataGridProps } from "../types";
-import { DataTable } from "@/components/organisms/data-display/table";
-import { DataList } from "@/components/organisms/data-display/list";
 
 /**
  * Responsive data grid organism.
@@ -14,20 +15,21 @@ import { DataList } from "@/components/organisms/data-display/list";
 export const ResponsiveDataGrid = <T extends { id: string | number }>({
   data,
   columns,
+  renderSubComponent,
 }: ResponsiveDataGridProps<T>) => {
   const isDesktop = useBreakpoint("md");
-
+  
   if (!data.length) {
-    return (
-      <div className="p-8 text-center text-muted-foreground">
-        No data
-      </div>
-    );
+    return <div className="p-8 text-center text-muted-foreground">No data</div>;
   }
 
   return isDesktop ? (
-    <DataTable data={data} columns={columns} />
+    <DataTable
+      data={data}
+      columns={columns}
+      renderSubComponent={renderSubComponent}
+    />
   ) : (
     <DataList data={data} columns={columns} />
   );
-}
+};

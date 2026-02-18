@@ -8,6 +8,13 @@ import { DataTableRowProps } from "../types";
  * @param props.children - Table cells
  * @returns Table row element
  */
-export const DataTableRow = ({ children }: DataTableRowProps) => {
-  return <tr className="hover:bg-muted/40 transition-colors">{children}</tr>;
+export const DataTableRow = ({ children, ...props }: DataTableRowProps) => {
+  return (
+    <tr
+      {...props}
+      className={`hover:bg-muted/40 transition-colors cursor-pointer ${props.className ?? ""}`}
+    >
+      {children}
+    </tr>
+  );
 };

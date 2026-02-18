@@ -21,7 +21,7 @@ export interface DataColumn<T extends BaseRow> {
   /**
    * Header label.
    */
-  header: string;
+  header: ReactNode;
 
   /**
    * Optional Tailwind / className for header or cell.
@@ -31,7 +31,8 @@ export interface DataColumn<T extends BaseRow> {
   /**
    * Optional custom render function.
    */
-  render?: (row: T) => ReactNode;
+
+  render?: (item: T, isExpanded?: boolean) => ReactNode;
 
   /**
    * Nested column definitions.
@@ -45,6 +46,10 @@ export interface DataColumn<T extends BaseRow> {
 export interface TableRowRendererProps<T extends BaseRow> {
   row: T;
   columns: DataColumn<T>[];
+  isExpanded: boolean;
+  onRowClick: () => void;
+  renderSubComponent?: (row: T) => ReactNode;
+  getRowClassName?: string | ((item: T) => string);
 }
 
 /**
@@ -61,4 +66,6 @@ export interface ListRowRendererProps<T extends BaseRow> {
 export interface RecursiveDataCellProps<T extends BaseRow> {
   row: T;
   column: DataColumn<T>;
+  isExpanded?: boolean;
+  getRowClassName?: string | ((item: T) => string);
 }

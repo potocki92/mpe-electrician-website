@@ -1,6 +1,6 @@
-import { DataColumn, BaseRow } from "../types";
-import { DataTableHeadRow, DataHeaderCell } from "@/components/atoms/data-display/table";
+import { DataHeaderCell, DataTableHeadRow } from "@/components/atoms/data-display/table";
 
+import { DataColumn, BaseRow } from "../types";
 /**
  * Renders table header row.
  *
@@ -15,7 +15,7 @@ export const TableHeader = <T extends BaseRow>({
     <thead>
       <DataTableHeadRow>
         {columns.map((col) => (
-          <DataHeaderCell key={col.key} className={col.className}>
+          <DataHeaderCell key={col.key}>
             {col.header}
           </DataHeaderCell>
         ))}

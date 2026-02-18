@@ -9,5 +9,5 @@ import { DataTableHeadRowProps } from "../types";
  * @returns Table header row element
  */
 export const DataTableHeadRow = ({ children }: DataTableHeadRowProps) => {
-  return <tr className="bg-muted/40">{children}</tr>;
+  return <tr className="border-b border-white/10 bg-black/40">{children}</tr>;
 };

@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+
 import { DataCellProps } from "../types";
 
 /**
@@ -9,6 +11,18 @@ import { DataCellProps } from "../types";
  * @param props.children - Content rendered inside the cell
  * @returns Table cell element
  */
-export const DataCell = ({ children }: DataCellProps) => {
-  return <td className="px-4 py-3 border align-top text-sm">{children}</td>;
+export const DataCell = ({ children, className }: DataCellProps) => {
+
+  console.log(className);
+  
+  return (
+    <td
+      className={cn(
+        "p-5 animate-in fade-in slide-in-from-top-2 duration-300",
+        className,
+      )}
+    >
+      {children}
+    </td>
+  );
 };

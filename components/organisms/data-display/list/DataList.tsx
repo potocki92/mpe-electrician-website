@@ -1,7 +1,8 @@
-import { DataListProps } from "../types";
-import { DataListContainer } from "@/components/atoms/data-table/list";
+import { DataListContainer } from "@/components/atoms/data-display/list";
 import { ListRowRenderer } from "@/components/molecules/data-display/list";
 import { generateColumnsFromData } from "@/lib/utils/generateColumnFromData";
+
+import { DataListProps } from "../types";
 
 /**
  * Mobile list organism.

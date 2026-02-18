@@ -23,7 +23,9 @@ export interface WithChildren {
 /**
  * Props for DataCell component.
  */
-export interface DataCellProps extends WithChildren {}
+export interface DataCellProps extends WithChildren {
+  className?: string;
+}
 
 /**
  * Props for DataHeaderCell component.
@@ -33,7 +35,9 @@ export interface DataHeaderCellProps extends WithChildren {}
 /**
  * Props for DataTableShell component.
  */
-export interface DataTableShellProps extends WithChildren {}
+export interface DataTableShellProps extends WithChildren {
+  className?: string;
+}
 
 /**
  * Props for DataTableElement component.
@@ -53,7 +57,9 @@ export interface DataTableHeadRowProps extends WithChildren {}
 /**
  * Props for DataTableRow component.
  */
-export interface DataTableRowProps extends WithChildren {}
+export interface DataTableRowProps extends React.HTMLAttributes<HTMLTableRowElement> {
+  children: ReactNode;
+}
 
 /**
  * Props for DataListContainer component.

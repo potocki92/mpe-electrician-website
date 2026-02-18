@@ -1,3 +1,5 @@
+import { ReactNode } from "react";
+
 import { BaseDataRow } from "@/components/atoms/data-display/types";
 import { DataColumn } from "@/components/molecules/data-display/types";
 
@@ -24,21 +26,28 @@ export interface BaseGridProps<T extends BaseDataRow> {
  *
  * @template T Row object type
  */
-export interface DataTableProps<T extends BaseDataRow>
-  extends BaseGridProps<T> {}
+export interface DataTableProps<
+  T extends BaseDataRow,
+> extends BaseGridProps<T> {
+  renderSubComponent?: (row: T) => ReactNode;
+}
 
 /**
  * Props for DataList organism.
  *
  * @template T Row object type
  */
-export interface DataListProps<T extends BaseDataRow>
-  extends BaseGridProps<T> {}
+export interface DataListProps<
+  T extends BaseDataRow,
+> extends BaseGridProps<T> {}
 
 /**
  * Props for ResponsiveDataGrid organism.
  *
  * @template T Row object type
  */
-export interface ResponsiveDataGridProps<T extends BaseDataRow>
-  extends BaseGridProps<T> {}
+export interface ResponsiveDataGridProps<
+  T extends BaseDataRow,
+> extends BaseGridProps<T> {
+  renderSubComponent?: (row: T) => ReactNode;
+}

@@ -10,7 +10,7 @@ import { DataHeaderCellProps } from "../types";
  */
 export const DataHeaderCell = ({ children }: DataHeaderCellProps) => {
   return (
-    <th className="px-4 py-3 border text-left font-semibold text-sm uppercase tracking-wide">
+    <th className="p-6 text-xs uppercase tracking-widest text-white/50">
       {children}
     </th>
   );

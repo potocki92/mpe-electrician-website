@@ -9,5 +9,5 @@ import { DataTableBodyProps } from "../types";
  * @returns Table body element
  */
 export const DataTableBody = ({ children }: DataTableBodyProps) => {
-  return <tbody>{children}</tbody>;
+  return <tbody className="divide-y divide-white/5">{children}</tbody>;
 };

@@ -1,8 +1,10 @@
 import {
-  BaseRow,
-  ListRowRendererProps,
-} from "../types";
-import { DataListCard, DataListLabel, DataListValue } from "@/components/atoms/data-display/list";
+  DataListContainer,
+  DataListLabel,
+  DataListValue,
+} from "@/components/atoms/data-display/list";
+
+import { BaseRow, ListRowRendererProps } from "../types";
 
 /**
  * Recursively renders mobile list representation of table data.
@@ -15,7 +17,7 @@ export const ListRowRenderer = <T extends BaseRow>({
   columns,
 }: ListRowRendererProps<T>) => {
   return (
-    <DataListCard>
+    <DataListContainer>
       {columns.map((column) => {
         const value = row[column.key];
 
@@ -25,26 +27,26 @@ export const ListRowRenderer = <T extends BaseRow>({
 
             {column.children && value && typeof value === "object" ? (
               <div className="pl-4 border-l space-y-2">
-                {(Array.isArray(value) ? value : [value]).map(
-                  (nested) => (
-                    <ListRowRenderer
-                      key={(nested as BaseRow).id}
-                      row={nested as BaseRow}
-                      columns={column.children!}
-                    />
-                  )
-                )}
+                {(Array.isArray(value) ? value : [value]).map((nested) => (
+                  <ListRowRenderer
+                    key={(nested as BaseRow).id}
+                    row={nested as BaseRow}
+                    columns={column.children!}
+                  />
+                ))}
               </div>
             ) : (
               <DataListValue>
                 {column.render
                   ? column.render(row)
-                  : value ?? "-"}
+                  : value != null
+                    ? String(value)
+                    : "-"}
               </DataListValue>
             )}
           </div>
         );
       })}
-    </DataListCard>
+    </DataListContainer>
   );
-}
+};
