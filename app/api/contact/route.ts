@@ -1,79 +1,36 @@
-import { NextRequest } from "next/server";
-import { toNextResponse } from "@/lib/error/toNextResponse";
-import { createAppError } from "@/lib/error/error.utils";
-import { handleContactForm } from "@/modules/contact/contact.usecase";
-import { sendNotificationUseCase } from "@/modules/notification/notification.usecase";
-import { trackAnalyticsUseCase } from "@/modules/analytics/analytics.usecase";
-import { ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { withErrorHandling } from "@/lib/http/withErrorHandling";
+import { contactOrchestrator } from "@/modules/contact/contact.orchestrator";
+import { getClientIp } from "@/lib/http/getClientIp";
 
 export const runtime = "nodejs";
 
-/** Pobranie IP klienta */
-const getClientIp = (req: NextRequest) => {
-  const xForwardedFor = req.headers.get("x-forwarded-for");
-  if (xForwardedFor) return xForwardedFor.split(",")[0].trim();
-  const xRealIp = req.headers.get("x-real-ip");
-  if (xRealIp) return xRealIp;
-  const vercelIp = req.headers.get("x-vercel-forwarded-for");
-  if (vercelIp) return vercelIp.split(",")[0].trim();
-  return "::1";
-};
-
-/** Główny POST */
-export async function POST(req: NextRequest) {
+/**
+ * POST /api/contact
+ * Walidacja formularza + zapis do bazy + wysyłka powiadomień + tracking
+ */
+export const POST = withErrorHandling(async (req: NextRequest) => {
+  // 1️⃣ Pobranie IP/sessionId
   const sessionId = getClientIp(req);
 
+  // 2️⃣ Pobranie body JSON
   let body: unknown;
   try {
     body = await req.json();
   } catch {
-    return toNextResponse(
-      createAppError({ registryKey: "BAD_REQUEST", userMessage: "Niepoprawny JSON" }),
-      sessionId
-    );
+    // jeśli JSON nieprawidłowy, AppError rzuci 400
+    throw { registryKey: "BAD_REQUEST", userMessage: "Niepoprawny JSON" };
   }
 
-  const action = (body as any).action as string;
-  const data = (body as any).data;
+  // 3️⃣ Wywołanie orchestratora
+  const result = await contactOrchestrator({
+    ...body,
+    sessionId,
+  });
 
-  if (!action || !data) {
-    return toNextResponse(
-      createAppError({ registryKey: "BAD_REQUEST", userMessage: "Brak action lub data" }),
-      sessionId
-    );
-  }
-
-  try {
-    switch (action) {
-      case "submitForm":
-        return NextResponse.json({
-          success: true,
-          data: await handleContactForm({
-            ...(data as ContactFormValues),
-            sessionId,
-          }),
-        });
-
-      case "sendNotification":
-        return NextResponse.json({
-          success: true,
-          data: await sendNotificationUseCase(data, sessionId),
-        });
-
-      case "trackAnalytics":
-        return NextResponse.json({
-          success: true,
-          data: await trackAnalyticsUseCase(data, sessionId),
-        });
-
-      default:
-        throw createAppError({
-          registryKey: "INVALID_INPUT",
-          userMessage: "Nieznana akcja",
-        });
-    }
-  } catch (err: unknown) {
-    return toNextResponse(err, sessionId);
-  }
-}
+  // 4️⃣ Zwrócenie JSON do klienta
+  return NextResponse.json({
+    success: true,
+    data: result,
+  });
+});
