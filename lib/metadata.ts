@@ -31,5 +31,4 @@ export const defaultMetadata: Metadata = {
     siteName: siteConfig.name,
   },
   robots: { index: true, follow: true },
-  icons: { icon: "/images/brand.png" },
 };
