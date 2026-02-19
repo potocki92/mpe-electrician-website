@@ -15,13 +15,17 @@ interface FormProps<T extends FieldValues> {
 
 const FormRoot = <T extends FieldValues>({
   form,
-  onSubmit,
   children,
   className,
 }: FormProps<T>) => {
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className={className}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+        }}
+        className={className}
+      >
         {children}
       </form>
     </FormProvider>

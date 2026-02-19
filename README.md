@@ -94,9 +94,6 @@ Aby uruchomić projekt lokalnie, wykonaj poniższe kroki:
     # Supabase Connect
     NEXT_PUBLIC_SUPABASE_URL=twoj_url_projektu
     NEXT_PUBLIC_SUPABASE_ANON_KEY=twoj_klucz_anonimowy
-
-    # Resend Email API
-    RESEND_API_KEY=twoj_klucz_api_resend
     ```
 
 4.  **Uruchom serwer deweloperski:**

@@ -7,7 +7,6 @@ import { useServiceContext } from "@/context/ServiceContext";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { trackEvent } from "@/lib/analytics";
 import { submitContact } from "@/lib/api/api";
-import { createAppError } from "@/lib/error/error.utils";
 import { SubmitStatus } from "@/types/types";
 
 /**
@@ -48,15 +47,6 @@ export const useContactSubmit = () => {
         return { success: false, message: response.error };
       }
 
-      const leadId = response.data.lead?.id;
-      if (!leadId) {
-        setSubmitStatus("error");
-        return {
-          success: false,
-          message: "Lead ID jest niedostępny po zapisie",
-        };
-      }
-
       // 2️⃣ Track analytics after successful lead save
       try {
         await trackEvent({
@@ -75,18 +65,17 @@ export const useContactSubmit = () => {
 
       // 3️⃣ Reset services context
       setServices([]);
+      setSubmitStatus("success");
 
-      setSubmitStatus(analyticsError ? "warning" : "success");
-
-      return { success: true, leadId, analyticsError: analyticsError || null };
+      return {
+        success: true,
+        leadId: response.data.lead?.id,
+        analyticsError: analyticsError,
+      };
     } catch (err) {
       console.error("Form submission error:", err);
       setSubmitStatus("error");
-
-      return {
-        success: false,
-        message: (err as string) || "Nie udało się wysłać formularza",
-      };
+      return { success: false, message: "Wystąpił nieoczekiwany błąd." };
     } finally {
       setIsSubmitting(false);
     }

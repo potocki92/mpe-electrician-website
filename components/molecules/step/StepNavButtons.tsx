@@ -26,19 +26,22 @@ export const StepNavButtons = ({
   form: UseFormReturn<ContactFormData>;
 }) => {
   const handleNext = async () => {
-    if (!onNext) return;
     const fieldsToTrigger = triggerStepFields.filter(
       (f): f is keyof ContactFormData =>
         typeof f === "string" && f in form.getValues(),
     );
 
-    if (!fieldsToTrigger.length) {
-      onNext();
-      return;
-    }
+    const isValid = fieldsToTrigger.length
+      ? await form.trigger(fieldsToTrigger)
+      : true;
 
-    const isValid = await form.trigger(fieldsToTrigger);
-    if (isValid) onNext();
+    if (!isValid) return;
+
+    if (isLastStep) {
+      await form.handleSubmit(onNext as any)();
+    } else {
+      if (onNext) onNext();
+    }
   };
 
   return (
@@ -71,9 +74,9 @@ export const StepNavButtons = ({
         transition={{ duration: 0.3 }}
       >
         <UniversalButton
-          type={isLastStep ? "submit" : "button"}
+          type="button"
           fullWidth
-          onClick={isLastStep ? undefined : handleNext}
+          onClick={handleNext}
           isLoading={isSubmitting}
           className="w-full"
         >
