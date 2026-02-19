@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+
 import { ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
 import { useServiceContext } from "@/context/ServiceContext";
-import { trackEvent } from "@/lib/analytics";
-import { SubmitStatus } from "@/types/types";
-import { submitContact } from "@/lib/api/api";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
+import { trackEvent } from "@/lib/analytics";
+import { submitContact } from "@/lib/api/api";
 import { createAppError } from "@/lib/error/error.utils";
+import { SubmitStatus } from "@/types/types";
 
 /**
  * Custom hook to handle contact form submission
@@ -42,19 +43,18 @@ export const useContactSubmit = () => {
       const response = await submitContact(data);
 
       if (!response.success) {
-        throw createAppError({
-          registryKey: "CONTACT_SUBMIT_ERROR",
-          meta: { response },
-        });
+        setSubmitStatus("error");
+        setAnalyticsError(response.error);
+        return { success: false, message: response.error };
       }
 
       const leadId = response.data.lead?.id;
       if (!leadId) {
-        throw createAppError({
-          registryKey: "CONTACT_SUBMIT_ERROR",
-          userMessage: "Lead ID is missing after save",
-          meta: { response },
-        });
+        setSubmitStatus("error");
+        return {
+          success: false,
+          message: "Lead ID jest niedostępny po zapisie",
+        };
       }
 
       // 2️⃣ Track analytics after successful lead save
@@ -67,21 +67,10 @@ export const useContactSubmit = () => {
           sessionId: window.navigator?.userAgent,
         });
       } catch (err) {
-        const appErr = createAppError({
-          registryKey: "ANALYTICS_ERROR",
-          userMessage: `Failed to send analytics event: form_submit on page ${window.location.pathname}`,
-          message: (err as any)?.message,
-          meta: {
-            originalError: err,
-            event: "form_submit",
-            formId: "contact_submit",
-            page: window.location.pathname,
-            device: deviceType,
-          },
-        });
-
-        console.error(appErr.toString(), appErr.meta);
-        setAnalyticsError(appErr.userMessage);
+        console.error("Analytics tracking failed:", err);
+        setAnalyticsError(
+          `Nie udało się wysłać danych do analityki: form_submit na stronie ${window.location.pathname}`,
+        );
       }
 
       // 3️⃣ Reset services context
@@ -91,16 +80,13 @@ export const useContactSubmit = () => {
 
       return { success: true, leadId, analyticsError: analyticsError || null };
     } catch (err) {
-      const appErr = createAppError({
-        registryKey: "CONTACT_SUBMIT_ERROR",
-        message: (err as any)?.message,
-        meta: { originalError: err },
-      });
-
-      console.error(appErr.toString(), appErr.meta);
+      console.error("Form submission error:", err);
       setSubmitStatus("error");
 
-      return { success: false, message: appErr.userMessage };
+      return {
+        success: false,
+        message: (err as string) || "Nie udało się wysłać formularza",
+      };
     } finally {
       setIsSubmitting(false);
     }

@@ -2,7 +2,6 @@ import { waitUntil } from "@vercel/functions";
 
 import { ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
 import { trackServerEvent } from "@/lib/analytics/server/tracking.server";
-import { NotificationPayload } from "@/lib/api/notification.backend";
 import { createAppError } from "@/lib/error/error.utils";
 import { checkFormRateLimit } from "@/lib/supabase/form-rate-limit-queries";
 import { leadsServiceAdmin } from "@/lib/supabase/leads-service-admin";

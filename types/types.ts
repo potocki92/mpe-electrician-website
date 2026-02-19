@@ -12,13 +12,13 @@ import { InputField } from "@/components/molecules/form/field/Input";
 import { RadioField } from "@/components/molecules/form/field/Radio";
 import { SelectField } from "@/components/molecules/form/field/Select";
 import { AreaField } from "@/components/molecules/form/field/TextArea";
-import { ContactFormSchema, ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
+import { ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
 import { ServiceSelect } from "@/components/organisms/ServiceSelect";
 
 import { Lead, LeadStatus } from "./domain";
 import { FieldType, FormFieldConfig } from "./form-fields";
 
-export type SubmitStatus = "idle" | "success" | "error";
+export type SubmitStatus = "idle" | "success" | "error" | "warning";
 export type NavigationVariants = "desktop" | "mobile";
 export type AdminTabId = "leads" | "services";
 export type GridSpan = "full" | "half";

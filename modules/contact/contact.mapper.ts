@@ -20,7 +20,7 @@ export function mapContactToLeadInsert({
     client_type: formData.clientType,
     service_type: formData.services,
     preferred_date: mapTimelineToPreferredDate(formData.timeline),
-    package_id: formData.packageId ?? null,
+    package: formData.packageId ?? null,
     message: formData.message ?? null,
     file_url: attachmentUrl,
     session_id: sessionId,

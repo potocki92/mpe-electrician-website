@@ -26,7 +26,7 @@ export interface LeadInsert {
   phone: string;
   location: string;
   client_type: ClientTypeEnum;
-  package_id?: PackageEnum | null;
+  package?: PackageEnum | null;
   service_type: string[];
   preferred_date: string | null;
   message: string | null;

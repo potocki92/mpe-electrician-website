@@ -2,6 +2,10 @@ import { createAdminClient } from "./admin";
 const RATE_LIMIT_MS = 5 * 60 * 1000; // 5 minut
 
 export const checkFormRateLimit = async (sessionId: string) => {
+  if (sessionId === "::1" || sessionId === "127.0.0.1") {
+    return { allowed: true };
+  }
+
   const supabase = createAdminClient();
   const now = new Date();
 
@@ -16,15 +20,12 @@ export const checkFormRateLimit = async (sessionId: string) => {
   }
 
   if (data?.last_submit) {
-    const diff =
-      now.getTime() - new Date(data.last_submit).getTime();
+    const diff = now.getTime() - new Date(data.last_submit).getTime();
 
     if (diff < RATE_LIMIT_MS) {
       return {
         allowed: false,
-        retryAfter: Math.ceil(
-          (RATE_LIMIT_MS - diff) / 1000
-        ),
+        retryAfter: Math.ceil((RATE_LIMIT_MS - diff) / 1000),
       };
     }
   }

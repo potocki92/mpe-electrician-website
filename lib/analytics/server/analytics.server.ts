@@ -21,7 +21,6 @@ export const storeAnalyticsEvents = async (
       country: e.geo?.country,
       region: e.geo?.region,
       city: e.geo?.city,
-      timestamp: "timestamp" in e ? (e.timestamp ?? null) : null,
     })),
   );
 
