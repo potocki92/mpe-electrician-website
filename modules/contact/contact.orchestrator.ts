@@ -1,24 +1,25 @@
-import { validateContact } from "./contact.validation";
-import { saveContact } from "./contact.usecase";
-import { sendNotification } from "@/modules/notification/notification.usecase";
-import { trackServerEvent } from "@/lib/analytics/server/tracking.server";
 import { ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
 
-export const contactOrchestrator = async (input: unknown) => {
-  // 1️⃣ Walidacja
-  const validated: ContactFormValues = validateContact(input);
+import { handleContactForm } from "./contact.usecase";
+import { validateContact } from "./contact.validation";
 
-  // 2️⃣ Zapis do bazy
-  const contact = await saveContact(validated);
+export type ContactOrchestratorInput = ContactFormValues & {
+  sessionId: string;
+};
 
-  // 3️⃣ Równolegle: mail + analytics
-  await Promise.allSettled([
-  sendNotification(contact),
-  trackServerEvent("CONTACT_FORM_SENT", { sessionId: contact.sessionId }),
-]);
+export async function contactOrchestrator(payload: unknown, sessionId: string) {
+  if (!sessionId) {
+    throw new Error("Missing sessionId");
+  }
+  const validated: ContactFormValues = validateContact(payload);
+
+  const result = await handleContactForm({
+    ...validated,
+    sessionId,
+  });
 
   return {
     success: true,
-    contactId: contact.id,
+    contactId: result.lead.id,
   };
-};
+}

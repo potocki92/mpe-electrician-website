@@ -1,32 +1,43 @@
 import { createAppError } from "@/lib/error/error.utils";
 
+import { TrackEventPayload } from "../core/types";
+
 import { enrichServerEvent } from "./enrich.server";
 import { SERVER_EVENT_REGISTRY, ServerEventKey } from "./event.registry";
 import { storeAnalyticsBackend } from "./store.server";
 
-interface TrackServerEventOptions {
+interface TrackServerEventOptionsBase {
   sessionId?: string;
   userAgent?: string;
 }
-
+interface TrackServerEventOptions extends TrackServerEventOptionsBase {
+  events?: TrackEventPayload[]; // Dla operacji masowych
+}
 export const trackServerEvent = async (
   key: ServerEventKey,
   options?: TrackServerEventOptions,
 ): Promise<void> => {
   try {
-    const factory = SERVER_EVENT_REGISTRY[key];
+    let payloads: TrackEventPayload[] = [];
+    if (key === "BULK_EVENTS") {
+      if (!options?.events) {
+        throw new Error("BULK_EVENTS requires events array");
+      }
+      payloads = options.events;
+    } else {
+      const registryKey = key as Exclude<ServerEventKey, "BULK_EVENTS">;
 
-    if (!factory) {
-      throw new Error(`Unknown analytics key: ${key}`);
+      const factory = SERVER_EVENT_REGISTRY[registryKey];
+      
+      if (!factory) throw new Error(`Unknown analytics key: ${key}`);
+      payloads = [factory()];
     }
+    const enrichedEvents = payloads.map((p) => enrichServerEvent(p, options));
 
-    const basePayload = factory();
-    const enriched = enrichServerEvent(basePayload, options);
-
-    await storeAnalyticsBackend([enriched]);
+    await storeAnalyticsBackend(enrichedEvents);
   } catch (err: any) {
     throw createAppError({
-      code: "ANALYTICS_ERROR",
+      registryKey: "ANALYTICS_ERROR",
       message: err?.message || "Failed to track server event",
       meta: { key, options },
     });

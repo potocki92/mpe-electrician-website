@@ -1,20 +1,26 @@
-// modules/contact/contact.usecase.ts
+import { waitUntil } from "@vercel/functions";
+
 import { ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
+import { trackServerEvent } from "@/lib/analytics/server/tracking.server";
+import { NotificationPayload } from "@/lib/api/notification.backend";
 import { createAppError } from "@/lib/error/error.utils";
 import { checkFormRateLimit } from "@/lib/supabase/form-rate-limit-queries";
 import { leadsServiceAdmin } from "@/lib/supabase/leads-service-admin";
-import { sendNotificationBackend, NotificationPayload } from "@/lib/api/notification.backend";
-import { trackServerEvent } from "@/lib/analytics/server/tracking.server";
+
+import { mapContactToLeadInsert } from "./contact.mapper";
 
 export type ContactUseCaseInput = ContactFormValues & { sessionId: string };
 
-export async function handleContactForm(input: ContactUseCaseInput) {
-  const { sessionId, attachments, ...formData } = input;
+export async function handleContactForm(payload: ContactUseCaseInput) {
+  const { sessionId, attachments, ...formData } = payload;
 
-  // 1️⃣ Rate-limit
   const rateLimit = await checkFormRateLimit(sessionId);
+
   if (!rateLimit.allowed) {
-    throw createAppError("RATE_LIMIT", { meta: { retryAfter: rateLimit.retryAfter } });
+    throw createAppError({
+      registryKey: "RATE_LIMIT",
+      meta: { retryAfter: rateLimit.retryAfter },
+    });
   }
 
   // 2️⃣ Upload załączników
@@ -23,7 +29,8 @@ export async function handleContactForm(input: ContactUseCaseInput) {
     try {
       attachmentUrl = await leadsServiceAdmin.uploadAttachment(attachments);
     } catch (err: any) {
-      throw createAppError("DATABASE_ERROR", {
+      throw createAppError({
+        registryKey: "DATABASE_ERROR",
         message: err?.message,
         userMessage: "Nie udało się przesłać załącznika",
         meta: { attachments, sessionId },
@@ -34,23 +41,29 @@ export async function handleContactForm(input: ContactUseCaseInput) {
   // 3️⃣ Insert lead do bazy
   let savedLead;
   try {
-    savedLead = await leadsServiceAdmin.createLead({
-      ...formData,
-      file_url: attachmentUrl,
-      status: "new",
-      created_at: new Date().toISOString(),
+    const leadInsert = mapContactToLeadInsert({
+      formData,
+      sessionId,
+      attachmentUrl,
     });
+
+    savedLead = await leadsServiceAdmin.createLead(leadInsert);
   } catch (err: any) {
-    throw createAppError("DATABASE_ERROR", { message: err?.message, meta: { formData, sessionId } });
+    throw createAppError({
+      registryKey: "DATABASE_ERROR",
+      message: err?.message,
+      meta: { formData, sessionId },
+    });
   }
 
-  // 4️⃣ Side-effect: powiadomienie i analytics (fire-and-forget)
-  const notificationPayload: NotificationPayload = {
-    leadId: savedLead.id,
-    serviceNames: formData.services || [],
-  };
-  void sendNotificationBackend(notificationPayload).catch(() => {});
-  void trackServerEvent("CONTACT_FORM_SENT", { sessionId }).catch(() => {});
+
+  waitUntil(
+    Promise.allSettled([
+      trackServerEvent("CONTACT_FORM_SENT", { sessionId }).catch((err) => 
+        console.error("[Contact UseCase] Błąd analityki:", err)
+      )
+    ])
+  );
 
   return { lead: savedLead };
 }
