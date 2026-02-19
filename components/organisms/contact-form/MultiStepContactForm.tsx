@@ -33,17 +33,14 @@ export const MultiStepContactForm = () => {
   const isLastStep = step === totalSteps - 1;
 
   const nextStep = async () => {
-    // 1. Walidacja pól tylko dla BIEŻĄCEGO kroku
     const isValid = await form.trigger(CONTACT_STEPS[step].fields);
     if (!isValid) return;
 
-    // 2. Jeśli to NIE jest ostatni krok -> idź dalej i PRZERWIJ funkcję
-    if (!isLastStep) {
+   if (!isLastStep) {
       setStep((prev) => prev + 1);
       return;
     }
 
-    // 3. Jeśli to JEST ostatni krok -> WYŚLIJ
     const values = form.getValues();
     const result = await onFinalSubmit(values);
 
@@ -59,7 +56,6 @@ export const MultiStepContactForm = () => {
 
   const CurrentStepComponent = CONTACT_STEPS_CONFIG[step].component;
   const handleSubmitWrapper = async (data?: ContactFormValues) => {
-    // jeśli data nie jest podana, pobieramy aktualne wartości formularza
     const values = data ?? form.getValues();
     return await onFinalSubmit(values);
   };
@@ -79,10 +75,9 @@ export const MultiStepContactForm = () => {
         portalElement={null}
       />
 
-      {/* Modal pokazuje się automatycznie po sukcesie */}
       <ContactThankYouModal
         isOpen={isSuccess}
-        onClose={resetStatus} // reset statusu po zamknięciu modalu
+        onClose={resetStatus}
       />
     </>
   );

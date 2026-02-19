@@ -2,49 +2,46 @@
 import { ReactNode } from "react";
 
 import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer";
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
-// import { ContactForm } from "../contact-form/ContactForm";
+import { MultiStepContactForm } from "../contact-form/MultiStepContactForm";
 
-interface ContactDrawerProps {
+interface ContactDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
 }
-export const ContactDrawer = ({
+
+export const ContactDialog = ({
   open,
   onOpenChange,
   children,
-}: ContactDrawerProps) => {
+}: ContactDialogProps) => {
   return (
-    <Drawer
-      shouldScaleBackground
-      direction="bottom"
-      open={open}
-      onOpenChange={onOpenChange}
-      fixed
-    >
-      <DrawerTrigger asChild>{children}</DrawerTrigger>
-      <DrawerContent>
-        <DrawerHeader>
-          <DrawerTitle>Kontakt</DrawerTitle>
-          <DrawerDescription>Zostaw dane – oddzwonimy</DrawerDescription>
-        </DrawerHeader>
-        <div className="no-scrollbar overflow-y-auto px-4">
-          {/* <ContactForm
-            onSuccessClose={() => onOpenChange(false)}
-            portalTargetId="drawer-footer-actions"
-          /> */}
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+
+      {/* Pełny ekran */}
+      <DialogContent className="w-screen h-[90vh] p-6 flex flex-col">
+        <DialogHeader>
+          <DialogTitle>Kontakt</DialogTitle>
+          <DialogDescription>Zostaw dane – oddzwonimy</DialogDescription>
+        </DialogHeader>
+
+        {/* Scrollable content */}
+        <div className="flex-1 overflow-y-auto no-scrollbar mt-4 px-2 sm:px-6">
+          <MultiStepContactForm />
         </div>
-        <DrawerFooter id="drawer-footer-actions" className="pt-2 pb-6 px-4" />
-      </DrawerContent>
-    </Drawer>
+
+        <DialogFooter className="pt-4" />
+      </DialogContent>
+    </Dialog>
   );
 };
