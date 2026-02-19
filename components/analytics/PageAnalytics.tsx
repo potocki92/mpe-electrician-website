@@ -1,10 +1,16 @@
 "use client";
+import "@/lib/analytics/client/init.client";
 
 import { useEffect } from "react";
 
 import { useBreakpoint } from "@/hooks/useBreakpoint";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent } from "@/lib/analytics/client/event.client";
+import { apiAnalyticsSender } from "@/lib/analytics/client/sender.client";
+import { registerSender } from "@/lib/analytics/core/sender";
 
+if (typeof window !== "undefined") {
+  registerSender(apiAnalyticsSender);
+}
 /**
  * PageAnalytics Component
  *

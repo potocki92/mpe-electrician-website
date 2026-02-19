@@ -2,7 +2,7 @@
 
 import { useState, MouseEvent } from "react";
 
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent } from "@/lib/analytics/client/event.client";
 
 import { useBreakpoint } from "./useBreakpoint";
 

@@ -36,7 +36,7 @@ export interface FormSubmitPayload extends BasePayload {
   formId: string;
 }
 
-export interface ServerEventPayload {
+export interface ServerEventPayload extends BasePayload {
   event: "order_completed" | "contact_form_success" | "admin_auth";
   page: string;
 }

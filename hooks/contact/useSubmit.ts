@@ -4,10 +4,12 @@ import { useState } from "react";
 
 import { ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
 import { useServiceContext } from "@/context/ServiceContext";
-import { useBreakpoint } from "@/hooks/useBreakpoint";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent } from "@/lib/analytics/client/event.client";
 import { submitContact } from "@/lib/api/api";
 import { SubmitStatus } from "@/types/types";
+
+import { useBreakpoint } from "../useBreakpoint";
+
 
 /**
  * Custom hook to handle contact form submission

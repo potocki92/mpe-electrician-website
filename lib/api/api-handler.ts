@@ -5,10 +5,17 @@ import { reportError } from "@/lib/error/error.report";
 
 import { getStatusFromCode } from "../error/getStatusFromCode";
 
-export function withApiHandler<T>(handler: (req: NextRequest) => Promise<T>) {
+export function withApiHandler<T>(
+  handler: (req: NextRequest) => Promise<T | NextResponse>
+) {
   return async (req: NextRequest) => {
     try {
       const result = await handler(req);
+
+      if (result instanceof NextResponse) {
+        return result;
+      }
+
       return NextResponse.json(
         { success: true, data: result },
         { status: 200 },

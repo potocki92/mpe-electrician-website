@@ -1,6 +1,6 @@
+import { sendBatch } from "@/lib/analytics/core/sender";
 import { createAppError } from "@/lib/error/error.utils";
 
-import { sendBatch } from "../core/sender";
 import { TrackEventPayload } from "../core/types";
 
 const eventQueue: TrackEventPayload[] = [];
@@ -32,12 +32,9 @@ const processQueue = async () => {
 
   while (eventQueue.length > 0) {
     const batch = eventQueue.splice(0, MAX_BATCH);
+    console.log("Sending analytics batch", batch);
     try {
-      await sendBatch(batch, {
-        country: "unknown",
-        region: "unknown",
-        city: "unknown",
-      });
+      await sendBatch(batch, {} as any)
     } catch {
       eventQueue.unshift(...batch);
       createAppError({
@@ -51,6 +48,8 @@ const processQueue = async () => {
   isProcessing = false;
 };
 
-setInterval(() => {
-  if (eventQueue.length > 0) void processQueue();
-}, BATCH_INTERVAL);
+if (typeof window !== "undefined") {
+  setInterval(() => {
+    if (eventQueue.length > 0) void processQueue();
+  }, BATCH_INTERVAL);
+}

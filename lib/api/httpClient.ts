@@ -4,7 +4,7 @@ import { ApiResponse } from "./types";
 export const httpClient = async <T>(
   url: string,
   options: RequestInit = {},
-  timeout = 5000
+  timeout = 5000,
 ): Promise<ApiResponse<T>> => {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeout);
@@ -21,13 +21,17 @@ export const httpClient = async <T>(
     }
 
     if (!res.ok) {
-      return { success: false, error: (json as any)?.error || res.statusText || "Unknown error" };
+      return {
+        success: false,
+        error: (json as any)?.error || res.statusText || "Unknown error",
+      };
     }
 
-    return { success: true, data: json! };
+    return { success: true, data: json as T };
   } catch (err: any) {
     clearTimeout(id);
-    if (err.name === "AbortError") return { success: false, error: "Request timed out" };
+    if (err.name === "AbortError")
+      return { success: false, error: "Request timed out" };
     return { success: false, error: err.message || "Unknown error" };
   }
 };

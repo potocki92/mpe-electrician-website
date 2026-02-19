@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import { useForm, DefaultValues, FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useCallback, useState } from "react";
+import { useForm, DefaultValues, FieldPath, FieldValues } from "react-hook-form";
 import { ZodType, infer as zInfer } from "zod";
 
-interface StepConfig<TFormValues> {
+interface StepConfig<TFormValues extends FieldValues> {
   fields: FieldPath<TFormValues>[];
 }
 

@@ -1,10 +1,10 @@
-// lib/api/types.ts
-
 /**
  * Central registry of all API endpoints with their request/response types
  */
 
 import { ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
+
+import { TrackEventWithGeo } from "../analytics/core/types";
 
 // Generic API response
 export type ApiResponse<T> =
@@ -27,8 +27,7 @@ export namespace NotificationAPI {
 
 // ---------------- Analytics API ----------------
 export namespace AnalyticsAPI {
-  export type Event = { type: string; page: string; sessionId?: string };
-  export type Request = Event[];
+  export type Request = TrackEventWithGeo[];
   export type Response = null;
-  export const endpoint = "/api/analytics/edge";
+  export const endpoint = "/api/analytics";
 }

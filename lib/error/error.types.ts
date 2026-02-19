@@ -1,6 +1,7 @@
 export type ErrorCode =
   | "INVALID_INPUT"
   | "DATABASE_ERROR"
+  | "ANALYTICS_BAD_REQUEST"
   | "NOT_FOUND"
   | "RATE_LIMIT"
   | "NETWORK"
@@ -16,11 +17,13 @@ export type ErrorCode =
   | "CONFLICT"
   | "NOT_IMPLEMENTED"
   | "BAD_REQUEST"
-  | "EXTERNAL_API_ERROR";
+  | "EXTERNAL_API_ERROR"
+  | "ANALYTICS_API_ERROR";
 
 export const ERROR_ICONS: Record<ErrorCode, string> = {
   INVALID_INPUT: "⚠️",
   DATABASE_ERROR: "🗄️",
+  ANALYTICS_BAD_REQUEST: "📊",
   NOT_FOUND: "❌",
   RATE_LIMIT: "⏱️",
   NETWORK: "🌐",
@@ -36,8 +39,8 @@ export const ERROR_ICONS: Record<ErrorCode, string> = {
   CONFLICT: "⚡",
   NOT_IMPLEMENTED: "📝",
   BAD_REQUEST: "❗",
-  EXTERNAL_API_ERROR: "🌐"
-
+  EXTERNAL_API_ERROR: "🌐",
+  ANALYTICS_API_ERROR: "📊",
 };
 
 export interface AppErrorOptions {
