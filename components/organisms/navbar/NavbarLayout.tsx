@@ -1,6 +1,11 @@
 "use client";
 import { NavbarLogo } from "@/components/atoms/navbar";
-import { NavbarContactButton, NavbarDesktopList, NavbarMenuToggle, NavbarMobileDrawer } from "@/components/molecules/navbar";
+import {
+  NavbarContactButton,
+  NavbarDesktopList,
+  NavbarMenuToggle,
+  NavbarMobileDrawer,
+} from "@/components/molecules/navbar";
 import { useNavbar } from "@/hooks/navbar/useNavbar";
 import { useNavbarActions } from "@/hooks/navbar/useNavbarActions";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -21,7 +26,7 @@ export const NavbarLayout = () => {
           <NavbarLogo onClick={handleSmoothScroll("/")} />
           <NavbarDesktopList />
           <div className="z-10 flex items-center gap-3">
-            <NavbarContactButton />
+            {!isMobile && <NavbarContactButton />}
             <NavbarMenuToggle />
           </div>
         </div>
