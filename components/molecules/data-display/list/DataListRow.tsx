@@ -10,15 +10,18 @@ interface DataListRowProps<T extends BaseDataRow> {
   isLast: boolean;
 }
 
-const DataListRowInner = <T extends BaseDataRow>({ row, isLast }: DataListRowProps<T>) => {
-  const { 
-    currentExpandedId, 
-    handleToggleExpand, 
-    mainColumn, 
-    secondaryColumn, 
-    actionColumn, 
+const DataListRowInner = <T extends BaseDataRow>({
+  row,
+  isLast,
+}: DataListRowProps<T>) => {
+  const {
+    currentExpandedId,
+    handleToggleExpand,
+    mainColumn,
+    secondaryColumn,
+    actionColumn,
     renderSubComponent,
-    canExpand 
+    canExpand,
   } = useDataListContext<T>();
 
   const isExpanded = currentExpandedId === row.id;
@@ -29,7 +32,10 @@ const DataListRowInner = <T extends BaseDataRow>({ row, isLast }: DataListRowPro
    * 2. Wykorzystujemy render() jeśli jest dostępny (rekomendowane).
    * 3. Rzutujemy key jako keyof T tylko gdy mamy pewność, że istnieje.
    */
-  const renderCellValue = (column: DataColumn<T> | undefined, isMainColumn = false) => {
+  const renderCellValue = (
+    column: DataColumn<T> | undefined,
+    isMainColumn = false,
+  ) => {
     if (!column) return null;
 
     if (column.render) {
@@ -58,10 +64,10 @@ const DataListRowInner = <T extends BaseDataRow>({ row, isLast }: DataListRowPro
   };
 
   return (
-    <div 
+    <div
       className={cn(
-        "group relative border-b bg-white/5 backdrop-blur-xl transition-colors hover:bg-white/[0.08]", 
-        isLast && "border-0"
+        "group relative border-b bg-white/5 backdrop-blur-xl transition-colors hover:bg-white/8",
+        isLast && "border-0",
       )}
     >
       <div
@@ -71,27 +77,29 @@ const DataListRowInner = <T extends BaseDataRow>({ row, isLast }: DataListRowPro
         onClick={() => canExpand && handleToggleExpand(row.id)}
         onKeyDown={handleKeyDown}
         className={cn(
-          "flex justify-between items-start gap-3 p-4 outline-none",
+          "flex flex-col justify-between items-start gap-3 p-4 outline-none",
           "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/40",
-          canExpand && "cursor-pointer"
+          canExpand && "cursor-pointer",
         )}
       >
-        {/* Kolumna Główna (Main) */}
-        <div className="flex-1 text-sm font-medium tracking-tight">
-          {renderCellValue(mainColumn, true)}
-        </div>
-
-        {/* Kolumna Drugorzędna (Secondary) */}
-        {secondaryColumn && (
-          <div className="text-right text-sm text-white/60 shrink-0">
-            {renderCellValue(secondaryColumn)}
+        {/* Kontener na Górną Część (Nazwa + Cena) */}
+        <div className="w-full flex justify-between items-start gap-3">
+          {/* Kolumna Główna (Nazwa usługi) */}
+          <div className="flex-1 text-base font-semibold tracking-tight text-white">
+            {renderCellValue(mainColumn, true)}
           </div>
-        )}
 
+          {/* Kolumna Drugorzędna (Cena) */}
+          {secondaryColumn && (
+            <div className="text-right text-base font-bold text-yellow-500 shrink-0">
+              {renderCellValue(secondaryColumn)}
+            </div>
+          )}
+        </div>
         {/* Kolumna Akcji */}
         {actionColumn?.render && (
-          <div 
-            className="shrink-0 ml-2" 
+          <div
+            className="flex justify-end w-full"
             onClick={handleActionInteraction}
             onKeyDown={handleActionInteraction}
           >
@@ -102,7 +110,7 @@ const DataListRowInner = <T extends BaseDataRow>({ row, isLast }: DataListRowPro
 
       {/* Panel Rozwijany */}
       {isExpanded && renderSubComponent && (
-        <div 
+        <div
           className="px-4 pb-4 animate-in fade-in slide-in-from-top-1 duration-200"
           role="region"
         >

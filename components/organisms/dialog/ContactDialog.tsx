@@ -1,4 +1,5 @@
 "use client";
+import { X } from "lucide-react";
 import { ReactNode } from "react";
 
 import {
@@ -9,6 +10,7 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogClose,
 } from "@/components/ui/dialog";
 
 import { MultiStepContactForm } from "../contact-form/MultiStepContactForm";
@@ -29,14 +31,21 @@ export const ContactDialog = ({
       <DialogTrigger asChild>{children}</DialogTrigger>
 
       {/* Pełny ekran */}
-      <DialogContent className="w-screen h-[90vh] p-6 flex flex-col">
-        <DialogHeader>
+      <DialogContent
+        showCloseButton={false}
+        className="w-screen h-[90vh] flex flex-col p-0 gap-0"
+      >
+        <DialogClose className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground z-50">
+          <X className="h-6 w-6" />
+          <span className="sr-only">Zamknij</span>
+        </DialogClose>
+        <DialogHeader className="py-5 border-b border-white/10">
           <DialogTitle>Kontakt</DialogTitle>
           <DialogDescription>Zostaw dane – oddzwonimy</DialogDescription>
         </DialogHeader>
 
         {/* Scrollable content */}
-        <div className="flex-1 overflow-y-auto no-scrollbar mt-4 px-2 sm:px-6">
+        <div className="flex-1 overflow-y-auto no-scrollbar px-2 sm:px-6">
           <MultiStepContactForm />
         </div>
 

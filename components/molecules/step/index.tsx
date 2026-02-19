@@ -1,6 +1,8 @@
 "use client";
 import { StepButton } from "@/components/atoms/step/Button";
 import { StepContext } from "@/context/StepContext";
+import { useBreakpoint } from "@/hooks/useBreakpoint";
+import { cn } from "@/lib/utils";
 
 import { StepContent } from "./StepContent";
 import { StepIndicator } from "./StepIndicator";
@@ -35,17 +37,23 @@ export const StepRoot = <E extends React.ElementType = "section">({
   const Component = as ?? "section";
 
   return (
-    <StepContext.Provider value={{ step, totalSteps, nextStep, prevStep, canProceed }}>
+    <StepContext.Provider
+      value={{ step, totalSteps, nextStep, prevStep, canProceed }}
+    >
       <Component
         {...props}
-        className="md:min-w-160 min-h-225 mx-auto p-8 mb-15 border border-white/10 rounded-3xl backdrop-blur-sm shadow-2xl flex flex-col gap-5"
+        className={cn(
+          "mx-auto border-white/10 rounded-3xl backdrop-blur-sm shadow-2xl flex flex-col gap-5",
+          "p-4",
+          "md:p-8 md:border",
+          "md:min-w-160 md:min-h-225",
+        )}
       >
         {children}
       </Component>
     </StepContext.Provider>
   );
 };
-
 
 type StepComponent = typeof StepRoot & {
   Indicator: typeof StepIndicator;

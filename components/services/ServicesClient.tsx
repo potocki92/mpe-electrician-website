@@ -63,7 +63,7 @@ export const ServicesClient = () => {
       key: "id",
       header: "Wybór",
       meta: { mobile: { variant: "action" } },
-      headerClassName: "text-right w-[150px]",
+      headerClassName: "text-right w-[180px]",
       bodyCellClassName: "text-right",
       render: (item) => (
         <ServicesSelectButton

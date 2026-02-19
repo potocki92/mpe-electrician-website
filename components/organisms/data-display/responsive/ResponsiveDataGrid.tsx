@@ -2,7 +2,7 @@ import { useBreakpoint } from "@/hooks/useBreakpoint";
 
 import { DataList } from "../list/DataList";
 import { DataTable } from "../table/DataTable";
-import { ResponsiveDataGridProps } from "../types";
+import { ResponsiveDataGridProps } from "../types/grid.types";
 
 /**
  * Responsive data grid organism.

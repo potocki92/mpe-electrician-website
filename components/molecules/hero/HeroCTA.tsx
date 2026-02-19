@@ -1,12 +1,10 @@
 "use client";
 
 import { HeroSubLabel, HeroButton } from "@/components/atoms/hero";
-import { ContactDialog } from "@/components/organisms/drawer/ContactDrawer";
+import { ContactDialog } from "@/components/organisms/dialog/ContactDialog";
 import { useHeroCTA } from "@/hooks/useHeroCTA";
 
 import { HeroCtaProps } from "./types";
-
-
 
 /**
  * Hero CTA molecule.

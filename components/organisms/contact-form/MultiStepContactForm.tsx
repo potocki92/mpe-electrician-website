@@ -18,7 +18,7 @@ import {
 
 type ContactFormValues = z.infer<typeof ContactFormSchema>;
 
-export const MultiStepContactForm = () => {
+export const MultiStepContactForm = ({ contactFormClass }: { contactFormClass?: string }) => {
   const [step, setStep] = useState(0);
   const { onFinalSubmit, isSuccess, resetStatus } = useContactSubmit();
 
@@ -36,7 +36,7 @@ export const MultiStepContactForm = () => {
     const isValid = await form.trigger(CONTACT_STEPS[step].fields);
     if (!isValid) return;
 
-   if (!isLastStep) {
+    if (!isLastStep) {
       setStep((prev) => prev + 1);
       return;
     }
@@ -71,14 +71,12 @@ export const MultiStepContactForm = () => {
           isLastStep,
         }}
         renderStep={<CurrentStepComponent />}
-        onSubmit={handleSubmitWrapper} // hook obsługuje też zwykłe submity
+        onSubmit={handleSubmitWrapper}
         portalElement={null}
+        className={contactFormClass}
       />
 
-      <ContactThankYouModal
-        isOpen={isSuccess}
-        onClose={resetStatus}
-      />
+      <ContactThankYouModal isOpen={isSuccess} onClose={resetStatus} />
     </>
   );
 };

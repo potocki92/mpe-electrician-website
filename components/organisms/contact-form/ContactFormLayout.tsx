@@ -6,6 +6,7 @@ import { UseFormReturn } from "react-hook-form";
 
 import { Form } from "@/components/molecules/form";
 import { Step } from "@/components/molecules/step";
+import { cn } from "@/lib/utils";
 
 import { ContactFormValues } from "./contactSchema";
 import { StepNavigation } from "./steps/StepNavigation";
@@ -24,6 +25,7 @@ interface ContactFormLayoutProps {
   onSubmit: (data: ContactFormValues) => void;
   portalElement: HTMLElement | null;
   children?: React.ReactNode;
+  className?: string;
 }
 
 export const ContactFormLayout = ({
@@ -33,6 +35,7 @@ export const ContactFormLayout = ({
   onSubmit,
   portalElement,
   children,
+  className
 }: ContactFormLayoutProps) => {
   const navigationContent = (
     <div
@@ -48,7 +51,7 @@ export const ContactFormLayout = ({
     <>
       {children}
 
-      <div className="flex flex-col min-h-full">
+      <div className={cn("flex flex-col min-h-full", className)}>
         <Step {...stepControls}>
           <Step.Indicator className="mb-6" />
 

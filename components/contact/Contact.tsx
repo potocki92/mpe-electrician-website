@@ -22,7 +22,7 @@ export const Contact = () => {
       <Section.Body
         className={`w-full max-w-2xl mx-auto lg:px-8 relative transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
       >
-        <MultiStepContactForm />
+        <MultiStepContactForm contactFormClass="md:border-0 border rounded-3xl mb-16" />
       </Section.Body>
     </Section>
   );

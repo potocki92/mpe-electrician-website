@@ -12,7 +12,7 @@ export const NavbarMobileDrawer = () => {
         <NavbarMobileLink key={link.id} href={link.id} {...link} />
       ))}
       <div className="pt-2">
-        <NavbarContactButton mobile />
+        <NavbarContactButton />
       </div>
     </div>
   );

@@ -5,7 +5,7 @@ import { StepTrustItem } from "@/components/atoms/step";
 import { cn } from "@/lib/utils";
 
 export const StepTrustBar = ({ className }: { className?: string }) => (
-  <div className={cn("w-full pt-2 border-t border-white/5", className)}>
+  <div className={cn("w-full pt-2", className)}>
     <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-x-8 max-w-md mx-auto">
       <StepTrustItem
         icon={ShieldCheck}
