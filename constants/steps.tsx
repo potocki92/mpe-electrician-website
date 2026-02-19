@@ -1,10 +1,10 @@
+import { Mail, MapPin, Phone, User } from "lucide-react";
 import { z } from "zod";
 
 import {
   CheckboxFieldConfig,
   ChipsFieldConfig,
   FileFieldConfig,
-  GeoFieldConfig,
   InputFieldConfig,
   SelectFieldConfig,
   ServiceSelectFieldConfig,
@@ -44,12 +44,13 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
       {
         id: "location",
         name: "location",
-        type: "geo",
+        type: "input",
         label: "Gdzie realizujemy zlecenie?",
         placeholder: "Miejscowość lub kod pocztowy",
         hint: "Działamy lokalnie — sprawdzimy dostępność",
         schema: z.string().min(2, "Podaj miejscowość lub kod pocztowy"),
-      } as GeoFieldConfig,
+        icon: MapPin
+      } as InputFieldConfig,
     ],
   },
   {
@@ -107,6 +108,7 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
         label: "Imię",
         placeholder: "Twoje imię",
         schema: z.string().min(2, "Podaj swoje imię"),
+        icon: User,
       } as InputFieldConfig<"text">,
       {
         id: "phone",
@@ -117,6 +119,7 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
         placeholder: "Numer telefonu",
         hint: "Oddzwonimy tylko raz",
         schema: z.string().min(9, "Numer telefonu jest za krótki"),
+        icon: Phone,
       } as InputFieldConfig<"tel">,
       {
         id: "email",
@@ -127,6 +130,7 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
         placeholder: "Adres email",
         hint: "Wyślemy tu wycenę",
         schema: z.string().email("Niepoprawny format email"),
+        icon: Mail,
       } as InputFieldConfig<"email">,
       {
         id: "privacy",

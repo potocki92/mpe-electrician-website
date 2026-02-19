@@ -50,7 +50,6 @@ export const FieldComponents: FieldComponentMap = {
   radio: RadioField,
   select: SelectField,
   chips: ChipsField,
-  geo: GeoField,
   "service-select": ServiceSelect,
 };
 
@@ -62,6 +61,7 @@ export type CommonFieldProps = {
   placeholder?: string;
   options?: readonly FieldOption[];
   className?: string;
+  icon?: LucideIcon;
 };
 
 export type ContactFormData = ContactFormValues;
@@ -198,7 +198,6 @@ export const fieldToZod = (field: FormFieldConfig): ZodTypeAny => {
   switch (field.type) {
     case "input":
     case "textarea":
-    case "geo":
       schema = z.string();
       break;
 

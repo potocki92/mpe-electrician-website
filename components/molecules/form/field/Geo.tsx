@@ -18,7 +18,6 @@ export const GeoField = ({
 
   return (
     <FieldWrapper name={name} label={label} hint={hint}>
-      {/* Używamy zwykłego div relative jako kleju dla atomów */}
       <div className="relative w-full">
         <BaseInput {...register(name)} id={name} placeholder={placeholder} />
         <InputIcon icon={MapPin} />

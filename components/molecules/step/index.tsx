@@ -46,7 +46,7 @@ export const StepRoot = <E extends React.ElementType = "section">({
           "mx-auto border-white/10 rounded-3xl backdrop-blur-sm shadow-2xl flex flex-col gap-5",
           "p-4",
           "md:p-8 md:border",
-          "md:min-w-160 md:min-h-225",
+          "md:min-w-160 md:min-h-200",
         )}
       >
         {children}

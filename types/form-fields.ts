@@ -1,3 +1,4 @@
+import { LucideIcon } from "lucide-react";
 import z from "zod";
 
 import { CommonFieldProps, ContactFormData, FieldOption } from "./types";
@@ -26,7 +27,6 @@ export type UncontrolledFieldType =
   | "radio"
   | "textarea"
   | "select"
-  | "geo";
 
 export type FieldType = ControlledFieldType | UncontrolledFieldType;
 export type ConditionOperator = "equals" | "notEquals" | "includes" | "exists";
@@ -48,10 +48,11 @@ export interface BaseField<
   readonly schema?: z.ZodTypeAny;
 }
 export interface InputFieldConfig<
-  TInputType extends HTMLInputType = HTMLInputType
+  TInputType extends HTMLInputType = HTMLInputType,
 > extends BaseField<"input" | "textarea", string> {
   inputType?: TInputType;
   autoComplete?: string;
+  icon?: LucideIcon;
 }
 export interface CheckboxFieldConfig extends BaseField<"checkbox", boolean> {}
 export interface SelectFieldConfig extends BaseField<
@@ -70,7 +71,6 @@ export interface CalendarFieldConfig extends BaseField<"calendar", string> {
   minDate?: string;
   maxDate?: string;
 }
-export interface GeoFieldConfig extends BaseField<"geo", string> {}
 export interface ServiceSelectFieldConfig extends BaseField<
   "service-select",
   string[]
@@ -82,5 +82,4 @@ export type FormFieldConfig =
   | ChipsFieldConfig
   | FileFieldConfig
   | CalendarFieldConfig
-  | GeoFieldConfig
   | ServiceSelectFieldConfig;

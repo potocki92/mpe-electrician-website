@@ -24,7 +24,7 @@ export const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>(
         ref={ref}
         type={inputType || type}
         className={cn(
-          "w-full rounded-xl border border-white/10 bg-white/5 p-3 text-base text-white outline-none transition-all",
+          "w-full rounded-xl border border-white/10 bg-white/5 p-3 pl-10 text-base text-white outline-none transition-all",
           "focus:border-yellow-500/50 focus:ring-1 focus:ring-yellow-500/50",
           "placeholder:text-xs",
           "disabled:cursor-not-allowed disabled:opacity-50",
