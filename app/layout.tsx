@@ -40,6 +40,7 @@ export default function RootLayout({
     <html lang="pl">
       <body
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
+        suppressHydrationWarning={true}
       >
         <script
           type="application/ld+json"

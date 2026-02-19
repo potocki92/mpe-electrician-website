@@ -29,7 +29,7 @@ export const StepRoot = <E extends React.ElementType = "section">({
   resetSteps,
   isLastStep,
   currentStepConfig,
-  canProceed, // <- wyciągamy
+  canProceed,
   ...props
 }: StepRootProps<E>) => {
   const Component = as ?? "section";
@@ -37,8 +37,8 @@ export const StepRoot = <E extends React.ElementType = "section">({
   return (
     <StepContext.Provider value={{ step, totalSteps, nextStep, prevStep, canProceed }}>
       <Component
-        {...props} // <- props już nie zawiera canProceed
-        className="md:min-w-140 mx-auto p-8 mb-15 border border-white/10 rounded-3xl backdrop-blur-sm shadow-2xl flex flex-col gap-5"
+        {...props}
+        className="md:min-w-160 min-h-225 mx-auto p-8 mb-15 border border-white/10 rounded-3xl backdrop-blur-sm shadow-2xl flex flex-col gap-5"
       >
         {children}
       </Component>

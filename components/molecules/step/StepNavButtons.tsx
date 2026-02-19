@@ -1,9 +1,9 @@
 "use client";
-import { ChevronLeft, ChevronRight, Send } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { UseFormReturn } from "react-hook-form";
 
-import { StepButton } from "@/components/atoms/step";
-import { ContactFormSchema } from "@/components/organisms/contact-form/contactSchema";
+import { UniversalButton } from "@/components/UniversalButton";
 import { ContactFormData } from "@/types/types";
 
 export const StepNavButtons = ({
@@ -22,7 +22,7 @@ export const StepNavButtons = ({
   onPrev: () => void;
   onNext?: () => void;
   labels: { next: string; submit: string };
-  triggerStepFields: (keyof ContactFormSchema)[];
+  triggerStepFields: (keyof ContactFormData)[];
   form: UseFormReturn<ContactFormData>;
 }) => {
   const handleNext = async () => {
@@ -33,29 +33,53 @@ export const StepNavButtons = ({
     );
 
     if (!fieldsToTrigger.length) {
-      onNext(); // jeśli nie ma pól do walidacji, idź dalej
+      onNext();
       return;
     }
-    // trigger tylko bieżącego kroku
+
     const isValid = await form.trigger(fieldsToTrigger);
     if (isValid) onNext();
   };
 
   return (
-    <div className="flex gap-3 items-center">
-      {!isFirstStep && (
-        <StepButton type="button" variant="outline" onClick={onPrev}>
-          <ChevronLeft />
-        </StepButton>
-      )}
+    <div className="flex gap-3 items-center w-full relative">
+      <AnimatePresence>
+        {!isFirstStep && (
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.3 }}
+          >
+            <UniversalButton
+              type="button"
+              variant="outline"
+              onClick={onPrev}
+              className="w-12 flex justify-center"
+            >
+              <ChevronLeft />
+            </UniversalButton>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      <StepButton
-        type={isLastStep ? "submit" : "button"}
-        onClick={isLastStep ? undefined : handleNext}
-        isLoading={isSubmitting}
+      <motion.div
+        initial={{ width: "100%" }}
+        animate={{
+          width: isFirstStep ? "100%" : "calc(100% - 3rem)",
+        }}
+        transition={{ duration: 0.3 }}
       >
-        {isLastStep ? labels.submit : labels.next}
-      </StepButton>
+        <UniversalButton
+          type={isLastStep ? "submit" : "button"}
+          fullWidth
+          onClick={isLastStep ? undefined : handleNext}
+          isLoading={isSubmitting}
+          className="w-full"
+        >
+          {isLastStep ? labels.submit : labels.next}
+        </UniversalButton>
+      </motion.div>
     </div>
   );
 };
