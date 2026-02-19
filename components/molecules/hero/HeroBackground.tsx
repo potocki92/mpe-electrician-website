@@ -1,5 +1,3 @@
-"use client";
-
 import { HeroImage, HeroOverlay } from "@/components/atoms/hero";
 
 import { HeroBackgroundProps } from "./types";

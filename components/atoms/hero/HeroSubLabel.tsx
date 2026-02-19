@@ -1,4 +1,4 @@
-"use client";
+import { Clock } from "lucide-react";
 
 interface HeroSubLabelProps {
   /** Text shown below the CTA button */
@@ -14,7 +14,10 @@ interface HeroSubLabelProps {
  * <HeroSubLabel text="Darmowa wycena w 24h" />
  */
 export const HeroSubLabel = ({ text }: HeroSubLabelProps) => (
-  <p className="mt-3 text-xs text-zinc-500 text-center sm:text-left pl-1">
-    {text}
-  </p>
+  <div className="mt-4 flex items-center justify-center sm:justify-start gap-2 pl-2 text-zinc-400 transition-colors hover:text-zinc-300">
+    <Clock className="w-4 h-4 text-yellow-500/80" />
+    <p className="text-xs font-medium leading-snug tracking-wide">
+      {text}
+    </p>
+  </div>
 );

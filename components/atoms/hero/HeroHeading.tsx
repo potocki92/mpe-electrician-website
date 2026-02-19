@@ -1,4 +1,4 @@
-"use client";
+import { cn } from "@/lib/utils";
 
 interface HeroHeadingProps {
   /** Text or elements displayed as main hero heading */
@@ -17,7 +17,12 @@ interface HeroHeadingProps {
  */
 export const HeroHeading = ({ children, className = "" }: HeroHeadingProps) => (
   <h1
-    className={`text-[2rem] leading-[1.1] xs:text-4xl md:text-5xl lg:text-7xl font-extrabold tracking-tight text-white mb-6 drop-shadow-md ${className}`}
+    className={cn(
+      "text-[2.5rem] leading-[1.1] sm:text-5xl md:text-6xl lg:text-8xl",
+      "font-black tracking-tight text-white mb-6",
+      "drop-shadow-[0_5px_15px_rgba(0,0,0,0.5)]",
+      className,
+    )}
   >
     {children}
   </h1>

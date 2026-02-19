@@ -1,20 +1,21 @@
 "use client";
+import { motion } from "motion/react";
 import Image from "next/image";
 
 import { cn } from "@/lib/utils";
 
 export const BrandLogo = ({ className }: { className?: string }) => (
-  <div className={cn("relative flex items-center justify-center", className)}>
-    <div
-      className="absolute inset-0 -z-10 blur-xl opacity-0 group-hover:opacity-40 transition-opacity duration-500 bg-primary"
-      aria-hidden="true"
-    />
+  <motion.div
+    className={cn("relative flex items-center justify-center", className)}
+    whileHover={{ scale: 1.05 }} // lekko powiększa logo przy hover
+    transition={{ type: "spring", stiffness: 250, damping: 20 }}
+  >
     <Image
       src="/images/brand.png"
-      alt="MPE Instalacje elekgryczne Logo"
+      alt="MPE Instalacje elektryczne Logo"
       width={32}
       height={32}
-      className="shrink-0 transition-transform duration-300 group-hover:scale-105"
+      className="shrink-0"
     />
-  </div>
+  </motion.div>
 );

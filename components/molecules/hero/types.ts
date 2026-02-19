@@ -50,6 +50,7 @@ export interface HeroButtonProps {
   label: string;
   /** Click handler function */
   onClick?: MouseEventHandler<HTMLButtonElement>;
+  className?: string;
 }
 
 export interface HeroStatItemProps {

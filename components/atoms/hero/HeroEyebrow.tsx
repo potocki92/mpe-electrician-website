@@ -1,7 +1,4 @@
-"use client";
-
-interface HeroEyebrowProps {
-  /** Small heading above the main heading, e.g., category */
+interface HeroEyebrowProps {  /** Small heading above the main heading, e.g., category */
   children: React.ReactNode;
   /** Optional Tailwind class overrides */
   className?: string;

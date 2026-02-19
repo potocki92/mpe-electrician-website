@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useState } from "react";
 
 import { useBreakpoint } from "@/hooks/useBreakpoint";
-import { useEffect, useState } from "react";
 
 export interface HeroImageProps {
   /**

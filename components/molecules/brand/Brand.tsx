@@ -11,7 +11,7 @@ export const Brand = ({ className }: BrandProps) => {
   return (
     <div
       className={cn(
-        "cursor-pointer group relative flex items-center gap-3 select-none",
+        "cursor-pointer group relative flex items-center gap-2 select-none",
         className,
       )}
     >

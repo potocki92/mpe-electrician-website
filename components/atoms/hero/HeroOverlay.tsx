@@ -19,16 +19,14 @@ export interface HeroOverlayProps {
  * @example
  * <HeroOverlay variant="dark" />
  */
-export const HeroOverlay = ({
-  variant = "gradient",
-}: HeroOverlayProps) => {
+export const HeroOverlay = ({ variant = "gradient" }: HeroOverlayProps) => {
   if (variant === "none") return null;
 
-  const styles = {
-    dark: "absolute inset-0 bg-black/60",
-    gradient:
-      "absolute inset-0 bg-black/60 md:bg-transparent md:bg-gradient-to-r md:from-black/80 md:to-transparent",
-  };
-
-  return <div className={styles[variant]} />;
+  return (
+    <>
+      <div className="absolute inset-0 bg-linear-to-r from-zinc-950 via-zinc-950/80 to-transparent z-10" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.4)_100%)] z-10" />
+      <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay z-10 bg-[url('/noise.svg')]" />
+    </>
+  );
 };

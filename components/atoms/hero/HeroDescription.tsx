@@ -1,5 +1,3 @@
-"use client";
-
 interface HeroDescriptionProps {
   /** Paragraph text for hero section */
   children: React.ReactNode;

@@ -1,5 +1,3 @@
-"use client";
-
 import { HERO_CONTENT } from "@/constants/hero";
 import { cn } from "@/lib/utils";
 

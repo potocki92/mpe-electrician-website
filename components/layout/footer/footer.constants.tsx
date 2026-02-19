@@ -16,21 +16,18 @@ export const FOOTER_LINKS = {
 
 export const CONTACT_ITEMS = [
   {
-    icon: <Phone className="w-4 h-4 shrink-0" />,
+    icon: Phone,
     value: FOOTER_LINKS.contact.tel,
-    href: FOOTER_LINKS.contact.tel
-      ? `tel:${FOOTER_LINKS.contact.tel}`
-      : undefined,
+    href: FOOTER_LINKS.contact.tel,
   },
   {
-    icon: <Mail className="w-4 h-4 shrink-0" />,
+    icon: Mail,
     value: FOOTER_LINKS.contact.email,
-    href: FOOTER_LINKS.contact.email
-      ? `mailto:${FOOTER_LINKS.contact.email}`
-      : undefined,
+    href: FOOTER_LINKS.contact.email,
   },
   {
-    icon: <MapPin className="w-4 h-4 shrink-0" />,
+    icon: MapPin,
     value: FOOTER_LINKS.contact.location,
+    href: undefined,
   },
 ];

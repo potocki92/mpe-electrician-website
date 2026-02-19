@@ -8,22 +8,33 @@ export const NavbarLink = ({
   variant = "desktop",
   className,
   onClick,
-}: NavbarLinkProps) => {
+  isActive,
+}: NavbarLinkProps & { isActive?: boolean }) => {
+  
   const baseStyles =
     variant === "desktop"
-      ? "text-sm font-medium text-muted-foreground hover:text-foreground relative group"
-      : "block w-full px-4 py-3 rounded-lg text-foreground hover:bg-secondary transition-colors";
+      ? "text-sm font-medium transition-colors relative py-2 px-1 group" 
+      : "block w-full px-6 py-4 rounded-xl text-base font-medium transition-all active:scale-[0.98]";
+
+  const stateStyles = isActive 
+    ? "text-foreground" 
+    : "text-muted-foreground/80 hover:text-foreground";
 
   return (
     <a
       href={href}
-      rel="noopener noreferrer"
       onClick={onClick}
-      className={cn(baseStyles, className)}
+      className={cn(baseStyles, stateStyles, className)}
     >
       {label}
+      
       {variant === "desktop" && (
-        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
+        <span 
+          className={cn(
+            "absolute bottom-0 left-0 h-0.5 bg-primary transition-all duration-300 ease-out",
+            isActive ? "w-full" : "w-0 group-hover:w-full"
+          )} 
+        />
       )}
     </a>
   );

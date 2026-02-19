@@ -25,7 +25,7 @@ export const HeroCta = ({ label, subLabel }: HeroCtaProps) => {
   const { drawerOpen, setDrawerOpen, handleCTA } = useHeroCTA();
 
   return (
-    <div className="w-full sm:w-auto pt-2">
+    <div className="w-full sm:w-auto pt-4 flex flex-col items-center sm:items-start">
       <ContactDialog open={drawerOpen} onOpenChange={setDrawerOpen}>
         <HeroButton label={label} onClick={handleCTA} />
       </ContactDialog>

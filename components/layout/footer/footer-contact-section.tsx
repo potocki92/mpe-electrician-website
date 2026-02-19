@@ -1,4 +1,5 @@
 import { CONTACT_ITEMS } from "./footer.constants";
+import { ContactItem } from "./subcomponents/footer-contact-item";
 import { FooterSection } from "./subcomponents/footer-section";
 
 /**
@@ -24,29 +25,16 @@ import { FooterSection } from "./subcomponents/footer-section";
 export const FooterContactSection = () => {
   return (
     <FooterSection title="Kontakt">
-      <div className="space-y-4">
+      <address className="space-y-2 not-italic">
         {CONTACT_ITEMS.map((item, index) => {
           if (!item.value) return null;
-          return item.href ? (
-            <a
-              key={index}
-              href={item.href}
-              className="flex items-center gap-2.5 text-sm text-muted-foreground hover:text-primary transition"
-            >
-              {item.icon}
+          return (
+            <ContactItem key={index} href={item.href} icon={item.icon}>
               {item.value}
-            </a>
-          ) : (
-            <div
-              key={index}
-              className="flex items-center gap-2.5 text-sm text-muted-foreground"
-            >
-              {item.icon}
-              {item.value}
-            </div>
+            </ContactItem>
           );
         })}
-      </div>
+      </address>
     </FooterSection>
   );
 };

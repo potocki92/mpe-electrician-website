@@ -1,5 +1,3 @@
-"use client";
-
 import { HeroCTAWrapper } from "./HeroCTAWrapper";
 import { HeroHeader } from "./HeroHeader";
 import { HeroSubContent } from "./HeroSubContent";
@@ -18,12 +16,12 @@ import { HeroContentProps } from "./types";
  */
 export const HeroContent = ({ className = "" }: HeroContentProps) => {
   return (
-    <header className={`max-w-3xl w-full flex flex-col items-start text-left gap-8 md:gap-10 ${className}`}>
+    <div className={`max-w-3xl w-full flex flex-col items-start text-left gap-8 md:gap-10 ${className}`}>
       <HeroHeader />
       <div className="space-y-6 max-w-xl">
         <HeroSubContent />
       </div>
       <HeroCTAWrapper />
-    </header>
+    </div>
   );
 };

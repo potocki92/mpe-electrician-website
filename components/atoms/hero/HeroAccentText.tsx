@@ -1,5 +1,3 @@
-"use client";
-
 interface HeroAccentTextProps {
   /** Text displayed with accent styling (border-left) */
   children: React.ReactNode;

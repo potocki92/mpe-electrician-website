@@ -1,5 +1,3 @@
-"use client";
-
 import { HeroEyebrow, HeroDescription } from "@/components/atoms/hero";
 import { HERO_CONTENT } from "@/constants/hero";
 

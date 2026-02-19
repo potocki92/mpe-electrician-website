@@ -1,3 +1,4 @@
+import { LucideIcon } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
 
 /**
@@ -43,7 +44,7 @@ export interface FooterContactItemProps {
   /** URL or special link (tel/mailto) */
   href?: string;
   /** Icon component from lucide-react */
-  icon: ComponentType<{ className?: string }>;
+  icon: LucideIcon;
   /** Display text or React nodes */
   children: ReactNode;
 }

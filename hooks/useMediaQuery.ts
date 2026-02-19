@@ -1,46 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
-import { debounce } from "@/lib/utils/debounce";
+import { useSyncExternalStore, useCallback } from "react";
 
 /**
- * React hook that subscribes to a CSS media query.
- * Supports optional debouncing for change events.
- *
- * @param query - Valid CSS media query string
- * @param debounceDelay - Optional debounce delay in ms
- * @returns Whether the media query currently matches
+ * Profesjonalny hook do Media Query, bezpieczny dla SSR i React 18.
  */
-export const useMediaQuery = (
-  query: string,
-  debounceDelay: number = 0,
-): boolean => {
-  const getMatches = () => {
-    if (typeof window === "undefined") return false;
+export const useMediaQuery = (query: string): boolean => {
+  // Funkcja subskrybująca zmiany
+  const subscribe = useCallback(
+    (callback: () => void) => {
+      const matchMedia = window.matchMedia(query);
+      matchMedia.addEventListener("change", callback);
+      return () => matchMedia.removeEventListener("change", callback);
+    },
+    [query]
+  );
+
+  // Funkcja pobierająca aktualną wartość (tylko na kliencie)
+  const getSnapshot = () => {
     return window.matchMedia(query).matches;
   };
 
-  const [matches, setMatches] = useState<boolean>(getMatches);
+  // Funkcja dla serwera (SSR) - zwracamy bezpieczny fallback
+  const getServerSnapshot = () => {
+    return false; // Domyślnie mobile-first
+  };
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const mediaQuery = window.matchMedia(query);
-
-    const handler = (event: MediaQueryListEvent) => {
-      setMatches(event.matches);
-    };
-
-    const debouncedHandler =
-      debounceDelay > 0 ? debounce(handler, debounceDelay) : handler;
-
-    mediaQuery.addEventListener("change", debouncedHandler);
-
-    return () => {
-      mediaQuery.removeEventListener("change", debouncedHandler);
-    };
-  }, [query, debounceDelay]);
-
-  return matches;
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 };

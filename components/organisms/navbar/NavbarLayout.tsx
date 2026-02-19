@@ -1,4 +1,6 @@
 "use client";
+import { AnimatePresence, motion } from "motion/react";
+
 import { NavbarLogo } from "@/components/atoms/navbar";
 import {
   NavbarContactButton,
@@ -9,29 +11,57 @@ import {
 import { useNavbar } from "@/hooks/navbar/useNavbar";
 import { useNavbarActions } from "@/hooks/navbar/useNavbarActions";
 import { useIsMobile } from "@/hooks/useIsMobile";
+
 export const NavbarLayout = () => {
   const { isScrolled, isMobileMenuOpen } = useNavbar();
   const { handleSmoothScroll } = useNavbarActions();
   const isMobile = useIsMobile();
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         isScrolled || isMobileMenuOpen
-          ? "bg-background/70 backdrop-blur-xl border-b border-border/50 shadow-lg shadow-black/5"
-          : "bg-transparent"
+          ? "bg-background/80 backdrop-blur-md border-b border-border/40 shadow-sm"
+          : "bg-transparent py-2"
       }`}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          className={`flex items-center justify-between transition-all duration-500 ${
+            isScrolled ? "h-16" : "h-20"
+          }`}
+        >
           <NavbarLogo onClick={handleSmoothScroll("/")} />
+
           <NavbarDesktopList />
-          <div className="z-10 flex items-center gap-3">
-            {!isMobile && <NavbarContactButton />}
+
+          <div className="flex items-center gap-4">
+            {!isMobile && (
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+              >
+                <NavbarContactButton />
+              </motion.div>
+            )}
             <NavbarMenuToggle />
           </div>
         </div>
       </div>
-      {isMobile && isMobileMenuOpen && <NavbarMobileDrawer />}
+
+      {/* Profesjonalny Drawer z animacją */}
+      <AnimatePresence>
+        {isMobile && isMobileMenuOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="overflow-hidden bg-background/95 backdrop-blur-xl border-b border-border/40"
+          >
+            <NavbarMobileDrawer />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
   );
 };
