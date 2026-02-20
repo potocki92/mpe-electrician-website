@@ -8,8 +8,7 @@ export const submitContact = (
 ): Promise<ApiResponse<ContactAPI.Response>> =>
   httpClient<ContactAPI.Response>(ContactAPI.endpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
+    body: data as any,
   });
 
 /** ---------------- Notification ---------------- */
@@ -19,7 +18,7 @@ export const sendNotification = (
   httpClient<NotificationAPI.Response>(NotificationAPI.endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
+    body: data as any,
   });
 
 /** ---------------- Analytics ---------------- */
@@ -29,5 +28,5 @@ export const sendAnalytics = (
   httpClient<AnalyticsAPI.Response>(AnalyticsAPI.endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(events),
+    body: events as any,
   });

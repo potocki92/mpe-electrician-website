@@ -89,7 +89,7 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
         type: "file",
         label: "Pokaż nam, co jest do zrobienia (opcjonalnie)",
         hint: "Zdjęcie rozdzielni lub rzut mieszkania przyspieszy wycenę",
-        schema: z.any().optional(),
+        schema: z.instanceof(File).optional(),
       } as FileFieldConfig,
     ],
   },

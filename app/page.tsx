@@ -3,12 +3,21 @@ import dynamic from "next/dynamic";
 import { AvailabilityBar } from "@/components/availability-bar";
 import { HeroSection } from "@/components/features/hero";
 import { Navbar } from "@/components/organisms/navbar";
-const About = dynamic(() => import("@/components/features/about").then(mod => mod.AboutSection));
-const Services = dynamic(() => import("@/components/services/Services").then(mod => mod.Services));
-const Contact = dynamic(() => import("@/components/contact/Contact").then(mod => mod.Contact));
-const Footer = dynamic(() => import("@/components/layout/footer").then(mod => mod.Footer));
-const WhatsAppButton = dynamic(() => import("@/components/whatsapp/molecules").then(mod => mod.WhatsAppButton));
-
+const About = dynamic(() =>
+  import("@/components/features/about").then((mod) => mod.AboutSection),
+);
+const Services = dynamic(() =>
+  import("@/components/services/Services").then((mod) => mod.Services),
+);
+const Contact = dynamic(() =>
+  import("@/components/contact/Contact").then((mod) => mod.Contact),
+);
+const Footer = dynamic(() =>
+  import("@/components/layout/footer").then((mod) => mod.Footer),
+);
+const WhatsAppButton = dynamic(() =>
+  import("@/components/layout/whatsapp").then((mod) => mod.WhatsAppButton),
+);
 
 export default function Home() {
   return (

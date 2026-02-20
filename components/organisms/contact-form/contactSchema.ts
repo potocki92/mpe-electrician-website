@@ -49,9 +49,10 @@ export const ContactFormSchema = z.object({
   attachments: z
     .instanceof(File)
     .optional()
+    .nullable()
     .refine(
       (file) => !file || file.size <= MAX_FILE_SIZE,
-      "Plik jest za duży (max 10MB)",
+      "Plik jest za duży (max 5MB)",
     )
     .refine(
       (file) => !file || ACCEPTED_FILE_TYPES.includes(file.type),

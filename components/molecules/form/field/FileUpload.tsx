@@ -8,6 +8,8 @@ interface FileUploadProps {
 }
 
 export const FileUpload = ({ value, onChange }: FileUploadProps) => {
+  console.log(value);
+
   const isPdf = value?.type === "application/pdf";
   const previewUrl = value && !isPdf ? URL.createObjectURL(value) : null;
 

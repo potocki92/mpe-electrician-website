@@ -24,9 +24,10 @@ export async function handleContactForm(payload: ContactUseCaseInput) {
 
   // 2️⃣ Upload załączników
   let attachmentUrl: string | null = null;
-  if (attachments) {
+  if (attachments && attachments instanceof File) {
     try {
       attachmentUrl = await leadsServiceAdmin.uploadAttachment(attachments);
+      
     } catch (err: any) {
       throw createAppError({
         registryKey: "DATABASE_ERROR",

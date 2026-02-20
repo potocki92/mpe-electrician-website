@@ -7,8 +7,8 @@ import { FileUpload } from "./FileUpload";
 import { FieldWrapper } from "./Wrapper";
 
 export const FileField = ({ name, label, hint }: CommonFieldProps) => {
-  const { control } = useFormContext();
-
+  const { control } = useFormContext();;
+  
   return (
     <FieldWrapper name={name} label={label} hint={hint}>
       <Controller

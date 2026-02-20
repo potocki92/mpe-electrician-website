@@ -10,7 +10,51 @@ export const httpClient = async <T>(
   const id = setTimeout(() => controller.abort(), timeout);
 
   try {
-    const res = await fetch(url, { ...options, signal: controller.signal });
+    const headers = options.headers || {};
+    let body = options.body;
+
+    if (body && !(body instanceof FormData)) {
+      const hasFile = (obj: any): boolean => {
+        return Object.values(obj).some((v) => {
+          if (v instanceof File || v instanceof Blob) return true;
+          if (typeof v === "object" && v !== null) return hasFile(v);
+          return false;
+        });
+      };
+
+      if (hasFile(body)) {
+        const formData = new FormData();
+        const jsonPayload: any = {};
+
+        Object.entries(body as any).forEach(([key, value]) => {
+          // Jeśli to jest plik, dodaj go bezpośrednio do FormData
+          if (value instanceof File || value instanceof Blob) {
+            formData.append(key, value);
+          } 
+          // Jeśli to tablica plików
+          else if (Array.isArray(value) && value[0] instanceof File) {
+             value.forEach(file => formData.append(key, file));
+          }
+          // Cała reszta (tekst, booleany) do JSONa
+          else {
+            jsonPayload[key] = value;
+          }
+        });
+
+        formData.append("payload", JSON.stringify(jsonPayload));
+        body = formData;
+        
+        if (headers instanceof Headers) headers.delete("Content-Type");
+        else delete (headers as any)["Content-Type"];
+      }
+    }
+
+    const res = await fetch(url, {
+      ...options,
+      headers,
+      body,
+      signal: controller.signal,
+    });
     clearTimeout(id);
 
     const contentType = res.headers.get("Content-Type") || "";
