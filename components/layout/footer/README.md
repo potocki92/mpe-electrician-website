@@ -28,9 +28,9 @@ This library is built with TypeScript, Tailwind CSS, and fully documented JSDoc,
 
 The footer system is composed of modular organisms and molecules:
 
-Organisms: Page-level sections like FooterLayout, FooterBottomBar, FooterBrandInfo, FooterContactSection, FooterServicesSection.
+**Organisms**: Page-level sections like FooterLayout, FooterBottomBar, FooterBrandInfo, FooterContactSection, FooterServicesSection.
 
-Molecules: Reusable elements like FooterSection, FooterListItem, ContactItem, FooterAdminLink.
+**Molecules**: Reusable elements like FooterSection, FooterListItem, ContactItem, FooterAdminLink.
 
 All components are fully type-safe with TypeScript interfaces and documented via JSDoc for clarity. The system is responsive, accessible, and uses Tailwind CSS for styling.
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Brand } from "@/components/molecules/brand";
+import { Brand } from "../brand";
 
 /**
  * FooterBrandInfo Component

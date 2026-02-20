@@ -1,9 +1,9 @@
 import dynamic from "next/dynamic";
 
 import { AvailabilityBar } from "@/components/availability-bar";
-import { HeroSection } from "@/components/organisms/hero";
+import { HeroSection } from "@/components/features/hero";
 import { Navbar } from "@/components/organisms/navbar";
-const About = dynamic(() => import("@/components/organisms/about/Section").then(mod => mod.AboutSection));
+const About = dynamic(() => import("@/components/features/about").then(mod => mod.AboutSection));
 const Services = dynamic(() => import("@/components/services/Services").then(mod => mod.Services));
 const Contact = dynamic(() => import("@/components/contact/Contact").then(mod => mod.Contact));
 const Footer = dynamic(() => import("@/components/layout/footer").then(mod => mod.Footer));

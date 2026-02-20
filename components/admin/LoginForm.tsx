@@ -6,7 +6,7 @@ import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-import { Brand } from "@/components/molecules/brand/Brand";
+import { Brand } from "@/components/layout/brand/brand";
 
 interface LoginFormProps {
   error: string;
