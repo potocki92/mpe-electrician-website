@@ -12,9 +12,17 @@ export const POST = withErrorHandling(async (req: NextRequest) => {
   const sessionId = req.headers.get("x-session-id") ?? getClientIp(req);
   const formData = await req.formData();
 
-  // 1. Pobieramy dane tekstowe z pola 'payload'
-  const rawPayload = formData.get("payload") as string;
-  const body = rawPayload ? JSON.parse(rawPayload) : {};
+  
+  const rawPayload = formData.get("payload");
+
+  let body: Record<string, unknown> = {};
+  if (typeof rawPayload === "string" && rawPayload.trim().length > 0) {
+    try {
+      body = JSON.parse(rawPayload) as Record<string, unknown>;
+    } catch {
+      body = {}
+    }
+  }
 
   // 2. Pobieramy załącznik
   // Jeśli Twój Zod oczekuje JEDNEGO pliku, używamy .get() zamiast .getAll()
@@ -23,13 +31,10 @@ export const POST = withErrorHandling(async (req: NextRequest) => {
   // 3. Łączymy dane - plik musi być instancją klasy File, aby Zod go przepuścił
   const dataForOrchestrator = {
     ...body,
-    attachments: file instanceof File ? file : undefined,
+    attachments: file instanceof File && file.size > 0 ? file : undefined,
   };
 
   const result = await contactOrchestrator(dataForOrchestrator, sessionId);
 
-  return NextResponse.json({
-    success: true,
-    data: result,
-  });
+  return NextResponse.json(result);
 });

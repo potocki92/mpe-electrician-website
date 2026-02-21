@@ -38,6 +38,12 @@ export const ContactFormSchema = z.object({
       if (val instanceof Date) return val;
       return new Date(val as string);
     }, z.date().nullable())
+    .refine((value) => !value || !Number.isNaN(value.getTime()), {
+      message: "Niepoprawna data",
+    })
+    .refine((value) => !value || value.getTime() >= Date.now() - 86_400_000, {
+      message: "Data nie może być z przeszłości"
+    })
     .optional(),
 
   message: z
@@ -70,6 +76,8 @@ export const ContactFormSchema = z.object({
     .string()
     .trim()
     .min(1, "Numer telefonu jest wymagany")
+    .min(9, "Numer telefonu jest za krótki")
+    .max(20, "Numer telefonu jest za długi")
     .regex(/^[0-9+\s-]{9,}$/, "Niepoprawny numer telefonu"),
 
   email: z
