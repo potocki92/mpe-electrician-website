@@ -1,29 +1,104 @@
-export const logError = (
-  err: unknown,
-  context?: string,
-  meta?: Record<string, any>
-) => {
-  let logMessage = "";
-  let logMeta = meta || {};
+type LogMeta = Record<string, unknown>;
+
+const serializeWithCircularSupport = (value: unknown): unknown => {
+  const visited = new WeakSet<object>();
+
+  return JSON.parse(
+    JSON.stringify(value, (_key, currentValue: unknown) => {
+      if (typeof currentValue === "object" && currentValue !== null) {
+        if (visited.has(currentValue)) {
+          return "[Circular]";
+        }
+
+        visited.add(currentValue);
+      }
+
+      if (currentValue instanceof Error) {
+        return {
+          name: currentValue.name,
+          message: currentValue.message,
+          stack: currentValue.stack,
+          cause: serializeWithCircularSupport(currentValue.cause),
+        };
+      }
+
+      return currentValue;
+    }),
+  );
+};
+
+const toReadableString = (value: unknown): string => {
+  if (typeof value === "string") {
+    return value;
+  }
+
+  try {
+    return JSON.stringify(serializeWithCircularSupport(value), null, 2);
+  } catch {
+    return String(value);
+  }
+};
+
+const getErrorMessage = (err: Error): string => {
+  const appErr = err as Error & {
+    icon?: string;
+    code?: string;
+    userMessage?: string;
+  };
+
+  if (appErr.icon && appErr.code) {
+    return `${appErr.icon} [${appErr.code}] ${appErr.userMessage ?? appErr.message}`;
+  }
+
+  return `${appErr.name}: ${appErr.message}`;
+};
+
+export const logError = (err: unknown, context?: string, meta?: LogMeta) => {
+  const baseMeta = meta ?? {};
 
   if (err instanceof Error) {
-    const appErr = err as any;
-    logMessage =
-      appErr.icon && appErr.code
-        ? `${appErr.icon} [${appErr.code}] ${appErr.userMessage || appErr.message}`
-        : appErr.message;
-    logMeta = { ...(appErr.meta || {}), ...meta };
-  } else {
-    logMessage = typeof err === "string" ? err : JSON.stringify(err);
+    const appMeta = (err as Error & { meta?: LogMeta }).meta ?? {};
+    const errorPayload = {
+      name: err.name,
+      message: err.message,
+      stack: err.stack,
+      cause: serializeWithCircularSupport(err.cause),
+      details: serializeWithCircularSupport(err),
+    };
+
+    console.error(
+      JSON.stringify(
+        {
+          timestamp: new Date().toISOString(),
+          level: "error",
+          context,
+          message: getErrorMessage(err),
+          meta: { ...appMeta, ...baseMeta },
+          error: errorPayload,
+        },
+        null,
+        2,
+      ),
+    );
+
+    return;
   }
 
   console.error(
-    JSON.stringify({
-      timestamp: new Date().toISOString(),
-      context,
-      message: logMessage,
-      meta: logMeta,
-      stack: err instanceof Error ? err.stack : undefined,
-    })
+    JSON.stringify(
+      {
+        timestamp: new Date().toISOString(),
+        level: "error",
+        context,
+        message: "Non-Error exception was thrown",
+        meta: baseMeta,
+        error: {
+          type: typeof err,
+          value: toReadableString(err),
+        },
+      },
+      null,
+      2,
+    ),
   );
 };
