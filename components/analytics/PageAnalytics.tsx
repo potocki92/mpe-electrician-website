@@ -7,6 +7,7 @@ import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { trackEvent } from "@/lib/analytics/client/event.client";
 import { apiAnalyticsSender } from "@/lib/analytics/client/sender.client";
 import { registerSender } from "@/lib/analytics/core/sender";
+import { shouldTrackPageViewInSession } from "@/lib/analytics/client/session.client";
 
 if (typeof window !== "undefined") {
   registerSender(apiAnalyticsSender);
@@ -34,6 +35,7 @@ export const PageAnalytics = () => {
     const page = window.location.pathname;
     const device: "mobile" | "desktop" = isMobile ? "mobile" : "desktop";
 
+    if (!shouldTrackPageViewInSession(page)) return;
     try {
       trackEvent({ event: "page_view", page, device });
     } catch (err) {

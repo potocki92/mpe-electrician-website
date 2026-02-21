@@ -19,6 +19,19 @@ export const leadsServiceAdmin = {
     return data.publicUrl;
   },
 
+  async hasLeadBySessionId(sessionId: string): Promise<boolean> {
+    const supabase = createAdminClient();
+
+    const { count, error } = await supabase
+    .from("leads")
+    .select("id", { count: "exact", head: true})
+    .eq("session_id", sessionId)
+
+    if (error) throw error
+
+    return (count ?? 0) > 0;
+  },
+  
   async createLead(leadData: LeadInsert) {
     const supabase = createAdminClient();
     const { data, error } = await supabase

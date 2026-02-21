@@ -5,12 +5,23 @@ import { useState } from "react";
 import { ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
 import { useServiceContext } from "@/context/ServiceContext";
 import { trackEvent } from "@/lib/analytics/client/event.client";
+import { getSessionId } from "@/lib/analytics/client/session.client";
 import { submitContact } from "@/lib/api/api";
 import { SubmitStatus } from "@/types/types";
 
 import { useBreakpoint } from "../useBreakpoint";
 
+const CONTACT_SUBMITTED_KEY = "contactFormSubmitted";
 
+const hasAlreadySubmittedForm = (): boolean => {
+  if (typeof window === "undefined") return false;
+  return localStorage.getItem(CONTACT_SUBMITTED_KEY) === "1"
+}
+
+const markFormAsSubmitted = (): void => {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(CONTACT_SUBMITTED_KEY, "1")
+}
 /**
  * Custom hook to handle contact form submission
  * - Saves lead to Supabase
@@ -35,13 +46,21 @@ export const useContactSubmit = () => {
   const deviceType = isDesktop ? "desktop" : "mobile";
 
   const onFinalSubmit = async (data: ContactFormValues) => {
+    if (hasAlreadySubmittedForm()) {
+      setSubmitStatus("warning");
+      return {
+        success: false,
+        message: "Formularz został już wysłany z tej przeglądarki.",
+      }
+    }
     setIsSubmitting(true);
     setSubmitStatus("idle");
     setAnalyticsError(null);
 
     try {
       // 1️⃣ Save lead to Supabase
-      const response = await submitContact(data);
+      const sessionId = getSessionId();
+      const response = await submitContact(data, sessionId);
 
       if (!response.success) {
         setSubmitStatus("error");
@@ -50,20 +69,15 @@ export const useContactSubmit = () => {
       }
 
       // 2️⃣ Track analytics after successful lead save
-      try {
-        await trackEvent({
-          event: "form_submit",
-          formId: "contact_submit",
-          page: window.location.pathname,
-          device: deviceType,
-          sessionId: window.navigator?.userAgent,
-        });
-      } catch (err) {
-        console.error("Analytics tracking failed:", err);
-        setAnalyticsError(
-          `Nie udało się wysłać danych do analityki: form_submit na stronie ${window.location.pathname}`,
-        );
-      }
+      markFormAsSubmitted();
+
+      trackEvent({
+        event: "form_submit",
+        formId: "contact_submit",
+        page: window.location.pathname,
+        device: deviceType,
+        sessionId
+      })
 
       // 3️⃣ Reset services context
       setServices([]);

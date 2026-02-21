@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 
 // app/api/contact/route.ts
 export const POST = withErrorHandling(async (req: NextRequest) => {
-  const sessionId = getClientIp(req);
+  const sessionId = req.headers.get("x-session-id") ?? getClientIp(req);
   const formData = await req.formData();
 
   // 1. Pobieramy dane tekstowe z pola 'payload'

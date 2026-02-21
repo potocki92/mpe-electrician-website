@@ -4,10 +4,12 @@ import { ContactAPI, NotificationAPI, AnalyticsAPI, ApiResponse } from "./types"
 
 /** ---------------- Contact ---------------- */
 export const submitContact = (
-  data: ContactAPI.Request
+  data: ContactAPI.Request,
+  sessionId?: string,
 ): Promise<ApiResponse<ContactAPI.Response>> =>
   httpClient<ContactAPI.Response>(ContactAPI.endpoint, {
     method: "POST",
+    headers: sessionId ? { "x-session-id" : sessionId } : undefined,
     body: data as any,
   });
 

@@ -13,6 +13,16 @@ export type ContactUseCaseInput = ContactFormValues & { sessionId: string };
 export async function handleContactForm(payload: ContactUseCaseInput) {
   const { sessionId, attachments, ...formData } = payload;
 
+  const alreadySubmitted = await leadsServiceAdmin.hasLeadBySessionId(sessionId);
+
+  if (alreadySubmitted) {
+    throw createAppError({
+      registryKey: "CONFLICT",
+      userMessage: "Formularz został już wcześniej wysłany",
+      meta: { sessionId }
+    })
+  }
+  
   const rateLimit = await checkFormRateLimit(sessionId);
 
   if (!rateLimit.allowed) {
