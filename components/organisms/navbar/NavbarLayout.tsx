@@ -57,9 +57,7 @@ export const NavbarLayout = () => {
     <nav
       id="site-navbar"
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        isMobileMenuOpen
-          ? "bg-white/10 backdrop-blur-xl border-b border-white/20 shadow-lg"
-          : isScrolled
+        isScrolled
             ? "bg-background/80 backdrop-blur-md border-b border-border/40 shadow-sm"
             : "bg-transparent"
       }`}
@@ -91,14 +89,14 @@ export const NavbarLayout = () => {
       <AnimatePresence>
         {hasMounted && isMobile && isMobileMenuOpen && (
           <>
-            <motion.div
-              role="button"
+            <motion.button
+              type="button"
               aria-label="Zamknij menu"
               onClick={closeMobileMenu}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-black/40 md:hidden"
+              className="fixed inset-0 z-40 bg-black/45 backdrop-blur-md md:hidden"
             />
             <motion.div
               id="mobile-nav-drawer"
@@ -108,7 +106,7 @@ export const NavbarLayout = () => {
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="relative z-50 overflow-hidden bg-white/10 backdrop-blur-xl border-b border-white/20 shadow-xl md:hidden"
+              className="relative z-50 overflow-hidden bg-background/95 border-b border-border/50 shadow-xl md:hidden"
             >
               <NavbarMobileDrawer />
             </motion.div>
