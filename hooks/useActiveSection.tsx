@@ -1,26 +1,36 @@
 import { useEffect, useState } from "react";
 
 export const useActiveSection = (sectionIds: string[]) => {
-  const [activeSection, setActiveSection] = useState("");
+  const [activeSection, setActiveSection] = useState(sectionIds[0] ?? "");
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
+    if (!sectionIds.length) return;
+
+    const resolveActiveSection = () => {
+      const navbar = document.getElementById("site-navbar");
+      const navbarHeight = navbar?.offsetHeight ?? 0;
+      const scrollPosition = window.scrollY + navbarHeight + 24;
+
+      const currentSection = [...sectionIds]
+        .reverse()
+        .find((id) => {
+          const section = document.getElementById(id);
+          return section && section.offsetTop <= scrollPosition;
         });
-      },
-      { rootMargin: "-50% 0px -50% 0px" }
-    );
 
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
+      if (currentSection) {
+        setActiveSection(currentSection);
+      }
+    };
 
-    return () => observer.disconnect();
+    resolveActiveSection();
+    window.addEventListener("scroll", resolveActiveSection, { passive: true });
+    window.addEventListener("resize", resolveActiveSection);
+
+    return () => {
+      window.removeEventListener("scroll", resolveActiveSection);
+      window.removeEventListener("resize", resolveActiveSection);
+    };
   }, [sectionIds]);
 
   return activeSection;
