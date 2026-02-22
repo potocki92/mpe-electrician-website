@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { Phone } from "lucide-react";
 
 import { UniversalButton } from "@/components/UniversalButton";
