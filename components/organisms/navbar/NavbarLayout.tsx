@@ -57,9 +57,11 @@ export const NavbarLayout = () => {
     <nav
       id="site-navbar"
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        isScrolled || isMobileMenuOpen
-          ? "bg-background/80 backdrop-blur-md border-b border-border/40 shadow-sm"
-          : "bg-transparent"
+        isMobileMenuOpen
+          ? "bg-white/10 backdrop-blur-xl border-b border-white/20 shadow-lg"
+          : isScrolled
+            ? "bg-background/80 backdrop-blur-md border-b border-border/40 shadow-sm"
+            : "bg-transparent"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -106,7 +108,7 @@ export const NavbarLayout = () => {
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="relative z-50 overflow-hidden bg-background/95 background-blur-xl border-b border-border/40"
+              className="relative z-50 overflow-hidden bg-white/10 backdrop-blur-xl border-b border-white/20 shadow-xl md:hidden"
             >
               <NavbarMobileDrawer />
             </motion.div>
