@@ -5,7 +5,7 @@ import { DataColumn } from "./columns.types";
 
 export interface BaseGridProps<T extends BaseDataRow> {
   data: T[];
-  columns: DataColumn<T>[]; // Kolumny powinny być wymagane dla profesjonalnego grida
+  columns?: DataColumn<T>[]; // Kolumny powinny być wymagane dla profesjonalnego grida
 }
 
 export interface DataTableProps<T extends BaseDataRow> extends BaseGridProps<T> {

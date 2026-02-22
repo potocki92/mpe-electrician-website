@@ -11,13 +11,17 @@ import { cn } from "@/lib/utils";
 export const DataHeaderCell = ({
   children,
   className,
+  scope = "col",
+  ...props
 }: DataHeaderCellProps) => {
   return (
     <th
+      scope={scope}
       className={cn(
         `p-6 text-xs uppercase tracking-widest text-white/50`,
         className,
       )}
+      {...props}
     >
       {children}
     </th>

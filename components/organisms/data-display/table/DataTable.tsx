@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import {
   DataTableShell,
@@ -21,20 +21,37 @@ import { DataTableProps } from "../types/grid.types";
  * @template T Row object type
  */
 export const DataTable = <T extends { id: string | number }>(
-  { data, columns, renderSubComponent }: DataTableProps<T>
+  { 
+    data, 
+    columns, 
+    renderSubComponent, 
+    onRowClick 
+  }: DataTableProps<T>
 ) => {
   const [expandedRowId, setExpandedRowId] = useState<string | number | null>(
     null
   );
 
-  if (!data.length) return (
-    <div className="p-8 text-center text-muted-foreground">No data</div>
-  );
+  const resolvedColumns = useMemo(
+    () => columns ?? (data[0] ? generateColumnsFromData(data[0]) : []),
+    [columns, data]
+  )
 
-  const resolvedColumns = columns ?? generateColumnsFromData(data[0]);
+  if (!data.length || !resolvedColumns.length) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/15 p-10 text-muted-foreground">
+        <p className="text-sm">
+          Brak danych do wyświetlenia
+        </p>
+      </div>
+    )
+  }
+  const handleRowClick = (row: T) => {
+    if (renderSubComponent) {
+      setExpandedRowId((prev) => (prev === row.id ? null : row.id));
+    }
 
-  const handleRowClick = (rowId: string | number) => {
-    setExpandedRowId((prev) => (prev === rowId ? null : rowId));
+    onRowClick?.(row);
   };
   
   return (
@@ -48,7 +65,7 @@ export const DataTable = <T extends { id: string | number }>(
               row={row}
               columns={resolvedColumns}
               isExpanded={expandedRowId === row.id}
-              onRowClick={() => handleRowClick(row.id)}
+              onRowClick={() => handleRowClick(row)}
               renderSubComponent={renderSubComponent}
             />
           ))}

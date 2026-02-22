@@ -1,4 +1,7 @@
+import { useMemo } from "react";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { generateColumnsFromData } from "@/lib/utils/generateColumnFromData";
 
 import { DataList } from "../list/DataList";
 import { DataTable } from "../table/DataTable";
@@ -16,23 +19,33 @@ export const ResponsiveDataGrid = <T extends { id: string | number }>({
   data,
   columns,
   renderSubComponent,
+  mobileBreakpoint
 }: ResponsiveDataGridProps<T>) => {
-  const isDesktop = useBreakpoint("md");
+  const defaultDesktop = useBreakpoint("md");
+  const customDesktop = useMediaQuery(
+    `(min-width: ${mobileBreakpoint ?? 768}px)`
+  );
 
-  if (!data.length) {
-    return <div className="p-8 text-center text-muted-foreground">No data</div>;
+  const isDesktop = mobileBreakpoint ? customDesktop : defaultDesktop;
+
+  const resolvedColumns = useMemo(() => columns ?? (data[0] ? generateColumnsFromData(data[0]) : []), [columns, data]);
+
+  if (!data.length || !resolvedColumns.length) {
+    return <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/15 p-10 text-muted-foreground">
+      <p className="text-sm">Brak danych do wyświetlenia</p>
+    </div>;
   }
 
   return isDesktop ? (
     <DataTable
       data={data}
-      columns={columns}
+      columns={resolvedColumns}
       renderSubComponent={renderSubComponent}
     />
   ) : (
     <DataList
       data={data}
-      columns={columns}
+      columns={resolvedColumns}
       renderSubComponent={renderSubComponent}
     />
   );

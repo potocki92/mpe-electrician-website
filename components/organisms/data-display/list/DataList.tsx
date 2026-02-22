@@ -5,6 +5,7 @@ import { DataListHeader } from "@/components/molecules/data-display/list/DataLis
 import { DataListRow } from "@/components/molecules/data-display/list/DataListRow";
 import { DataListProvider } from "@/context/DataListContext";
 import { useDataList } from "@/hooks/useDataList";
+import { generateColumnsFromData } from "@/lib/utils/generateColumnFromData";
 
 import { BaseDataRow } from "../types/base.types";
 import { DataListProps } from "../types/grid.types";
@@ -17,11 +18,16 @@ export const DataList = <T extends BaseDataRow>({
   expandedId,
   onExpandedChange,
 }: DataListProps<T>) => {
-  const { headerLabels, ...logic } = useDataList({ columns, expandedId, onExpandedChange });
+  const resolvedColumns = columns ?? (data[0] ? generateColumnsFromData(data[0]) : []);
+  const { headerLabels, ...logic } = useDataList({
+    columns: resolvedColumns,
+    expandedId,
+    onExpandedChange,
+  })
 
-  if (!data?.length) {
+  if (!data?.length || !resolvedColumns.length) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed p-10 text-muted-foreground">
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/15 p-10 text-muted-foreground">
         <p className="text-sm">Brak danych do wyświetlenia</p>
       </div>
     );
@@ -29,9 +35,10 @@ export const DataList = <T extends BaseDataRow>({
 
   return (
     <DataListProvider value={{ ...logic, renderSubComponent, canExpand: !!renderSubComponent }}>
-      <div className="flex flex-col gap-3 md:hidden">
-        <DataListHeader leftLabel={headerLabels.left} rightLabel={headerLabels.right} />
-        
+      <div className="flex flex-col gap-3">
+        <DataListHeader 
+          leftLabel={headerLabels.left} 
+          rightLabel={headerLabels.right} />
         <DataListContainer>
           {data.map((row, index) => (
             <DataListRow 

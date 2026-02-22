@@ -1,4 +1,5 @@
 import { DataTableRowProps } from "@/components/organisms/data-display/types/base.types";
+import { cn } from "@/lib/utils";
 
 /**
  * Table row component.
@@ -8,11 +9,15 @@ import { DataTableRowProps } from "@/components/organisms/data-display/types/bas
  * @param props.children - Table cells
  * @returns Table row element
  */
-export const DataTableRow = ({ children, ...props }: DataTableRowProps) => {
+export const DataTableRow = ({ children, className, ...props }: DataTableRowProps) => {
   return (
     <tr
       {...props}
-      className={`hover:bg-muted/40 transition-colors cursor-pointer ${props.className ?? ""}`}
+      className={cn(
+        "transition-colors",
+        props.onClick && "cursor-pointer hover:bg-muted/40",
+        className
+      )}
     >
       {children}
     </tr>

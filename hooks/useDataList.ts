@@ -39,14 +39,18 @@ export const useDataList = <T extends BaseDataRow>({
   );
 
   const { mainColumn, secondaryColumn, actionColumn } = useMemo(
-    () => ({
-      mainColumn: getColumnByVariant("main"),
-      secondaryColumn: getColumnByVariant("secondary"),
-      actionColumn: getColumnByVariant("action"),
-    }),
-    [getColumnByVariant],
-  );
+    () => {
+      const main = getColumnByVariant("main") ?? columns[0];
+      const secondary = getColumnByVariant("secondary") ?? columns[1];
+      const action = getColumnByVariant("action") ?? columns.find((c) => !!c.render && c !== main && c !== secondary);
 
+      return {
+        mainColumn: main,
+        secondaryColumn: secondary,
+        actionColumn: action,
+      };
+    }, [columns, getColumnByVariant]
+  )
   const headerLabels = useMemo(
     () => ({
       left: mainColumn?.header ?? "",

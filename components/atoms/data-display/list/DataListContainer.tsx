@@ -10,5 +10,5 @@ import { DataListContainerProps } from "../types";
  * @returns Vertical stack container
  */
 export const DataListContainer = ({ children }: DataListContainerProps) => {
-  return <div className="rounded-xl border overflow-hidden  backdrop-blur-xl isolate">{children}</div>;
+  return <div className="overflow-hidden rounded-xl border borde-white/10 bg-white/5 backdrop-blur-xl isolate shadow-[0_8px_30px_rgba(0,0,0,0.18)]">{children}</div>;
 }

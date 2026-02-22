@@ -1,4 +1,6 @@
-import { ReactNode } from "react";
+import { HTMLAttributes, ReactNode,
+  TdHTMLAttributes, ThHTMLAttributes 
+ } from "react";
 
 /**
  * Absolutna podstawa dla każdego wiersza danych.
@@ -19,13 +21,15 @@ export interface DataCellProps extends WithChildren {
 export interface DataTableShellProps extends WithChildren {
   className?: string;
 }
-export interface DataHeaderCellProps extends WithChildren {
+export interface DataHeaderCellProps extends WithChildren, ThHTMLAttributes<HTMLTableCellElement> {
   className?: string;
 }
-export interface DataTableRowProps extends WithChildren {
+export interface DataTableRowProps extends WithChildren, HTMLAttributes<HTMLTableRowElement> {
   className?: string;
 }
 export interface DataTableHeadRowProps extends WithChildren {}
 export interface DataTableHeadProps extends WithChildren {}
 export interface DataTableElementProps extends WithChildren {}
 export interface DataTableBodyProps extends WithChildren {}
+
+export type DataCellElementProps = TdHTMLAttributes<HTMLTableCellElement>;
