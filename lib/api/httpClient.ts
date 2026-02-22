@@ -46,6 +46,16 @@ export const httpClient = async <T>(
         
         if (headers instanceof Headers) headers.delete("Content-Type");
         else delete (headers as any)["Content-Type"];
+      } else if (typeof body !== "string") {
+        body = JSON.stringify(body);
+
+        if (headers instanceof Headers) {
+          if (!headers.has("Content-Type")) {
+            headers.set("Content-Type", "application/json");
+          }
+        } else if (!(headers as Record<string, string>)["Content-Type"]) {
+          (headers as Record<string, string>)["Content-Type"] = "application/json";
+        }
       }
     }
 

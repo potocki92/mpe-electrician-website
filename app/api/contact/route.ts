@@ -10,6 +10,14 @@ export const runtime = "nodejs";
 // app/api/contact/route.ts
 export const POST = withErrorHandling(async (req: NextRequest) => {
   const sessionId = req.headers.get("x-session-id") ?? getClientIp(req);
+  const contentType = req.headers.get("content-type") ?? "";
+
+  if (contentType.includes("application/json")) {
+    const body = (await req.json()) as Record<string, unknown>;
+    const result = await contactOrchestrator(body, sessionId);
+    return NextResponse.json(result);
+  }
+
   const formData = await req.formData();
 
   
