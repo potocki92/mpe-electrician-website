@@ -49,20 +49,28 @@ export const useNavbarActions = () => {
   const handleSmoothScroll = (href: string) => (e: React.MouseEvent) => {
     e.preventDefault();
 
-    if (href === "/" || href === "#") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      // Remove leading '#' if present
-      const targetId = href.startsWith("#") ? href.substring(1) : href;
-      const element = document.getElementById(targetId);
-      if (element) {
-        const navbar = document.getElementById("site-navbar");
-        const navbarHeight = navbar?.offsetHeight ?? 0;
-        const top = element.getBoundingClientRect().top + window.scrollY - navbarHeight - 8;
+    setTimeout(() => {
+      if (href === "/" || href === "#") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        const targetId = href.startsWith("#") ? href.substring(1) : href;
+        const element = document.getElementById(targetId);
+        
+        if (element) {
+          const navbar = document.getElementById("site-navbar");
+          const navbarHeight = navbar?.offsetHeight ?? 0;
+          
+          // Obliczamy pozycję
+          const elementPosition = element.getBoundingClientRect().top;
+          const offsetPosition = elementPosition + window.scrollY - navbarHeight - 8;
 
-        window.scrollTo({ top, behavior: "smooth" });
+          window.scrollTo({
+            top: offsetPosition,
+            behavior: "smooth",
+          });
+        }
       }
-    }
+    }, 10);
 
     closeMobileMenu();
   };

@@ -1,30 +1,37 @@
 type LogMeta = Record<string, unknown>;
 
 const serializeWithCircularSupport = (value: unknown): unknown => {
+  if (value === undefined) {
+    return undefined;
+  }
+
   const visited = new WeakSet<object>();
 
-  return JSON.parse(
-    JSON.stringify(value, (_key, currentValue: unknown) => {
-      if (typeof currentValue === "object" && currentValue !== null) {
-        if (visited.has(currentValue)) {
-          return "[Circular]";
-        }
-
-        visited.add(currentValue);
+  const stringified = JSON.stringify(value, (_key, currentValue: unknown) => {
+    if (typeof currentValue === "object" && currentValue !== null) {
+      if (visited.has(currentValue)) {
+        return "[Circular]";
       }
 
-      if (currentValue instanceof Error) {
-        return {
-          name: currentValue.name,
-          message: currentValue.message,
-          stack: currentValue.stack,
-          cause: serializeWithCircularSupport(currentValue.cause),
-        };
-      }
+      visited.add(currentValue);
+    }
 
-      return currentValue;
-    }),
-  );
+    if (currentValue instanceof Error) {
+      return {
+        name: currentValue.name,
+        message: currentValue.message,
+        stack: currentValue.stack,
+        cause: serializeWithCircularSupport(currentValue.cause),
+      };
+    }
+
+    return currentValue;
+  });
+  if (stringified === undefined) {
+    return undefined;
+  }
+
+  return JSON.parse(stringified);
 };
 
 const toReadableString = (value: unknown): string => {

@@ -13,7 +13,7 @@ export const NavbarMobileDrawer = () => {
       {NAVBAR_LINKS.map((link) => (
         <NavbarMobileLink 
           key={link.id} 
-          href={`#${link.id}`}
+          href={link.id}
           {...link} 
           isActive={activeSection === link.id}
           />

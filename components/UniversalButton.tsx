@@ -2,7 +2,6 @@
 import { Loader2 } from "lucide-react";
 import { ComponentProps, ReactNode } from "react";
 
-import { useIsMobile } from "@/hooks/useIsMobile";
 import { cn } from "@/lib/utils";
 
 interface UniversalButtonProps extends ComponentProps<"button"> {
@@ -22,10 +21,6 @@ export const UniversalButton = ({
   fullWidth = false,
   ...props
 }: UniversalButtonProps) => {
-  const mobile = useIsMobile();
-
-  const mobileClasses = "w-full px-4 py-3";
-  const desktopClasses = "cursor-pointer hidden sm:flex h-9 px-4 py-3";
 
   const variants = {
     primary: "bg-primary text-primary-foreground hover:bg-primary/90",
@@ -36,8 +31,8 @@ export const UniversalButton = ({
   const finalClasses = cn(
     "z-10 flex items-center justify-center gap-2 font-semibold rounded-md text-sm transition-colors",
     variants[variant],
-    mobile ? mobileClasses : desktopClasses,
-    fullWidth && !mobile ? "w-full" : "",
+    "w-full px-4 py-3 sm:w-auto sm:h-9 sm:cursor-pointer", 
+  fullWidth ? "w-full" : ""
   );
   return (
     <button
