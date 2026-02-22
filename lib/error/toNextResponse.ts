@@ -8,10 +8,13 @@ interface ErrorContext {
   sessionId?: string;
   clientIp?: string;
 }
+
+const FALLBACK_MESSAGE = "Coś poszło nie tak";
+
 export const toNextResponse = (err: unknown, context?: ErrorContext) => {
   reportError(err, "[Routing]", context);
 
-  let message = "Coś poszło nie tak";
+  let message = FALLBACK_MESSAGE;
   let status = 500;
   let code: string = "UNKNOWN";
 

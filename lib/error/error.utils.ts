@@ -8,16 +8,20 @@ interface CreateAppErrorOptions {
   registryKey?: keyof typeof ERROR_REGISTRY; // klucz do registry, jeśli chcesz ikonę + tekst
   userMessage?: string;                     // nadpisuje domyślny komunikat
   message?: string;                         // wewnętrzna wiadomość
-  meta?: Record<string, any>;               // dodatkowe info
+  meta?: Record<string, unknown>;               // dodatkowe info
+  cause?: unknown;
   log?: boolean;                             // czy logować, domyślnie true
 }
 
 export const createAppError = (options: CreateAppErrorOptions) => {
+  const registryCode = options.registryKey ? ERROR_REGISTRY[options.registryKey]?.code : undefined;
+
   const err = new AppError({
-    code: options.code || ERROR_REGISTRY[options.registryKey!]?.code || "UNKNOWN",
+    code: options.code || registryCode || "UNKNOWN",
     userMessage: options.userMessage,
     message: options.message,
     meta: options.meta,
+    cause: options.cause,
     registryKey: options.registryKey,
   });
 

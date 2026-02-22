@@ -47,5 +47,6 @@ export interface AppErrorOptions {
   code: ErrorCode;
   message?: string; // internal message
   userMessage?: string; // message dla klienta
-  meta?: Record<string, any>; // dodatkowe info
+  meta?: Record<string, unknown>; // dodatkowe info
+  cause?: unknown;
 }

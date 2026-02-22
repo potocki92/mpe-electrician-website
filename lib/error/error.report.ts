@@ -12,7 +12,7 @@ import { logError } from "./error.logger";
 export const reportError = (
   error: unknown,
   context?: string,
-  meta?: Record<string, any>
+  meta?: Record<string, unknown>
 ) => {
   if (error instanceof AppError) {
     logError(error, context, {

@@ -17,6 +17,11 @@ export const ERROR_REGISTRY: Record<ErrorCode, ErrorDescriptor> = {
     icon: ERROR_ICONS.DATABASE_ERROR,
     defaultUserMessage: "Błąd zapisu do bazy danych",
   },
+  "ANALYTICS_BAD_REQUEST": {
+    code: "ANALYTICS_BAD_REQUEST",
+    icon: ERROR_ICONS.ANALYTICS_BAD_REQUEST,
+    defaultUserMessage: "Niepoprawne dane dla analityki",
+  },
   "NOT_FOUND": {
     code: "NOT_FOUND",
     icon: ERROR_ICONS.NOT_FOUND,
@@ -97,4 +102,9 @@ export const ERROR_REGISTRY: Record<ErrorCode, ErrorDescriptor> = {
     icon: ERROR_ICONS.EXTERNAL_API_ERROR,
     defaultUserMessage: "Błąd zewnętrznej usługi",
   },
+  ANALYTICS_API_ERROR: {
+    code: "ANALYTICS_API_ERROR",
+    icon: ERROR_ICONS.ANALYTICS_API_ERROR,
+    defaultUserMessage: "Błąd API analityki"
+  }
 };

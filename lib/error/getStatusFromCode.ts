@@ -12,16 +12,36 @@ export const getStatusFromCode = (code: ErrorCode | string): number => {
 
     case "BAD_REQUEST":
     case "INVALID_INPUT":
+    case "VALIDATION_ERROR":
+    case "ANALYTICS_BAD_REQUEST":
       return 400;
+
+    case "AUTH_ERROR":
+      return 401;
+
+    case "PERMISSION_DENIED":
+      return 403;
 
     case "NOT_FOUND":
       return 404;
+    
+    case "TIMEOUT":
+      return 408;
+
+    case "CONFLICT":
+      return 409;
 
     case "ANALYTICS_ERROR":
+    case "ANALYTICS_API_ERROR":
     case "NETWORK":
     case "CONTACT_SUBMIT_ERROR":
     case "DATABASE_ERROR":
+    case "UPLOAD_ERROR":
+    case "EXTERNAL_API_ERROR":
       return 500;
+
+    case "NOT_IMPLEMENTED":
+      return 501;
 
     default:
       return 500;
