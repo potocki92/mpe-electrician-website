@@ -56,7 +56,11 @@ export const useNavbarActions = () => {
       const targetId = href.startsWith("#") ? href.substring(1) : href;
       const element = document.getElementById(targetId);
       if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
+        const navbar = document.getElementById("site-navbar");
+        const navbarHeight = navbar?.offsetHeight ?? 0;
+        const top = element.getBoundingClientRect().top + window.scrollY - navbarHeight - 8;
+
+        window.scrollTo({ top, behavior: "smooth" });
       }
     }
 

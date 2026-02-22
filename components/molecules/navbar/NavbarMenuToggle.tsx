@@ -11,6 +11,8 @@ export const NavbarMenuToggle = () => {
       onClick={toggleMobileMenu}
       className="md:hidden hover:bg-secondary rounded-lg transition-colors cursor-pointer p-1"
       aria-label="Toggle menu"
+      aria-expanded={isMobileMenuOpen}
+      aria-controls="mobile-nav-drawer"
     >
       {isMobileMenuOpen ? (
         <X className="w-6 h-6" />

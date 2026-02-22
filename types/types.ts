@@ -144,6 +144,7 @@ export interface NavbarLinkProps {
   variant?: NavigationVariants;
   className?: string;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
+  isActive?: boolean;
 }
 
 export interface ContactServiceSelectProps {

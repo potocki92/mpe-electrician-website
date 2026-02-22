@@ -1,5 +1,6 @@
 "use client";
 import { AnimatePresence, motion } from "motion/react";
+import { useEffect } from "react";
 
 import { NavbarLogo } from "@/components/atoms/navbar";
 import {
@@ -13,11 +14,46 @@ import { useNavbarActions } from "@/hooks/navbar/useNavbarActions";
 import { useIsMobile } from "@/hooks/useIsMobile";
 
 export const NavbarLayout = () => {
-  const { isScrolled, isMobileMenuOpen } = useNavbar();
+  const { isScrolled, isMobileMenuOpen, closeMobileMenu } = useNavbar();
   const { handleSmoothScroll } = useNavbarActions();
   const isMobile = useIsMobile();
+
+  useEffect(() => {
+    document.body.style.overflow = isMobileMenuOpen ? "hidden" : "";
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  },[isMobileMenuOpen]);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closeMobileMenu();
+      }
+    };
+
+    document.addEventListener("keydown", handleEscape);
+
+    const firstLink = document.querySelector<HTMLAnchorElement>(
+      "#mobile-nav-drawer a",
+    );
+    firstLink?.focus();
+
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+      const toggleButton = document.querySelector<HTMLButtonElement>(
+        'button[aria-controls="mobile-nav-drawer"]',
+      );
+      toggleButton?.focus();
+    }
+  },[isMobileMenuOpen, closeMobileMenu]);
+
   return (
     <nav
+      id="site-navbar"
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         isScrolled || isMobileMenuOpen
           ? "bg-background/80 backdrop-blur-md border-b border-border/40 shadow-sm"
@@ -35,14 +71,13 @@ export const NavbarLayout = () => {
           <NavbarDesktopList />
 
           <div className="flex items-center gap-4">
-            {!isMobile && (
               <motion.div
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
+                className="hidden md:block"
               >
                 <NavbarContactButton />
               </motion.div>
-            )}
             <NavbarMenuToggle />
           </div>
         </div>
@@ -51,15 +86,29 @@ export const NavbarLayout = () => {
       {/* Profesjonalny Drawer z animacją */}
       <AnimatePresence>
         {isMobile && isMobileMenuOpen && (
+          <>
           <motion.div
+            type="button"
+            aria-label="Zamknij menu"
+            onClick={closeMobileMenu}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-40 bg-black/40 md:hidden"
+          />
+          <motion.div
+            id="mobile-nav-drawer"
+            role="dialog"
+            aria-modal="true"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="overflow-hidden bg-background/95 backdrop-blur-xl border-b border-border/40"
+            className="relative z-50 overflow-hidden bg-background/95 background-blur-xl border-b border-border/40"
           >
             <NavbarMobileDrawer />
           </motion.div>
+          </>
         )}
       </AnimatePresence>
     </nav>

@@ -8,6 +8,7 @@ export const NavbarMobileLink = ({
   href,
   label,
   variant = "mobile",
+  isActive
 }: NavbarLinkProps) => {
   const { handleSmoothScroll } = useNavbarActions();
 
@@ -16,6 +17,7 @@ export const NavbarMobileLink = ({
       href={href}
       label={label}
       variant={variant}
+      isActive={isActive}
       onClick={handleSmoothScroll(href)}
     />
   );

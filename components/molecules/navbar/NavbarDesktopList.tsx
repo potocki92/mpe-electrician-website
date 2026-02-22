@@ -15,7 +15,7 @@ export const NavbarDesktopList = () => {
           key={link.id}
           href={`#${link.id}`}
           {...link}
-          onClick={handleSmoothScroll(link.id)}
+          onClick={handleSmoothScroll(`#${link.id}`)}
           isActive={activeSection === link.id} // To aktywuje pasek!
         />
       ))}

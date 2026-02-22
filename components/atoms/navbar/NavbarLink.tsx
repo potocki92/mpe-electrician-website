@@ -16,10 +16,14 @@ export const NavbarLink = ({
       ? "text-sm font-medium transition-colors relative py-2 px-1 group" 
       : "block w-full px-6 py-4 rounded-xl text-base font-medium transition-all active:scale-[0.98]";
 
-  const stateStyles = isActive 
-    ? "text-foreground" 
-    : "text-muted-foreground/80 hover:text-foreground";
-
+  const stateStyles = 
+    variant === "mobile"
+    ? isActive 
+      ? "text-foreground bg-secondary" 
+      : "text-muted-foreground/80 hover:text-foreground hover:bg-secondary/60"
+    : isActive
+      ? "text-foreground"
+      : "text-muted-foreground/80 hover:text-foreground";
   return (
     <a
       href={href}

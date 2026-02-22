@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Phone } from "lucide-react";
 
 import { UniversalButton } from "@/components/UniversalButton";
@@ -8,11 +8,13 @@ import { UniversalButton } from "@/components/UniversalButton";
 const PHONE_NUMBER = process.env.NEXT_PUBLIC_CONTACT_TELEPHONE_NUMBER || "";
 
 export const NavbarContactButton = () => {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <motion.a
       href={`tel:${PHONE_NUMBER}`}
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
+      initial={shouldReduceMotion ? false : { opacity: 0, x: 20 }}
+      animate={shouldReduceMotion ? undefined : { opacity: 1, x: 0 }}
       transition={{ delay: 0.5, type: "spring", stiffness: 260, damping: 20 }}
     >
       <UniversalButton
@@ -23,9 +25,12 @@ export const NavbarContactButton = () => {
         <div className="flex items-center gap-2 relative z-10">
           <motion.div
             // Ikona pulsuje co 4 sekundy, żeby przyciągnąć wzrok, ale nie irytować
-            animate={{
-              scale: [1, 1.2, 1],
-              rotate: [0, -10, 10, 0],
+            animate={
+              shouldReduceMotion 
+              ? undefined 
+              : {
+                scale: [1, 1.2, 1],
+                rotate: [0, -10, 10, 0],
             }}
             transition={{
               repeat: Infinity,
