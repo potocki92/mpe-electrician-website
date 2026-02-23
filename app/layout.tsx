@@ -23,7 +23,12 @@ export default function RootLayout({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Electrician",
+    "@id": "https://mpeinstalacje.pl/#electrician",
     name: "MPE Instalacje Elektryczne",
+    url: "https://mpeinstalacje.pl",
+    image: "https://mpeinstalacje.pl/images/brand.png",
+    telephone: process.env.NEXT_PUBLIC_CONTACT_TELEPHONE_NUMBER,
+    email: process.env.NEXT_PUBLIC_CONTACT_EMAIL,
     address: {
       "@type": "PostalAddress",
       addressLocality: "Bolesławiec",
@@ -32,6 +37,21 @@ export default function RootLayout({
     },
     geo: { "@type": "GeoCoordinates", latitude: 51.2628, longitude: 15.5649 },
     areaServed: ["Bolesławiec", "Jelenia Góra", "Dolny Śląsk"],
+    priceRange: "$$",
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+        ],
+        opens: "08:00",
+        closes: "18:00",
+      },
+    ],
     description:
       "Specjalizacja: instalacje elektryczne w domach i mieszkaniach.",
   };
