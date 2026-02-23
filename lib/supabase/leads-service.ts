@@ -1,10 +1,15 @@
 import { createClient } from "@/lib/supabase/client";
 import { Lead } from "@/types/domain";
 
+/**
+ * Serwis odczytowy dla zasobu leadów.
+ */
 export const leadsService = {
-
   /**
-   * Fetch full lead by ID
+   * Pobiera pełny rekord leada na podstawie identyfikatora.
+   *
+   * @param id - Identyfikator rekordu w tabeli `leads`.
+   * @returns Lead lub `null`, gdy rekord nie istnieje albo wystąpił błąd zapytania.
    */
   async getLeadById(id: string): Promise<Lead | null> {
     const supabase = createClient();

@@ -1,6 +1,14 @@
 import { createAdminClient } from "./admin";
-const RATE_LIMIT_MS = 5 * 60 * 1000; // 5 minut
 
+const RATE_LIMIT_MS = 5 * 60 * 1000;
+
+/**
+ * Sprawdza i aktualizuje limit wysyłki formularza dla podanej sesji.
+ *
+ * @param sessionId - Identyfikator sesji klienta (np. fingerprint/IP hash).
+ * @returns Obiekt z informacją, czy żądanie jest dozwolone.
+ *          Gdy limit nie wygasł zwraca dodatkowo `retryAfter` (w sekundach).
+ */
 export const checkFormRateLimit = async (sessionId: string) => {
   if (sessionId === "::1" || sessionId === "127.0.0.1") {
     return { allowed: true };
