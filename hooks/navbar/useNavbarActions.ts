@@ -3,9 +3,15 @@
 import { NAVBAR_SCROLL_OFFSET } from "./navbarScrollConfig";
 import { useNavbar } from "./useNavbar";
 
+/**
+ * Zwraca akcje nawigacyjne do linków sekcyjnych (smooth scroll + zamykanie menu).
+ */
 export const useNavbarActions = () => {
   const { closeMobileMenu } = useNavbar();
 
+  /**
+   * Przewija stronę do docelowego elementu po jego id.
+   */
   const scrollToTarget = (id: string) => {
     const element = document.getElementById(id);
     if (!element) return;
@@ -25,6 +31,9 @@ export const useNavbarActions = () => {
     history.replaceState(null, "", `#${id}`);
   };
 
+  /**
+   * Handler kliknięcia w link sekcyjny.
+   */
   const handleSmoothScroll =
     (href: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
       e.preventDefault();
@@ -39,5 +48,5 @@ export const useNavbarActions = () => {
       }, 200);
     };
 
-  return { handleSmoothScroll };
+  return { handleSmoothScroll, scrollToTarget };
 };

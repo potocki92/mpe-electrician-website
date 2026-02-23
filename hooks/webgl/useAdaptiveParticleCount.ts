@@ -3,15 +3,15 @@
 import { useEffect, useState } from "react";
 
 /**
- * Returns optimized particle count based on device capabilities.
+ * Dobiera liczbę cząsteczek do szerokości ekranu, aby zachować płynność animacji.
  *
- * - Handles SSR safely
+ * @param baseCount - Bazowa liczba cząsteczek dla desktopu.
+ * @returns Adaptacyjna liczba cząsteczek.
  */
 export const useAdaptiveParticleCount = (baseCount: number): number => {
   const [count, setCount] = useState(baseCount);
 
   useEffect(() => {
-    // Nie działa w SSR, tylko w przeglądarce
     const updateCount = () => {
       const width = window.innerWidth;
 

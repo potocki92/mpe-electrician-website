@@ -2,6 +2,16 @@
 
 import { useEffect, useRef } from "react";
 
+/**
+ * Uruchamia pętlę renderującą cząsteczki w WebGL.
+ *
+ * @param gl - Kontekst WebGL2.
+ * @param program - Aktywny program shaderów.
+ * @param count - Liczba renderowanych punktów.
+ * @param color - Kolor cząsteczek w przestrzeni RGB (0..1).
+ * @param speed - Prędkość animacji.
+ * @param mouse - Pozycja myszy w układzie NDC.
+ */
 export const useParticlesRenderer = (
   gl: WebGL2RenderingContext | null,
   program: WebGLProgram | null,
@@ -17,23 +27,19 @@ export const useParticlesRenderer = (
 
     gl.useProgram(program);
 
-    // przygotowanie pozycji cząstek
     const positions = new Float32Array(count * 2);
     for (let i = 0; i < count * 2; i++) {
       positions[i] = Math.random() * 2 - 1;
     }
 
-    // tworzenie bufferu
     const buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
 
-    // atrybuty
     const posLoc = gl.getAttribLocation(program, "position");
     gl.enableVertexAttribArray(posLoc);
     gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 
-    // uniformy (cache)
     const uColor = gl.getUniformLocation(program, "u_color");
     const uSpeed = gl.getUniformLocation(program, "u_speed");
     const uTime = gl.getUniformLocation(program, "u_time");
@@ -42,7 +48,7 @@ export const useParticlesRenderer = (
     if (uColor) gl.uniform3fv(uColor, color);
     if (uSpeed) gl.uniform1f(uSpeed, speed);
 
-    let start = performance.now();
+    const start = performance.now();
 
     const render = () => {
       const time = (performance.now() - start) * 0.001;
@@ -61,6 +67,7 @@ export const useParticlesRenderer = (
 
     return () => {
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+      if (buffer) gl.deleteBuffer(buffer);
     };
   }, [gl, program, count, color, speed, mouse.x, mouse.y]);
 };

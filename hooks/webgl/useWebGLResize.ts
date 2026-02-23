@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, RefObject } from "react";
+import { RefObject, useEffect } from "react";
 
 /**
- * Handles canvas resizing with DPR scaling.
+ * Aktualizuje rozmiar canvasa i viewport WebGL zgodnie z rozmiarem okna i DPR.
  */
 export const useWebGLResize = (
   canvasRef: RefObject<HTMLCanvasElement | null>,
-  gl: WebGL2RenderingContext | null
+  gl: WebGL2RenderingContext | null,
 ) => {
   useEffect(() => {
     const canvas = canvasRef.current;

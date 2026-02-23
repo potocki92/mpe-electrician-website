@@ -1,8 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+
 import { NAVBAR_SCROLL_OFFSET } from "./navbarScrollConfig";
 
+/**
+ * Po montażu komponentu przewija stronę do elementu wskazanego w hash URL,
+ * uwzględniając wysokość nawigacji.
+ */
 export const useHashScroll = () => {
   useEffect(() => {
     const hash = window.location.hash;

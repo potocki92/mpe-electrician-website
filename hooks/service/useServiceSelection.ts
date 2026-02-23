@@ -1,7 +1,8 @@
 "use client";
 
 import { useServiceContext } from "@/context/ServiceContext";
-import { ServiceType, Service } from "@/types/types";
+import { Service, ServiceType } from "@/types/types";
+
 import { useServices } from "./useServices";
 
 /**

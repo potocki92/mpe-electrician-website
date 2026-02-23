@@ -2,7 +2,13 @@
 
 import { useEffect, useState } from "react";
 
-export const useActiveSection = (sectionIds: string[]) => {
+/**
+ * Śledzi aktywną sekcję strony na podstawie przecięcia z viewportem.
+ *
+ * @param sectionIds - Lista identyfikatorów sekcji obserwowanych przez `IntersectionObserver`.
+ * @returns Id aktualnie aktywnej sekcji.
+ */
+export const useActiveSection = (sectionIds: string[]): string => {
   const [activeSection, setActiveSection] = useState(sectionIds[0] ?? "");
 
   useEffect(() => {
@@ -27,7 +33,7 @@ export const useActiveSection = (sectionIds: string[]) => {
           root: null,
           rootMargin: `-${navbarHeight}px 0px 0px 0px`,
           threshold: 0.5,
-        }
+        },
       );
 
       observer.observe(element);
