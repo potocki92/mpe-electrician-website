@@ -16,6 +16,7 @@ type ErrorPageProps = {
   code?: 404 | 500;
   redirectTo?: string;
   redirectDelay?: number; // seconds
+  onRetry?: () => void;
 };
 
 const COPY: Record<404 | 500, Message[]> = {
@@ -54,6 +55,7 @@ export const ErrorPage = ({
   code = 404,
   redirectTo = "/",
   redirectDelay = 10,
+  onRetry,
 }: ErrorPageProps) => {
   const messages = COPY[code];
   const [index, setIndex] = useState(0);
@@ -125,11 +127,11 @@ export const ErrorPage = ({
               </Link>
 
               <button
-                onClick={() => window.history.back()}
+                onClick={() => (code === 500 && onRetry ? onRetry() : window.history.back())}
                 className="inline-flex items-center justify-center gap-2 rounded-lg border border-border px-5 py-2.5 text-sm font-medium hover:bg-muted"
               >
                 <ArrowLeft className="h-4 w-4" />
-                Cofnij
+                {code === 500 && onRetry ? "Spróbuj ponownie" : "Cofnij"}
               </button>
             </div>
 
