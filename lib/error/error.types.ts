@@ -1,3 +1,10 @@
+/**
+ * Lista domenowych kodów błędów używanych w całej aplikacji.
+ *
+ * Zasada: każdy nowy kod dodany tutaj powinien być również
+ * odzwierciedlony w `ERROR_ICONS`, `ERROR_REGISTRY` oraz
+ * (jeśli dotyczy warstwy HTTP) w `getStatusFromCode`.
+ */
 export type ErrorCode =
   | "INVALID_INPUT"
   | "DATABASE_ERROR"
@@ -20,6 +27,9 @@ export type ErrorCode =
   | "EXTERNAL_API_ERROR"
   | "ANALYTICS_API_ERROR";
 
+/**
+ * Mapowanie kodów błędów na ikony używane w logach i komunikatach diagnostycznych.
+ */
 export const ERROR_ICONS: Record<ErrorCode, string> = {
   INVALID_INPUT: "⚠️",
   DATABASE_ERROR: "🗄️",
@@ -43,10 +53,18 @@ export const ERROR_ICONS: Record<ErrorCode, string> = {
   ANALYTICS_API_ERROR: "📊",
 };
 
+/**
+ * Opcje inicjalizacji obiektu `AppError`.
+ */
 export interface AppErrorOptions {
+  /** Domenowy kod błędu (wymagany). */
   code: ErrorCode;
-  message?: string; // internal message
-  userMessage?: string; // message dla klienta
-  meta?: Record<string, unknown>; // dodatkowe info
+  /** Techniczny komunikat wewnętrzny (dla deweloperów/logów). */
+  message?: string;
+  /** Komunikat bezpieczny do prezentacji użytkownikowi końcowemu. */
+  userMessage?: string;
+  /** Dodatkowe metadane diagnostyczne. */
+  meta?: Record<string, unknown>;
+  /** Oryginalna przyczyna błędu (błąd zewnętrzny, wyjątek itp.). */
   cause?: unknown;
 }

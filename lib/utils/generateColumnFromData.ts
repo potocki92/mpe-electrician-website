@@ -2,45 +2,45 @@ import { BaseDataRow } from "@/components/atoms/data-display/types";
 import { DataColumn } from "@/components/molecules/data-display/types";
 
 /**
- * Recursively flattens nested objects into dot-notation keys.
+ * Rekurencyjnie spłaszcza zagnieżdżony obiekt do kluczy w notacji kropkowej.
+ *
+ * Przykład:
+ * `{ user: { name: "Jan" } }` -> `{ "user.name": "Jan" }`
+ *
+ * @param obj Obiekt wejściowy do spłaszczenia.
+ * @param prefix Prefiks klucza używany rekurencyjnie.
+ * @returns Obiekt płaski z kluczami w notacji dot-notation.
  */
 const flattenObject = (
   obj: Record<string, unknown>,
-  prefix = ""
+  prefix = "",
 ): Record<string, unknown> => {
   return Object.entries(obj).reduce((acc, [key, value]) => {
     const newKey = prefix ? `${prefix}.${key}` : key;
 
-    if (
-      typeof value === "object" &&
-      value !== null &&
-      !Array.isArray(value)
-    ) {
-      Object.assign(
-        acc,
-        flattenObject(value as Record<string, unknown>, newKey)
-      );
+    if (typeof value === "object" && value !== null && !Array.isArray(value)) {
+      Object.assign(acc, flattenObject(value as Record<string, unknown>, newKey));
     } else {
       acc[newKey] = value;
     }
 
     return acc;
   }, {} as Record<string, unknown>);
-}
+};
 
 /**
- * Generates column definitions from a sample row object.
+ * Generuje definicje kolumn tabeli na podstawie przykładowego rekordu danych.
  *
- * Automatically infers column keys based on object structure.
- * Supports nested objects via dot-notation flattening.
+ * Funkcja:
+ * - spłaszcza obiekt wejściowy,
+ * - pomija pole `id`,
+ * - tworzy nagłówek przez `toUpperCase()` klucza.
  *
- * @template T Row object type
- * @param sample - Example row used to infer structure
- * @returns Array of column definitions
+ * @template T Typ rekordu wejściowego.
+ * @param sample Przykładowy rekord używany do inferencji struktury.
+ * @returns Tablica definicji kolumn (`DataColumn<T>[]`).
  */
-export const generateColumnsFromData = <T extends BaseDataRow>(
-  sample: T
-): DataColumn<T>[] => {
+export const generateColumnsFromData = <T extends BaseDataRow>(sample: T): DataColumn<T>[] => {
   const flat = flattenObject(sample);
 
   return Object.keys(flat)
@@ -49,4 +49,4 @@ export const generateColumnsFromData = <T extends BaseDataRow>(
       key: key as keyof T,
       header: key.toUpperCase(),
     }));
-}
+};
