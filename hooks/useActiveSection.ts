@@ -1,5 +1,6 @@
+"use client";
+
 import { useEffect, useState } from "react";
-import { NAVBAR_ACTIVE_SECTION_OFFSET } from "@/hooks/navbar/navbarScrollConfig";
 
 export const useActiveSection = (sectionIds: string[]) => {
   const [activeSection, setActiveSection] = useState(sectionIds[0] ?? "");
@@ -7,37 +8,34 @@ export const useActiveSection = (sectionIds: string[]) => {
   useEffect(() => {
     if (!sectionIds.length) return;
 
-    const handleScroll = () => {
-      const navbar = document.getElementById("site-navbar");
-      const navbarHeight = navbar?.offsetHeight ?? 0;
+    const navbar = document.getElementById("site-navbar");
+    const navbarHeight = navbar?.offsetHeight ?? 0;
 
-      const triggerPoint =
-        navbarHeight + NAVBAR_ACTIVE_SECTION_OFFSET;
+    const observers: IntersectionObserver[] = [];
 
-      let current = sectionIds[0];
+    sectionIds.forEach((id) => {
+      const element = document.getElementById(id);
+      if (!element) return;
 
-      for (const id of sectionIds) {
-        const section = document.getElementById(id);
-        if (!section) continue;
-
-        const rect = section.getBoundingClientRect();
-
-        if (rect.top <= triggerPoint) {
-          current = id;
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            setActiveSection(id);
+          }
+        },
+        {
+          root: null,
+          rootMargin: `-${navbarHeight}px 0px 0px 0px`,
+          threshold: 0.5,
         }
-      }
+      );
 
-      setActiveSection(current);
-    };
-
-    handleScroll();
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleScroll);
+      observer.observe(element);
+      observers.push(observer);
+    });
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
+      observers.forEach((observer) => observer.disconnect());
     };
   }, [sectionIds]);
 

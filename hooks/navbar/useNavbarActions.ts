@@ -1,31 +1,22 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { NAVBAR_SCROLL_OFFSET } from "./navbarScrollConfig";
 import { useNavbar } from "./useNavbar";
 
 export const useNavbarActions = () => {
   const { closeMobileMenu } = useNavbar();
+  const router = useRouter();
 
-  const scrollToTarget = (href: string) => {
-    if (href === "/" || href === "#") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-
-    const targetId = href.startsWith("#") ? href.substring(1) : href;
-    const element = document.getElementById(targetId);
-
-    if (!element) {
-      if (href.startsWith("#")) {
-        window.location.href = `/${href}`;
-      }
-      return;
-    }
+  const scrollToTarget = (id: string) => {
+    const element = document.getElementById(id);
+    if (!element) return;
 
     const navbar = document.getElementById("site-navbar");
     const navbarHeight = navbar?.offsetHeight ?? 0;
 
-    const targetPosition = element.offsetTop - navbarHeight - NAVBAR_SCROLL_OFFSET;
+    const targetPosition =
+      element.offsetTop - navbarHeight - NAVBAR_SCROLL_OFFSET;
 
     window.scrollTo({
       top: targetPosition,
@@ -33,14 +24,20 @@ export const useNavbarActions = () => {
     });
   };
 
-  const handleSmoothScroll = (href: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    closeMobileMenu();
+  const handleSmoothScroll =
+    (href: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+      e.preventDefault();
 
-    window.requestAnimationFrame(() => {
-      scrollToTarget(href);
-    });
-  };
+      closeMobileMenu();
+
+      const id = href.replace("#", "");
+
+      router.push(`/#${id}`, { scroll: false });
+
+      requestAnimationFrame(() => {
+        scrollToTarget(id);
+      });
+    };
 
   return { handleSmoothScroll };
 };

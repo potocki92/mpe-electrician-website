@@ -11,11 +11,13 @@ import {
 } from "@/components/molecules/navbar";
 import { useNavbar } from "@/hooks/navbar/useNavbar";
 import { useNavbarActions } from "@/hooks/navbar/useNavbarActions";
+import { useHashScroll } from "@/hooks/navbar/useHashScroll";
 import { useHasMounted } from "@/hooks/useHasMounted";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { cn } from "@/lib/utils";
 
 export const NavbarLayout = () => {
+  useHashScroll();
   const hasMounted = useHasMounted();
   const { isMobileMenuOpen, closeMobileMenu } = useNavbar();
   const { handleSmoothScroll } = useNavbarActions();
