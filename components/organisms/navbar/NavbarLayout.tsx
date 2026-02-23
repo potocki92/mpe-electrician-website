@@ -11,13 +11,11 @@ import {
 } from "@/components/molecules/navbar";
 import { useNavbar } from "@/hooks/navbar/useNavbar";
 import { useNavbarActions } from "@/hooks/navbar/useNavbarActions";
-import { useScrollPosition } from "@/hooks/scroll/useScrollPosition";
 import { useHasMounted } from "@/hooks/useHasMounted";
 import { useIsMobile } from "@/hooks/useIsMobile";
 
 export const NavbarLayout = () => {
   const hasMounted = useHasMounted();
-  const isScrolled = useScrollPosition();
   const { isMobileMenuOpen, closeMobileMenu } = useNavbar();
   const { handleSmoothScroll } = useNavbarActions();
   const isMobile = useIsMobile();
@@ -58,23 +56,10 @@ export const NavbarLayout = () => {
   return (
     <nav
       id="site-navbar"
-      className="fixed top-0 left-0 right-0 z-50 transition-all duration-500"
+      className="fixed top-0 left-0 right-0 z-[60] border-b border-border/50 bg-background shadow-sm"
     >
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 -z-10 transition-all duration-500 ${
-          isScrolled
-            ? "bg-background/70 backdrop-blur-md border-b border-border/40 shadow-sm"
-            : "bg-transparent"
-        }`}
-      />
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div
-          className={`flex items-center justify-between h-20 transition-[padding] duration-500 ${
-            isScrolled ? "py-2" : "py-4"
-          }`}
-        >
+        <div className="flex items-center justify-between h-20">
           <NavbarLogo onClick={handleSmoothScroll("/")} />
 
           <NavbarDesktopList />
@@ -92,7 +77,6 @@ export const NavbarLayout = () => {
         </div>
       </div>
 
-      {/* Profesjonalny Drawer z animacją */}
       <AnimatePresence>
         {hasMounted && isMobile && isMobileMenuOpen && (
           <>
@@ -103,7 +87,7 @@ export const NavbarLayout = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-black/45 backdrop-blur-md md:hidden"
+              className="fixed inset-0 top-20 z-40 bg-black/45 backdrop-blur-md md:hidden"
             />
             <motion.div
               id="mobile-nav-drawer"
@@ -113,7 +97,7 @@ export const NavbarLayout = () => {
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="relative z-50 overflow-hidden bg-background/95 border-b border-border/50 shadow-xl md:hidden"
+              className="relative z-50 overflow-hidden border-b border-border/50 bg-background shadow-xl md:hidden"
             >
               <NavbarMobileDrawer />
             </motion.div>

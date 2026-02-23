@@ -1,0 +1,3 @@
+export const NAVBAR_SCROLL_OFFSET = 2;
+export const NAVBAR_ACTIVE_SECTION_OFFSET = 2;
+export const MOBILE_MENU_CLOSE_DELAY_MS = 320;

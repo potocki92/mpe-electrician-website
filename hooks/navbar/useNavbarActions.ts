@@ -1,8 +1,7 @@
 "use client";
 
+import { MOBILE_MENU_CLOSE_DELAY_MS, NAVBAR_SCROLL_OFFSET } from "./navbarScrollConfig";
 import { useNavbar } from "./useNavbar";
-
-const SCROLL_OFFSET = 8;
 
 export const useNavbarActions = () => {
   const { closeMobileMenu } = useNavbar();
@@ -21,7 +20,7 @@ export const useNavbarActions = () => {
     const navbar = document.getElementById("site-navbar");
     const navbarHeight = navbar?.offsetHeight ?? 0;
     const elementPosition = element.getBoundingClientRect().top;
-    const offsetPosition = elementPosition + window.scrollY - navbarHeight - SCROLL_OFFSET;
+    const offsetPosition = elementPosition + window.scrollY - navbarHeight - NAVBAR_SCROLL_OFFSET;
 
     window.scrollTo({
       top: offsetPosition,
@@ -33,13 +32,11 @@ export const useNavbarActions = () => {
     e.preventDefault();
     closeMobileMenu();
 
-    // Na mobile body ma zablokowany scroll, dopóki drawer jest otwarty.
-    // Scroll uruchamiamy po zamknięciu menu, żeby nie gubić nawigacji do sekcji.
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        scrollToTarget(href);
-      });
-    });
+    // Na mobile body ma zablokowany scroll podczas zamykania drawera.
+    // Czekamy aż animacja się zakończy i dopiero wtedy przewijamy.
+    window.setTimeout(() => {
+      scrollToTarget(href);
+    }, MOBILE_MENU_CLOSE_DELAY_MS);
   };
 
   return { handleSmoothScroll };
