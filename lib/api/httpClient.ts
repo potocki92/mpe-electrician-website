@@ -1,9 +1,14 @@
-// lib/api/httpClient.ts
 import { ApiResponse } from "./types";
 
 type JsonObject = Record<string, unknown>;
 type HttpClientOptions = Omit<RequestInit, "body"> & { body?: unknown };
 
+/**
+ * Rekurencyjnie sprawdza, czy payload zawiera wartości binarne (`File` / `Blob`).
+ *
+ * @param value Wartość do analizy.
+ * @returns `true`, jeżeli gdziekolwiek w strukturze istnieje plik/binary blob.
+ */
 const hasBinaryValue = (value: unknown): boolean => {
   if (value instanceof File || value instanceof Blob) return true;
 
@@ -18,6 +23,15 @@ const hasBinaryValue = (value: unknown): boolean => {
   return false;
 };
 
+/**
+ * Buduje `FormData` z payloadu obiektowego.
+ *
+ * Pola binarne są dodawane bezpośrednio, a pozostałe dane trafiają
+ * do pola `payload` jako JSON.
+ *
+ * @param payload Obiekt wejściowy z danymi żądania.
+ * @returns Gotowe `FormData` do wysyłki multipart.
+ */
 const toFormData = (payload: JsonObject): FormData => {
   const formData = new FormData();
   const jsonPayload: JsonObject = {};
@@ -42,6 +56,21 @@ const toFormData = (payload: JsonObject): FormData => {
   return formData;
 };
 
+/**
+ * Uniwersalny klient HTTP zwracający odpowiedź w formacie `ApiResponse<T>`.
+ *
+ * Obsługuje automatycznie:
+ * - serializację JSON,
+ * - przełączenie na `FormData` przy wykryciu danych binarnych,
+ * - timeout przez `AbortController`,
+ * - normalizację błędów HTTP i wyjątków runtime.
+ *
+ * @template T Typ danych zwracanych przy sukcesie.
+ * @param url Adres endpointu.
+ * @param options Opcje `fetch` (bezpośrednio mapowane do `RequestInit`, z `body?: unknown`).
+ * @param timeout Maksymalny czas oczekiwania na odpowiedź w milisekundach.
+ * @returns `ApiResponse<T>` z danymi albo błędem.
+ */
 export const httpClient = async <T>(
   url: string,
   options: HttpClientOptions = {},

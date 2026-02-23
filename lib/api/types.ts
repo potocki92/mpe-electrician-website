@@ -1,33 +1,51 @@
 /**
- * Central registry of all API endpoints with their request/response types
+ * Centralny rejestr kontraktów API.
+ *
+ * Każdy namespace definiuje:
+ * - `Request` — kształt payloadu wysyłanego do endpointu,
+ * - `Response` — kształt danych zwracanych przez endpoint,
+ * - `endpoint` — ścieżkę HTTP używaną przez klienta.
  */
 
 import { ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
 
 import { TrackEventWithGeo } from "../analytics/core/types";
 
-// Generic API response
+/**
+ * Ujednolicony format odpowiedzi używany przez klienta API.
+ *
+ * @template T Typ danych zwracanych w gałęzi sukcesu.
+ */
 export type ApiResponse<T> =
   | { success: true; data: T }
   | { success: false; error: string };
 
-// ---------------- Contact API ----------------
+/** Kontrakt endpointu formularza kontaktowego. */
 export namespace ContactAPI {
+  /** Payload wysyłany do `/api/contact`. */
   export type Request = ContactFormValues;
+  /** Odpowiedź z nowo utworzonym leadem. */
   export type Response = { lead: { id: string } };
+  /** Ścieżka endpointu API. */
   export const endpoint = "/api/contact";
 }
 
-// ---------------- Notification API ----------------
+/** Kontrakt endpointu powiadomień o nowym leadzie. */
 export namespace NotificationAPI {
+  /** Payload wysyłany do `/api/notifications/send`. */
   export type Request = { leadId: string; serviceNames: string[] };
+  /** Brak payloadu w odpowiedzi. */
   export type Response = null;
+  /** Ścieżka endpointu API. */
   export const endpoint = "/api/notifications/send";
 }
 
-// ---------------- Analytics API ----------------
+/** Kontrakt endpointu śledzenia zdarzeń analitycznych. */
 export namespace AnalyticsAPI {
+  /** Lista zdarzeń do zapisania po stronie backendu. */
   export type Request = TrackEventWithGeo[];
+  /** Brak payloadu w odpowiedzi. */
   export type Response = null;
+  /** Ścieżka endpointu API. */
   export const endpoint = "/api/analytics";
 }
