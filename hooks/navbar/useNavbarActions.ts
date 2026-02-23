@@ -13,6 +13,14 @@ export const useNavbarActions = () => {
    * Przewija stronę do docelowego elementu po jego id.
    */
   const scrollToTarget = (id: string) => {
+    if (id === "/" || id === "") {
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+      history.replaceState(null, "", "/");
+      return;
+    }
     const element = document.getElementById(id);
     if (!element) return;
 

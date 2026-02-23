@@ -18,7 +18,7 @@ export const useHashScroll = () => {
     if (!element) return;
 
     const navbar = document.getElementById("site-navbar");
-    const navbarHeight = navbar?.offsetHeight ?? 0;
+    const navbarHeight = 80;
 
     const position =
       element.offsetTop - navbarHeight - NAVBAR_SCROLL_OFFSET;
