@@ -1,6 +1,6 @@
 "use client";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { NavbarLogo } from "@/components/atoms/navbar";
 import {
@@ -13,12 +13,27 @@ import { useNavbar } from "@/hooks/navbar/useNavbar";
 import { useNavbarActions } from "@/hooks/navbar/useNavbarActions";
 import { useHasMounted } from "@/hooks/useHasMounted";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { cn } from "@/lib/utils";
 
 export const NavbarLayout = () => {
   const hasMounted = useHasMounted();
   const { isMobileMenuOpen, closeMobileMenu } = useNavbar();
   const { handleSmoothScroll } = useNavbarActions();
   const isMobile = useIsMobile();
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 10);
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = isMobileMenuOpen ? "hidden" : "";
@@ -56,7 +71,12 @@ export const NavbarLayout = () => {
   return (
     <nav
       id="site-navbar"
-      className="fixed top-0 left-0 right-0 z-[60] border-b border-border/50 bg-background shadow-sm"
+      className={cn(
+        "fixed top-0 left-0 right-0 z-[60] transition-all duration-300",
+        isScrolled || isMobileMenuOpen
+          ? "border-b border-border/50 bg-background/95 shadow-sm backdrop-blur"
+          : "border-b border-transparent bg-transparent shadow-none",
+      )}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">

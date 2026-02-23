@@ -10,7 +10,6 @@ export const NavbarLink = ({
   onClick,
   isActive,
 }: NavbarLinkProps & { isActive?: boolean }) => {
-  
   const baseStyles =
     variant === "desktop"
       ? "text-sm font-medium transition-colors relative py-2 px-1 group"
@@ -31,14 +30,15 @@ export const NavbarLink = ({
       className={cn(baseStyles, stateStyles, className)}
     >
       {label}
-      
-      <span
-        className={cn(
-          "absolute left-0 h-0.5 bg-primary transition-all duration-300 ease-out",
-          variant === "desktop" ? "bottom-0" : "bottom-2",
-          isActive ? "w-full" : "w-0 group-hover:w-full",
-        )}
-      />
+
+      {variant === "desktop" && (
+        <span
+          className={cn(
+            "absolute left-0 bottom-0 h-0.5 bg-primary transition-all duration-300 ease-out",
+            isActive ? "w-full" : "w-0 group-hover:w-full",
+          )}
+        />
+      )}
     </a>
   );
 };
