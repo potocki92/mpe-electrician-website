@@ -24,16 +24,16 @@ export const useNavbarActions = () => {
 
     const navbar = document.getElementById("site-navbar");
     const navbarHeight = navbar?.offsetHeight ?? 0;
-    const elementPosition = element.getBoundingClientRect().top;
-    const offsetPosition = elementPosition + window.scrollY - navbarHeight - NAVBAR_SCROLL_OFFSET;
+
+    const targetPosition = element.offsetTop - navbarHeight - NAVBAR_SCROLL_OFFSET;
 
     window.scrollTo({
-      top: offsetPosition,
+      top: targetPosition,
       behavior: "smooth",
     });
   };
 
-  const handleSmoothScroll = (href: string) => (e: React.MouseEvent) => {
+  const handleSmoothScroll = (href: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     closeMobileMenu();
 

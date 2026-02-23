@@ -97,7 +97,7 @@ export const NavbarLayout = () => {
       className={cn(
         "fixed top-0 left-0 right-0 z-[60] transition-all duration-300",
         isMobile || isScrolled || isMobileMenuOpen
-          ? "border-b border-border/50 bg-background/95 shadow-sm backdrop-blur"
+          ? "border-b border-border/50 bg-background/95 shadow-sm"
           : "border-b border-transparent bg-transparent shadow-none",
       )}
     >
@@ -123,14 +123,14 @@ export const NavbarLayout = () => {
       <AnimatePresence>
         {hasMounted && isMobile && isMobileMenuOpen && (
           <>
-            <motion.button
+            <motion.div
               type="button"
               aria-label="Zamknij menu"
               onClick={closeMobileMenu}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-black/55 backdrop-blur-sm md:hidden"
+              className="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm md:hidden"
             />
             <motion.div
               ref={drawerRef}
