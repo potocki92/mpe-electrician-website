@@ -11,12 +11,14 @@ import {
 } from "@/components/molecules/navbar";
 import { useNavbar } from "@/hooks/navbar/useNavbar";
 import { useNavbarActions } from "@/hooks/navbar/useNavbarActions";
+import { useScrollPosition } from "@/hooks/scroll/useScrollPosition";
 import { useHasMounted } from "@/hooks/useHasMounted";
 import { useIsMobile } from "@/hooks/useIsMobile";
 
 export const NavbarLayout = () => {
   const hasMounted = useHasMounted();
-  const { isScrolled, isMobileMenuOpen, closeMobileMenu } = useNavbar();
+  const isScrolled = useScrollPosition();
+  const { isMobileMenuOpen, closeMobileMenu } = useNavbar();
   const { handleSmoothScroll } = useNavbarActions();
   const isMobile = useIsMobile();
 
