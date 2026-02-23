@@ -1,8 +1,14 @@
-"use client"
+"use client";
+
 export const ErrorPageSkeleton = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center px-6">
-      <div className="w-full max-w-xl rounded-xl border border-border bg-card p-10 space-y-6 animate-pulse">
+    <div
+      className="min-h-screen flex items-center justify-center px-6"
+      aria-busy="true"
+      aria-live="polite"
+      aria-label="Ładowanie widoku błędu"
+    >
+      <div className="w-full max-w-xl rounded-xl border border-border bg-card p-10 space-y-6 motion-safe:animate-pulse">
         <div className="mx-auto h-16 w-16 rounded-full bg-muted" />
         <div className="space-y-3 text-center">
           <div className="h-6 w-40 bg-muted rounded mx-auto" />
