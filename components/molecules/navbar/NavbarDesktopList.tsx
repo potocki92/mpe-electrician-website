@@ -43,7 +43,6 @@ export const NavbarDesktopList = () => {
             href={`#${link.id}`}
             {...link}
             onClick={handleSmoothScroll(`#${link.id}`)}
-            isActive={activeSection === link.id}
           />
         </div>
       ))}
