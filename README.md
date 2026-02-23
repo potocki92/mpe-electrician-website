@@ -70,6 +70,26 @@ Aplikacja została zbudowana w oparciu o najnowsze standardy i narzędzia w ekos
 
 ---
 
+## 🖼️ Obrazki w Next.js — rekomendacja dla tego projektu
+
+**Krótko: dla tej strony polecam korzystać z natywnej optymalizacji Next.js (`next/image`).**
+
+Dlaczego właśnie tutaj:
+* to projekt marketingowy, gdzie duże sekcje graficzne mocno wpływają na LCP i UX,
+* większość grafik jest lokalna (`/public/images`), więc Next dobrze obsłuży responsywne warianty,
+* przy deployu na Vercel optymalizacja obrazów działa stabilnie i zwykle daje realny zysk wydajności.
+
+Co zostało ustawione:
+* wyłączono tryb `unoptimized`,
+* zostawiono optymalizację Next domyślnie aktywną,
+* dodano nowoczesne formaty (`AVIF`, `WebP`) i cache TTL (`minimumCacheTTL`).
+
+Kiedy wrócić do `unoptimized: true`:
+* jeśli przeniesiesz projekt na hosting bez wsparcia Image Optimization API,
+* jeśli pojawią się problemy z endpointem `/_next/image` na docelowym środowisku.
+
+---
+
 ## 📦 Instalacja i Uruchomienie
 
 Aby uruchomić projekt lokalnie, wykonaj poniższe kroki:
