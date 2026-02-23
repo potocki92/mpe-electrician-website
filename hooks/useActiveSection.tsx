@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+import { NAVBAR_ACTIVE_SECTION_OFFSET } from "@/hooks/navbar/navbarScrollConfig";
+
 export const useActiveSection = (sectionIds: string[]) => {
   const [activeSection, setActiveSection] = useState(sectionIds[0] ?? "");
 
@@ -9,7 +11,7 @@ export const useActiveSection = (sectionIds: string[]) => {
     const resolveActiveSection = () => {
       const navbar = document.getElementById("site-navbar");
       const navbarHeight = navbar?.offsetHeight ?? 0;
-      const scrollPosition = window.scrollY + navbarHeight + 24;
+      const scrollPosition = window.scrollY + navbarHeight + NAVBAR_ACTIVE_SECTION_OFFSET;
 
       const currentSection = [...sectionIds]
         .reverse()
