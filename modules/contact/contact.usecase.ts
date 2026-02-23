@@ -10,6 +10,20 @@ import { mapContactToLeadInsert } from "./contact.mapper";
 
 export type ContactUseCaseInput = ContactFormValues & { sessionId: string };
 
+/**
+ * Obsługuje pełny scenariusz wysyłki formularza kontaktowego.
+ *
+ * Zakres:
+ * - ochrona przed duplikacją po `sessionId`,
+ * - kontrola limitu zgłoszeń,
+ * - opcjonalny upload załącznika,
+ * - zapis leada,
+ * - asynchroniczne wysłanie eventu analitycznego.
+ *
+ * @param payload - Zwalidowane dane formularza wraz z kontekstem sesji.
+ * @returns Zapisany rekord leada.
+ * @throws AppError Gdy wystąpi błąd konfliktu, limitu lub operacji bazodanowych.
+ */
 export async function handleContactForm(payload: ContactUseCaseInput) {
   const { sessionId, attachments, ...formData } = payload;
 
@@ -19,10 +33,10 @@ export async function handleContactForm(payload: ContactUseCaseInput) {
     throw createAppError({
       registryKey: "CONFLICT",
       userMessage: "Formularz został już wcześniej wysłany",
-      meta: { sessionId }
-    })
+      meta: { sessionId },
+    });
   }
-  
+
   const rateLimit = await checkFormRateLimit(sessionId);
 
   if (!rateLimit.allowed) {
@@ -32,12 +46,10 @@ export async function handleContactForm(payload: ContactUseCaseInput) {
     });
   }
 
-  // 2️⃣ Upload załączników
   let attachmentUrl: string | null = null;
   if (attachments && attachments instanceof File) {
     try {
       attachmentUrl = await leadsServiceAdmin.uploadAttachment(attachments);
-      
     } catch (err: any) {
       throw createAppError({
         registryKey: "DATABASE_ERROR",
@@ -48,7 +60,6 @@ export async function handleContactForm(payload: ContactUseCaseInput) {
     }
   }
 
-  // 3️⃣ Insert lead do bazy
   let savedLead;
   try {
     const leadInsert = mapContactToLeadInsert({
@@ -66,13 +77,12 @@ export async function handleContactForm(payload: ContactUseCaseInput) {
     });
   }
 
-
   waitUntil(
     Promise.allSettled([
-      trackServerEvent("CONTACT_FORM_SENT", { sessionId }).catch((err) => 
-        console.error("[Contact UseCase] Błąd analityki:", err)
-      )
-    ])
+      trackServerEvent("CONTACT_FORM_SENT", { sessionId }).catch((err) =>
+        console.error("[Contact UseCase] Błąd analityki:", err),
+      ),
+    ]),
   );
 
   return { lead: savedLead };

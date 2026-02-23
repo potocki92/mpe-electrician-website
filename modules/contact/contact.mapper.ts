@@ -7,6 +7,12 @@ type MapToLeadParams = {
   attachmentUrl: string | null;
 };
 
+/**
+ * Mapuje zwalidowane dane formularza kontaktowego do modelu `LeadInsert`.
+ *
+ * @param params - Dane źródłowe formularza, identyfikator sesji i URL załącznika.
+ * @returns Obiekt gotowy do zapisu w bazie danych.
+ */
 export function mapContactToLeadInsert({
   formData,
   sessionId,
@@ -29,6 +35,12 @@ export function mapContactToLeadInsert({
   };
 }
 
+/**
+ * Przekształca wartość osi czasu formularza na konkretną datę preferowaną.
+ *
+ * @param timeline - Deklarowany horyzont realizacji zgłoszenia.
+ * @returns Data ISO wykorzystywana przy zapisie leada.
+ */
 const mapTimelineToPreferredDate = (
   timeline?: ContactFormValues["timeline"],
 ): string => {
@@ -41,10 +53,11 @@ const mapTimelineToPreferredDate = (
       nextMonth.setMonth(nextMonth.getMonth() + 1);
       return nextMonth.toISOString();
     }
-    case "flexible":
+    case "flexible": {
       const setTwoWeeksLater = new Date(now.getTime());
       setTwoWeeksLater.setDate(setTwoWeeksLater.getDate() + 14);
       return setTwoWeeksLater.toISOString();
+    }
     default:
       return now.toISOString();
   }
