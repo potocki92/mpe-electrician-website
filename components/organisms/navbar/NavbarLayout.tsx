@@ -1,6 +1,6 @@
 "use client";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { NavbarLogo } from "@/components/atoms/navbar";
 import {
@@ -21,6 +21,7 @@ export const NavbarLayout = () => {
   const { handleSmoothScroll } = useNavbarActions();
   const isMobile = useIsMobile();
   const [isScrolled, setIsScrolled] = useState(false);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -68,12 +69,34 @@ export const NavbarLayout = () => {
     };
   }, [isMobileMenuOpen, closeMobileMenu]);
 
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      const toggleButton = document.querySelector(
+        'button[aria-controls="mobile-nav-drawer"]',
+      );
+
+      if (drawerRef.current?.contains(target)) return;
+      if (toggleButton?.contains(target)) return;
+
+      closeMobileMenu();
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [isMobileMenuOpen, closeMobileMenu]);
+
   return (
     <nav
       id="site-navbar"
       className={cn(
         "fixed top-0 left-0 right-0 z-[60] transition-all duration-300",
-        isScrolled || isMobileMenuOpen
+        isMobile || isScrolled || isMobileMenuOpen
           ? "border-b border-border/50 bg-background/95 shadow-sm backdrop-blur"
           : "border-b border-transparent bg-transparent shadow-none",
       )}
@@ -107,9 +130,10 @@ export const NavbarLayout = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-background/35 backdrop-blur-xl md:hidden"
+              className="fixed inset-0 z-40 bg-black/55 backdrop-blur-sm md:hidden"
             />
             <motion.div
+              ref={drawerRef}
               id="mobile-nav-drawer"
               role="dialog"
               aria-modal="true"
@@ -117,7 +141,7 @@ export const NavbarLayout = () => {
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="relative z-50 overflow-hidden border-b border-white/20 bg-white/10 shadow-xl backdrop-blur-2xl supports-[backdrop-filter]:bg-white/10 md:hidden"
+              className="relative z-50 mx-4 mb-4 overflow-hidden rounded-2xl border border-white/15 bg-card/95 shadow-2xl backdrop-blur-xl md:hidden"
             >
               <NavbarMobileDrawer />
             </motion.div>
