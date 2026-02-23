@@ -4,8 +4,7 @@ export const siteConfig = {
   name: "MPE Instalacje Elektryczne",
   description:
     "Kompleksowe instalacje elektryczne dla domów i mieszkań. Specjalizacja w mieszkaniówce: od projektu po montaż. Bolesławiec, Jelenia Góra i okolice.",
-  url:
-    process.env.URL || "https://v0-electrician-website-design-flame.vercel.app",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://mpeinstalacje.pl",
 };
 
 export const defaultMetadata: Metadata = {
@@ -22,6 +21,9 @@ export const defaultMetadata: Metadata = {
     "montaż instalacji w domu",
   ],
   metadataBase: new URL(siteConfig.url),
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
     locale: "pl_PL",
@@ -30,5 +32,11 @@ export const defaultMetadata: Metadata = {
     description: siteConfig.description,
     siteName: siteConfig.name,
   },
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.name,
+    description: siteConfig.description,
+  },
   robots: { index: true, follow: true },
+  category: "Usługi elektryczne",
 };

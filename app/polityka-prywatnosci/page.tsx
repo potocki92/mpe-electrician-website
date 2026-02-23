@@ -1,5 +1,12 @@
 import { ArrowLeft } from "lucide-react";
+import { Metadata } from "next";
 import Link from "next/link";
+export const metadata: Metadata = {
+  title: "Polityka prywatności",
+  description:
+    "Informacje o przetwarzaniu danych osobowych i zasadach kontaktu w MPE Instalacje Elektryczne.",
+  alternates: { canonical: "/polityka-prywatnosci" },
+};
 
 export default function PrivacyPolicy() {
   return (
