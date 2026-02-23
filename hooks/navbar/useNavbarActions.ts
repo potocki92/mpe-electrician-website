@@ -1,7 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-
 import { NAVBAR_SCROLL_OFFSET } from "./navbarScrollConfig";
 import { useNavbar } from "./useNavbar";
 
@@ -10,7 +8,6 @@ import { useNavbar } from "./useNavbar";
  */
 export const useNavbarActions = () => {
   const { closeMobileMenu } = useNavbar();
-  const router = useRouter();
 
   /**
    * Przewija stronę do docelowego elementu po jego id.
@@ -22,12 +19,16 @@ export const useNavbarActions = () => {
     const navbar = document.getElementById("site-navbar");
     const navbarHeight = navbar?.offsetHeight ?? 0;
 
-    const targetPosition = element.offsetTop - navbarHeight - NAVBAR_SCROLL_OFFSET;
+    const position =
+      element.offsetTop - navbarHeight - NAVBAR_SCROLL_OFFSET;
 
     window.scrollTo({
-      top: targetPosition,
+      top: position,
       behavior: "smooth",
     });
+
+    // aktualizujemy hash BEZ przeładowania
+    history.replaceState(null, "", `#${id}`);
   };
 
   /**
@@ -37,14 +38,14 @@ export const useNavbarActions = () => {
     (href: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
       e.preventDefault();
 
+      const id = href.replace("#", "");
+
       closeMobileMenu();
 
-      const id = href.replace("#", "");
-      router.push(`/#${id}`, { scroll: false });
-
-      requestAnimationFrame(() => {
+      // czekamy aż drawer się zamknie
+      setTimeout(() => {
         scrollToTarget(id);
-      });
+      }, 200);
     };
 
   return { handleSmoothScroll, scrollToTarget };
