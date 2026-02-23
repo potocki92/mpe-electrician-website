@@ -35,8 +35,11 @@ export const useNavbarActions = () => {
 
   const handleSmoothScroll = (href: string) => (e: React.MouseEvent) => {
     e.preventDefault();
-    scrollToTarget(href);
     closeMobileMenu();
+
+    window.requestAnimationFrame(() => {
+      scrollToTarget(href);
+    });
   };
 
   return { handleSmoothScroll };
