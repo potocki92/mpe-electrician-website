@@ -1,5 +1,8 @@
 import { reportError } from "@/lib/error/error.report";
 
+/**
+ * Payload webhooka powiadomienia o nowym leadzie.
+ */
 export type NotificationPayload = {
   leadId: string;
   serviceNames: string[];
@@ -8,11 +11,15 @@ export type NotificationPayload = {
 const NOTIFICATION_WEBHOOK_URL = process.env.NOTIFICATION_WEBHOOK_URL;
 
 /**
- * Backendowy helper do wysyłki powiadomień.
+ * Wysyła powiadomienie backendowe do webhooka (tryb best effort).
  *
- * Działa jako "best effort":
- * - jeśli webhook nie jest skonfigurowany, nie blokuje flow zapisu leada,
- * - jeśli webhook jest ustawiony, próbuje wysłać payload jako JSON.
+ * Zasady:
+ * - jeśli `NOTIFICATION_WEBHOOK_URL` nie jest ustawiony, funkcja kończy się sukcesem,
+ * - jeśli webhook zwróci błąd HTTP, zwracany jest opis błędu,
+ * - wyjątki runtime są raportowane do systemu błędów.
+ *
+ * @param payload Dane leada i listy usług do przesłania.
+ * @returns Wynik operacji jako sukces lub błąd.
  */
 export const sendNotificationBackend = async (
   payload: NotificationPayload,

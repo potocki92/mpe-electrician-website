@@ -6,6 +6,15 @@ import { getClientIp } from "./getClientIp";
 
 type RouteHandler = (req: NextRequest) => Promise<NextResponse> | NextResponse;
 
+/**
+ * Owijka błędów dla route handlerów Next.js.
+ *
+ * W przypadku wyjątku dołącza kontekst (`sessionId`, `clientIp`) i deleguje
+ * formatowanie odpowiedzi do `toNextResponse`.
+ *
+ * @param handler Docelowy handler endpointu.
+ * @returns Handler opakowany globalną obsługą błędów.
+ */
 export const withErrorHandling =
   (handler: RouteHandler) =>
   async (req: NextRequest): Promise<NextResponse> => {
