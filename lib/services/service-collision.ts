@@ -3,7 +3,19 @@ import { Service, ServiceType } from "@/types/types";
 import { CollisionResult } from "./types";
 
 /**
- * Detects collisions between a selected service and already selected services.
+ * Wykrywa kolizję pomiędzy nowo wybieraną usługą a aktualnie zaznaczonymi usługami.
+ *
+ * Reguły:
+ * - jeśli nie ma wcześniej wybranych usług, kolizja nie występuje,
+ * - wybór usługi pakietowej (`ServiceType.COMPLEX`) koliduje ze wszystkimi
+ *   wcześniej zaznaczonymi usługami,
+ * - wybór usługi niepakietowej koliduje, gdy w zaznaczonych usługach istnieje
+ *   przynajmniej jeden pakiet.
+ *
+ * @param service - Usługa, którą użytkownik próbuje aktualnie wybrać.
+ * @param selectedServices - Identyfikatory usług wybranych przed bieżącą akcją.
+ * @param services - Pełna lista usług referencyjnych używana do odczytu typu usługi.
+ * @returns Obiekt z informacją o kolizji i listą konfliktujących identyfikatorów.
  */
 export const detectServiceCollision = (
   service: Service,
