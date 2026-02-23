@@ -9,7 +9,7 @@ export const NavbarMenuToggle = () => {
   return (
     <button
       onClick={toggleMobileMenu}
-      className="md:hidden inline-flex items-center justify-center rounded-lg border border-border/60 bg-secondary/70 p-2 text-foreground transition-colors hover:bg-secondary cursor-pointer"
+      className="md:hidden inline-flex items-center justify-center rounded-lg p-2 text-foreground transition-colors cursor-pointer"
       aria-label={isMobileMenuOpen ? "Zamknij menu" : "Otwórz menu"}
       aria-expanded={isMobileMenuOpen}
       aria-controls="mobile-nav-drawer"
