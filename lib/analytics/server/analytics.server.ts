@@ -3,7 +3,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { TrackEventWithGeo } from "../core/types";
 
 /**
- * Persists analytics events in Supabase
+ * Zapisuje wzbogacone zdarzenia analityczne w tabeli `analytics_events`.
+ *
+ * @param events - Tablica zdarzeń gotowych do utrwalenia.
+ * @returns Promise kończący się po wykonaniu inserta.
+ * @throws Błąd zwrócony przez klienta Supabase, gdy insert się nie powiedzie.
  */
 export const storeAnalyticsEvents = async (
   events: TrackEventWithGeo[],

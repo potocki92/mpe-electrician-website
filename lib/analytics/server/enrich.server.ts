@@ -1,9 +1,24 @@
 import { TrackEventPayload, TrackEventWithGeo } from "../core/types";
 import { getDeviceType } from "../utils";
 
+/**
+ * Dodatkowe opcje wzbogacania zdarzenia serwerowego.
+ */
+export interface EnrichServerEventOptions {
+  sessionId?: string;
+  userAgent?: string;
+}
+
+/**
+ * Wzbogaca pojedyncze zdarzenie serwerowe o `sessionId`, `device`, `geo` i `timestamp`.
+ *
+ * @param payload - Bazowy payload zdarzenia.
+ * @param options - Opcjonalny kontekst żądania (np. user-agent, sessionId).
+ * @returns Wzbogacony payload gotowy do zapisu.
+ */
 export const enrichServerEvent = (
   payload: TrackEventPayload,
-  options?: { sessionId?: string; userAgent?: string }
+  options?: EnrichServerEventOptions,
 ): TrackEventWithGeo => {
   const sessionId = options?.sessionId ?? payload.sessionId ?? "::1";
 

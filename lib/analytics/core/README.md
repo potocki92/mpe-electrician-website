@@ -1,85 +1,89 @@
-## Analytics Core Layer
-The core layer of the analytics system serves as the central engine for processing, queueing, enriching, and dispatching analytics events. It bridges the gap between client-side tracking and backend storage, ensuring reliable data delivery with built-in retry mechanisms, payload enrichment, and dependency injection for the sender function.
+## Warstwa Analytics Core
+Warstwa `core` systemu analitycznego pełni rolę centralnego silnika przetwarzania, kolejkowania, wzbogacania i wysyłania zdarzeń. Łączy śledzenie po stronie klienta z zapisem danych na backendzie, zapewniając niezawodne dostarczanie dzięki mechanizmom ponawiania, enrichmentowi payloadu oraz wstrzykiwaniu zależności dla funkcji wysyłającej.
 
-## Table of Contents
-- [Overview](#overview)
-- [Structure](#structure)
-- [Architecture](#architecture)
-- [Modules](#modules)
-   - [events.ts](#eventsts)
-   - [queue.ts](#queuets)
-   - [sender.ts](#senderts)
-   - [enrich.ts](#enrichts)
-- [Error Handling & Resiliency](#error-handling--resiliency)
-- [Best Practices](#best-practices)
+## Spis treści
+- [Przegląd](#przegląd)
+- [Struktura](#struktura)
+- [Architektura](#architektura)
+- [Moduły](#moduły)
+  - [events.ts](#eventsts)
+  - [queue.ts](#queuets)
+  - [sender.ts](#senderts)
+  - [enrich.ts](#enrichts)
+- [Obsługa błędów i odporność](#obsługa-błędów-i-odporność)
+- [Dobre praktyki](#dobre-praktyki)
 
-## Overview
-The core analytics layer is designed to be highly resilient and non-blocking. It handles event aggregation into batches, interval-based processing, and automatic retries upon network or server failures. By decoupling the queue logic from the actual dispatch logic (registerSender), it maintains strict separation of concerns and allows for flexible server/client boundaries.
+## Przegląd
+Warstwa `core` została zaprojektowana jako odporna i nieblokująca. Odpowiada za agregowanie zdarzeń do batchy, przetwarzanie interwałowe oraz automatyczne ponawianie po błędach sieciowych lub serwerowych. Dzięki rozdzieleniu logiki kolejki od właściwej logiki wysyłki (`registerSender`) zachowuje ścisły podział odpowiedzialności i pozwala elastycznie oddzielać granice klient/serwer.
 
-## Structure
-```
+## Struktura
+```txt
 core/
-├─ enrich.ts        # Payload enrichment (geo, timestamp, sessionId)
-├─ events.ts        # Public API wrapper: trackEvent()
-├─ queue.ts         # In-memory queue, batching, and interval processing
-├─ sender.ts        # Batch dispatching with retry logic and error reporting
-└─ types.ts         # TypeScript definitions (payloads, geo info)
+├─ enrich.ts        # Wzbogacanie payloadu (geo, timestamp, sessionId)
+├─ events.ts        # Publiczne API: trackEvent()
+├─ queue.ts         # Kolejka in-memory, batchowanie i przetwarzanie interwałowe
+├─ sender.ts        # Wysyłka batchy z retry i raportowaniem błędów
+└─ types.ts         # Definicje TypeScript (payloady, dane geolokalizacyjne)
 ```
-## Architecture
-The lifecycle of an analytics event within the core layer follows a clear, asynchronous pipeline:
-```
-Client / Component
+
+## Architektura
+Cykl życia zdarzenia analitycznego w warstwie `core` przebiega asynchronicznie:
+
+```txt
+Klient / Komponent
        ↓
 trackEvent(payload)      [events.ts]
        ↓
 enqueueEvent()           [queue.ts]
        ↓
-processQueue()           [queue.ts] -> Batches of 10, every 2000ms
+processQueue()           [queue.ts] -> Batche po 10, co 2000 ms
        ↓
-sendBatch(batch)         [sender.ts] -> Retries up to 3 times on failure
+sendBatch(batch)         [sender.ts] -> Retry do 3 prób przy błędzie
        ↓
 storeAnalyticsBackend()  [Backend Storage]
 ```
 
-## Modules
+## Moduły
 
 ### events.ts
-- **Description**: Exposes the primary public function for tracking events.
-- **Responsibilities**: Acts as a simple wrapper that pipes incoming event payloads directly into the `queue.ts` engine via `enqueueEvent`.
+- **Opis**: Udostępnia główną funkcję publiczną do śledzenia zdarzeń.
+- **Odpowiedzialność**: Działa jako lekki wrapper, który przekazuje przychodzący payload bezpośrednio do silnika kolejki (`enqueueEvent` w `queue.ts`).
 
 ### queue.ts
-- **Description**: The stateful queue engine responsible for batching and scheduling.
-- **Mechanics**:
-   - Naintains an in-memory `eventQueue`.
-   - Processes events in batches of 10 (BATCH_SIZE).
-   - Automatically attempts to clear the queue every 2000ms (BATCH_INTERVAL).
-- **Dependency Injection**:
-   - Uses `registerSender(fn)` to allow the environment (e.g., server/client setup) to define how events are sent, keeping the queue agnostic of the network layer.
-- **Fail-safes**: If the registered sender function throws an error, the batch is safely unshifted back to the front of the queue to prevent data loss.
+- **Opis**: Stanowy silnik kolejki odpowiedzialny za batchowanie i harmonogram przetwarzania.
+- **Mechanika**:
+  - Utrzymuje kolejkę `eventQueue` w pamięci procesu.
+  - Przetwarza zdarzenia w batchach po 10 (`BATCH_SIZE`).
+  - Automatycznie próbuje opróżnić kolejkę co 2000 ms (`BATCH_INTERVAL`).
+- **Wstrzykiwanie zależności**:
+  - Korzysta z `registerSender(fn)`, aby środowisko (np. konfiguracja serwera/klienta) mogło zdefiniować sposób wysyłki zdarzeń, pozostawiając kolejkę niezależną od warstwy sieciowej.
+- **Mechanizmy bezpieczeństwa**:
+  - Gdy zarejestrowany sender rzuci wyjątek, batch wraca na początek kolejki (`unshift`), co minimalizuje ryzyko utraty danych.
 
 ### sender.ts
-- **Description**: Handles the actual network transmission of batched events to the backend store (storeAnalyticsBackend).
-- **Mechanics**:
-  - Implements a recursive retry mechanism.
-  - If a request fails, it waits 500ms (RETRY_DELAY) and tries again.
-  - Limits retries to a maximum of 3 attempts (MAX_RETRIES).
-- **Error Handling**: If all retries are exhausted, it utilizes createAppError to log a detailed error with `ErrorCode.ANALYTICS_ERROR`, capturing the failed events and attempt count.
+- **Opis**: Odpowiada za sieciową transmisję batchy zdarzeń do backendu.
+- **Mechanika**:
+  - Implementuje rekurencyjny mechanizm ponawiania.
+  - Przy błędzie czeka 500 ms (`RETRY_DELAY`) i próbuje ponownie.
+  - Ogranicza retry do 3 prób (`MAX_RETRIES`).
+- **Obsługa błędów**:
+  - Po wyczerpaniu retry raportuje szczegółowy błąd przez `createAppError` z kodem `ANALYTICS_ERROR`, dołączając metadane (liczba prób i rozmiar batcha).
 
 ### enrich.ts
-- **Description**: A utility module to standardize and enrich event data before final storage.
-- **Mechanics**:
-   - **enrichEventsWithGeo**: Maps over a batch of events and injects spatial and temporal context.
-   - Adds a fresh ISO timestamp.
-   - Injects geo data (e.g., country, city).
-   - Ensures a sessionId is present, falling back to "::1" (localhost/fallback IPv6) if missing.
+- **Opis**: Narzędzie do standaryzacji i wzbogacania danych zdarzeń przed zapisem.
+- **Mechanika**:
+  - `enrichEventsWithGeo` mapuje batch zdarzeń i dodaje kontekst przestrzenny oraz czasowy.
+  - Dodaje świeży znacznik czasu ISO (`timestamp`).
+  - Wstrzykuje dane geo (`country`, `region`, `city`).
+  - Zapewnia obecność `sessionId`, domyślnie `::1` (fallback localhost/IPv6).
 
-## Error Handling & Resiliency
-This layer is built to withstand network instability:
- - **Immediate Retry**: `sender.ts` intercepts transport failures and immediately retries up to 3 times with a delay.
- - **Queue Fallback**: If the sender ultimately fails (or throws an unhandled exception before retries complete), queue.ts catches the failure and returns the un-sent batch to the beginning of the queue for the next interval cycle.
- - **Graceful Logging**: Complete failures are passed to the centralized error handler (`createAppError`), preventing unhandled promise rejections and ensuring they are visible in your logging provider without utilizing `console.error`.
+## Obsługa błędów i odporność
+Warstwa została zaprojektowana z myślą o niestabilności sieci:
+- **Natychmiastowe retry**: `sender.ts` przechwytuje błędy transportowe i ponawia wysyłkę do 3 razy z opóźnieniem.
+- **Fallback kolejki**: Jeżeli sender ostatecznie zawiedzie (lub rzuci nieobsłużony wyjątek), `queue.ts` przywraca nieprzesłany batch na początek kolejki, aby ponowić próbę w kolejnym cyklu.
+- **Spójne logowanie**: Błędy krytyczne trafiają do scentralizowanego handlera (`createAppError`), co zapobiega nieobsłużonym odrzuceniom Promise i ułatwia obserwowalność.
 
-## Best Practices
-- **Sender Registration**: Always ensure `registerSender` is called during app initialization (usually with sendBatch) so the queue has a valid dispatch mechanism.
-- **Event Structure**: Rely on enrich.ts for timestamps rather than the client; this prevents clock skew issues between client devices.
-- **Queue Configuration**: The `BATCH_SIZE` and `BATCH_INTERVAL` can be tuned based on traffic, but a 10-event/2-second balance is highly optimized for standard web traffic.
+## Dobre praktyki
+- **Rejestracja sendera**: Zawsze wywołuj `registerSender` podczas inicjalizacji aplikacji (najczęściej z `sendBatch`), aby kolejka miała aktywny mechanizm dispatch.
+- **Struktura zdarzeń**: Polegaj na `enrich.ts` przy nadawaniu `timestamp`, zamiast ufać zegarowi klienta (eliminuje rozjazdy czasu między urządzeniami).
+- **Strojenie kolejki**: `BATCH_SIZE` i `BATCH_INTERVAL` można dopasować do ruchu; domyślnie 10 zdarzeń / 2 sekundy to bezpieczny balans dla typowego ruchu webowego.

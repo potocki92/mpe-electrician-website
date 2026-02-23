@@ -5,10 +5,14 @@ import { TrackEventWithGeo } from "../core/types";
 import { storeAnalyticsEvents } from "./analytics.server";
 
 /**
- * Backend storage wrapper with AppError integration
+ * Utrwala zdarzenia analityczne i mapuje błędy bazy danych na błąd aplikacyjny.
+ *
+ * @param events - Wzbogacone zdarzenia przeznaczone do zapisu.
+ * @returns Promise zakończony po udanym zapisie.
+ * @throws AppError z kodem `ANALYTICS_ERROR` przy niepowodzeniu inserta.
  */
 export const storeAnalyticsBackend = async (
-  events: TrackEventWithGeo[]
+  events: TrackEventWithGeo[],
 ): Promise<void> => {
   try {
     await storeAnalyticsEvents(events);
