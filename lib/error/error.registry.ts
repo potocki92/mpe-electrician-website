@@ -1,53 +1,67 @@
 import { ErrorCode, ERROR_ICONS } from "./error.types";
 
+/**
+ * Deskryptor pojedynczego typu błędu w rejestrze aplikacji.
+ */
 export interface ErrorDescriptor {
+  /** Klucz domenowy błędu. */
   code: ErrorCode;
+  /** Ikona pomocnicza używana głównie w logach i diagnostyce. */
   icon: string;
+  /** Domyślny komunikat bezpieczny dla użytkownika końcowego. */
   defaultUserMessage: string;
 }
 
+/**
+ * Centralna mapa opisów błędów.
+ *
+ * Rejestr umożliwia:
+ * - budowanie błędów po kluczu (`registryKey`),
+ * - spójne komunikaty user-facing,
+ * - jeden punkt utrzymania copy i ikon.
+ */
 export const ERROR_REGISTRY: Record<ErrorCode, ErrorDescriptor> = {
-  "INVALID_INPUT": {
+  INVALID_INPUT: {
     code: "INVALID_INPUT",
     icon: ERROR_ICONS.INVALID_INPUT,
     defaultUserMessage: "Nieprawidłowe dane wejściowe",
   },
-  "DATABASE_ERROR": {
+  DATABASE_ERROR: {
     code: "DATABASE_ERROR",
     icon: ERROR_ICONS.DATABASE_ERROR,
     defaultUserMessage: "Błąd zapisu do bazy danych",
   },
-  "ANALYTICS_BAD_REQUEST": {
+  ANALYTICS_BAD_REQUEST: {
     code: "ANALYTICS_BAD_REQUEST",
     icon: ERROR_ICONS.ANALYTICS_BAD_REQUEST,
     defaultUserMessage: "Niepoprawne dane dla analityki",
   },
-  "NOT_FOUND": {
+  NOT_FOUND: {
     code: "NOT_FOUND",
     icon: ERROR_ICONS.NOT_FOUND,
     defaultUserMessage: "Nie znaleziono zasobu",
   },
-  "RATE_LIMIT": {
+  RATE_LIMIT: {
     code: "RATE_LIMIT",
     icon: ERROR_ICONS.RATE_LIMIT,
     defaultUserMessage: "Za dużo prób, spróbuj później",
   },
-  "NETWORK": {
+  NETWORK: {
     code: "NETWORK",
     icon: ERROR_ICONS.NETWORK,
     defaultUserMessage: "Błąd sieci",
   },
-  "ANALYTICS_ERROR": {
+  ANALYTICS_ERROR: {
     code: "ANALYTICS_ERROR",
     icon: ERROR_ICONS.ANALYTICS_ERROR,
     defaultUserMessage: "Błąd wysyłania analityki",
   },
-  "UNKNOWN": {
+  UNKNOWN: {
     code: "UNKNOWN",
     icon: ERROR_ICONS.UNKNOWN,
     defaultUserMessage: "Coś poszło nie tak",
   },
-  "CONTACT_SUBMIT_ERROR": {
+  CONTACT_SUBMIT_ERROR: {
     code: "CONTACT_SUBMIT_ERROR",
     icon: ERROR_ICONS.CONTACT_SUBMIT_ERROR,
     defaultUserMessage: "Błąd wysyłania formularza kontaktowego",
@@ -105,6 +119,6 @@ export const ERROR_REGISTRY: Record<ErrorCode, ErrorDescriptor> = {
   ANALYTICS_API_ERROR: {
     code: "ANALYTICS_API_ERROR",
     icon: ERROR_ICONS.ANALYTICS_API_ERROR,
-    defaultUserMessage: "Błąd API analityki"
-  }
+    defaultUserMessage: "Błąd API analityki",
+  },
 };

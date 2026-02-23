@@ -1,5 +1,12 @@
+/**
+ * Metadane logu błędu przekazywane przez warstwy aplikacji.
+ */
 type LogMeta = Record<string, unknown>;
 
+/**
+ * Bezpiecznie serializuje dowolną wartość do postaci JSON-friendly,
+ * obsługując referencje cykliczne i obiekty typu `Error`.
+ */
 const serializeWithCircularSupport = (value: unknown): unknown => {
   if (value === undefined) {
     return undefined;
@@ -27,6 +34,7 @@ const serializeWithCircularSupport = (value: unknown): unknown => {
 
     return currentValue;
   });
+
   if (stringified === undefined) {
     return undefined;
   }
@@ -34,6 +42,9 @@ const serializeWithCircularSupport = (value: unknown): unknown => {
   return JSON.parse(stringified);
 };
 
+/**
+ * Konwertuje dowolną wartość do czytelnego stringa wykorzystywanego w logach.
+ */
 const toReadableString = (value: unknown): string => {
   if (typeof value === "string") {
     return value;
@@ -46,6 +57,9 @@ const toReadableString = (value: unknown): string => {
   }
 };
 
+/**
+ * Buduje preferowaną treść komunikatu logu na bazie obiektu błędu.
+ */
 const getErrorMessage = (err: Error): string => {
   const appErr = err as Error & {
     icon?: string;
@@ -60,6 +74,12 @@ const getErrorMessage = (err: Error): string => {
   return `${appErr.name}: ${appErr.message}`;
 };
 
+/**
+ * Loguje błąd w ustrukturyzowanym formacie JSON.
+ *
+ * Obsługuje zarówno klasyczne wyjątki (`Error`), jak i wartości
+ * wyrzucone bezpośrednio (`throw "text"`, `throw { ... }`).
+ */
 export const logError = (err: unknown, context?: string, meta?: LogMeta) => {
   const baseMeta = meta ?? {};
 

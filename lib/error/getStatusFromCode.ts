@@ -1,9 +1,13 @@
 import { ErrorCode } from "./error.types";
 
-
 /**
- * Mapuje kod domenowy błędu na HTTP status.
- * Centralne miejsce prawdy dla warstwy HTTP.
+ * Mapuje kod domenowy błędu na odpowiadający status HTTP.
+ *
+ * To centralne miejsce prawdy dla translacji błędów domenowych
+ * do odpowiedzi API. Dzięki temu endpointy zwracają spójne statusy.
+ *
+ * @param code Kod błędu domenowego.
+ * @returns HTTP status code.
  */
 export const getStatusFromCode = (code: ErrorCode | string): number => {
   switch (code) {
@@ -24,7 +28,7 @@ export const getStatusFromCode = (code: ErrorCode | string): number => {
 
     case "NOT_FOUND":
       return 404;
-    
+
     case "TIMEOUT":
       return 408;
 

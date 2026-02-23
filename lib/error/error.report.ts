@@ -1,18 +1,22 @@
-// /lib/error/error.report.ts
-
 import { AppError } from "./error";
 import { logError } from "./error.logger";
 
 /**
- * Central error reporter for backend layer.
- * Responsible for:
- * - Structured logging
- * - Future integration with monitoring tools (Sentry, Datadog etc.)
+ * Centralny reporter błędów warstwy backendowej.
+ *
+ * Odpowiada za:
+ * - normalizację wejścia `unknown`,
+ * - delegowanie do warstwy logowania,
+ * - przygotowanie punktu pod integracje monitorujące (Sentry, Datadog).
+ *
+ * @param error Dowolna wartość błędu przechwycona w `catch`.
+ * @param context Opcjonalny kontekst operacji (np. nazwa endpointu).
+ * @param meta Dodatkowe metadane diagnostyczne.
  */
 export const reportError = (
   error: unknown,
   context?: string,
-  meta?: Record<string, unknown>
+  meta?: Record<string, unknown>,
 ) => {
   if (error instanceof AppError) {
     logError(error, context, {
@@ -29,9 +33,5 @@ export const reportError = (
     return;
   }
 
-  logError(
-    new Error("Unknown error type"),
-    context,
-    { originalError: error, ...meta }
-  );
+  logError(new Error("Unknown error type"), context, { originalError: error, ...meta });
 };
