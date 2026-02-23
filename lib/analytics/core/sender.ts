@@ -9,16 +9,23 @@ const RETRY_DELAY = 500;
 let senderFn: ((events: TrackEventWithGeo[]) => Promise<void>) | null = null;
 
 /**
- * Registers transport function (API / server action / edge function)
- * Must be called during app bootstrap.
+ * Rejestruje funkcję transportową odpowiedzialną za wysyłkę wzbogaconych zdarzeń.
+ *
+ * @param fn - Asynchroniczna implementacja sendera (np. API route, server action).
  */
 export const registerSender = (
   fn: (events: TrackEventWithGeo[]) => Promise<void>,
-) => {
+): void => {
   senderFn = fn;
 };
+
 /**
- * Sends enriched batch using registered sender.
+ * Wysyła batch zdarzeń po wcześniejszym wzbogaceniu o kontekst geograficzny.
+ *
+ * @param events - Surowe zdarzenia do wysyłki.
+ * @param geo - Dane geograficzne przypisywane do każdego zdarzenia.
+ * @param attempt - Numer bieżącej próby wysyłki (używane wewnętrznie do retry).
+ * @returns Promise zakończony po udanej wysyłce lub raportowaniu błędu końcowego.
  */
 export const sendBatch = async (
   events: TrackEventPayload[],
