@@ -15,7 +15,12 @@ export const useNavbarActions = () => {
     const targetId = href.startsWith("#") ? href.substring(1) : href;
     const element = document.getElementById(targetId);
 
-    if (!element) return;
+    if (!element) {
+      if (href.startsWith("#")) {
+        window.location.href = `/${href}`;
+      }
+      return;
+    }
 
     const navbar = document.getElementById("site-navbar");
     const navbarHeight = navbar?.offsetHeight ?? 0;
