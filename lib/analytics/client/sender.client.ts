@@ -5,6 +5,12 @@ import { createAppError } from "@/lib/error/error.utils";
 
 import { TrackEventWithGeo } from "../core/types";
 
+/**
+ * Wysyła batch zdarzeń analitycznych do endpointu API.
+ *
+ * @param events - Zdarzenia wzbogacone o dane geograficzne.
+ * @throws Error Gdy odpowiedź API zwróci status niepowodzenia.
+ */
 export const apiAnalyticsSender = async (
   events: TrackEventWithGeo[],
 ): Promise<void> => {

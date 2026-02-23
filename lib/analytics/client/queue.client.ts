@@ -17,7 +17,9 @@ const UNKNOWN_GEO: GeoInfo = {
 };
 
 /**
- * Dodaje event do kolejki
+ * Dodaje zdarzenie analityczne do kolejki w pamięci.
+ *
+ * @param payload - Dane zdarzenia do dodania do kolejki.
  */
 export const enqueueEvent = (payload: TrackEventPayload) => {
   if (eventQueue.length >= MAX_QUEUE) {
@@ -32,6 +34,12 @@ export const enqueueEvent = (payload: TrackEventPayload) => {
   eventQueue.push(payload);
 };
 
+/**
+ * Przetwarza kolejkę zdarzeń partiami i wysyła je przez warstwę core.
+ *
+ * Funkcja pilnuje, aby tylko jedno przetwarzanie działało równolegle.
+ * W przypadku błędu zwraca batch na początek kolejki.
+ */
 const processQueue = async () => {
   if (isProcessing) return;
   isProcessing = true;

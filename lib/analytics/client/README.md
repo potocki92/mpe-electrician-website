@@ -1,40 +1,40 @@
-## Analytics Client Layer
+## Warstwa klienta analityki
 
-A robust, non-blocking client-side layer responsible for handling analytics events in the browser. Features include in-memory queuing, batching, retry mechanisms, and seamless Google Tag Manager (GTM) integration with minimal impact on user experience.
+Solidna, nieblokująca warstwa po stronie klienta odpowiedzialna za obsługę zdarzeń analitycznych w przeglądarce. Zawiera kolejkowanie w pamięci, batchowanie, mechanizmy ponawiania oraz bezproblemową integrację z Google Tag Manager (GTM) przy minimalnym wpływie na doświadczenie użytkownika.
 
-## Table of Contents
-- [Overview](#overview)
-- [Structure](#structure)
-- [Architecture](#architecture)
-- [Modules](#modules)
-    - [event.client.ts](#eventclientts)
-    - [queue.client.ts](#queueclientts)
-    - [session.client.ts](#sessionclientts)
-    - [tracking.client.ts](#trackingclientts)
-- [Error Handling](#error-handling)
-- [Design Decisions](#design-decisions)
-- [Best Practices](#best-practices)
+## Spis treści
+- [Przegląd](#przegląd)
+- [Struktura](#struktura)
+- [Architektura](#architektura)
+- [Moduły](#moduły)
+  - [event.client.ts](#eventclientts)
+  - [queue.client.ts](#queueclientts)
+  - [session.client.ts](#sessionclientts)
+  - [tracking.client.ts](#trackingclientts)
+- [Obsługa błędów](#obsługa-błędów)
+- [Decyzje projektowe](#decyzje-projektowe)
+- [Dobre praktyki](#dobre-praktyki)
 
-## Overview
+## Przegląd
 
-The client layer is strictly responsible for event collection and delegation. It does not write data directly to the database; instead, it delegates the payload to the core/sender. All queue processing acts asynchronously, ensuring the UI rendering is never blocked.
+Warstwa kliencka odpowiada wyłącznie za zbieranie zdarzeń i delegowanie ich dalej. Nie zapisuje danych bezpośrednio do bazy danych; zamiast tego przekazuje payload do core/sender. Całe przetwarzanie kolejki odbywa się asynchronicznie, dzięki czemu renderowanie UI nigdy nie jest blokowane.
 
-## Structure
+## Struktura
 
-```
+```text
 client/
-├─ event.client.ts       # Public API: trackEvent()
-├─ queue.client.ts       # Queue engine + batching + retry
-├─ session.client.ts     # Session generation (localStorage)
-└─ tracking.client.ts    # GTM integration (dataLayer)
+├─ event.client.ts       # Publiczne API: trackEvent()
+├─ queue.client.ts       # Silnik kolejki + batchowanie + retry
+├─ session.client.ts     # Generowanie sesji (sessionStorage)
+└─ tracking.client.ts    # Integracja z GTM (dataLayer)
 ```
 
-## Architecture
+## Architektura
 
-The internal flow of an analytics event guarantees a non-blocking UI experience:
+Wewnętrzny przepływ zdarzenia analitycznego gwarantuje nieblokujące działanie UI:
 
-```
-Component / Hook
+```text
+Komponent / Hook
        ↓
 trackEvent(payload)
        ↓
@@ -45,94 +45,108 @@ processQueue()
 sendBatch()
        ↓
 storeAnalyticsBackend()
-
 ```
 
-## Modules
+## Moduły
+
 ### event.client.ts
-- **Description**: Exposes the public API for tracking events on the client side.
-- **Responsibilities**: Routes events to the queue, handles errors via `createAppError`, and prevents direct backend communication.
-- Usage:
+- **Opis**: Udostępnia publiczne API do śledzenia zdarzeń po stronie klienta.
+- **Odpowiedzialność**: Przekazuje zdarzenia do kolejki, obsługuje błędy przez `createAppError` i zapobiega bezpośredniej komunikacji z backendem.
+- **Użycie:**
+
 ```ts
 trackEvent({
   event: "page_view",
   page: "home",
 });
-
 ```
+
 ### queue.client.ts
-- **Description**: The core event queue engine featuring an in-memory eventQueue.
-- **Mechanics**:
-  - Batches a maximum of 10 events.
-  - Dispatches batches every 2000ms.
-  - Queue limit capped at 500 events.
-  - Retry mechanism handled primarily in core/sender.
-- **Fail-safes**:
-  - **Queue Limit**: If events exceed `MAX_QUEUE`, new events are dropped and logged.
-  - **Retry**: If sendBatch throws an exception, the batch returns to the start of the queue, and the error is reported via `createAppError`.
-- **Configuration**:
+- **Opis**: Główny silnik kolejki zdarzeń oparty o kolejkę w pamięci (`eventQueue`).
+- **Mechanika**:
+  - Grupuje maksymalnie 10 zdarzeń w batchu.
+  - Wysyła batche co 2000 ms.
+  - Limit kolejki to 500 zdarzeń.
+  - Mechanizm retry obsługiwany jest głównie w core/sender.
+- **Zabezpieczenia**:
+  - **Limit kolejki**: jeśli liczba zdarzeń przekroczy `MAX_QUEUE`, nowe zdarzenia są odrzucane i logowane.
+  - **Retry**: jeśli `sendBatch` rzuci wyjątek, batch wraca na początek kolejki, a błąd jest raportowany przez `createAppError`.
+- **Konfiguracja**:
+
 ```ts
 const BATCH_INTERVAL = 2000; // ms
 const MAX_BATCH = 10;
 const MAX_QUEUE = 500;
 ```
-(Note: These can be safely adjusted for higher traffic loads).
+
+(Uwaga: wartości można bezpiecznie dostosować dla większego ruchu).
 
 ### session.client.ts
-- **Description**: Generates and persists a unique session identifier.
-- **Mechanics**: Checks `localStorage` for an existing `sessionId`. If missing, generates a new one using `crypto.randomUUID()` and saves it.
-- **Usage:**
+- **Opis**: Generuje i utrzymuje unikalny identyfikator sesji.
+- **Mechanika**: Sprawdza w `sessionStorage`, czy istnieje `sessionId`. Jeśli nie, generuje nowy przez `crypto.randomUUID()` i zapisuje go.
+- **Użycie:**
+
 ```ts
 const sessionId = getSessionId();
 ```
-(Note: `sessionId` can be attached to event payloads).
+
+(Uwaga: `sessionId` może być dołączane do payloadów zdarzeń).
 
 ### tracking.client.ts
-- **Description**: Manages integration with Google Tag Manager / dataLayer.
-- **Functions**:
+- **Opis**: Zarządza integracją z Google Tag Manager / dataLayer.
+- **Funkcje**:
+
 `trackContactStep(step)`
+
 ```ts
 trackContactStep({ step: 1, title: "Kontakt" });
 
-// Dispatches:
+// Wysyła:
 // { event: "contact_step_view", step: 1, title: "Kontakt" }
-
 ```
+
 `trackContactSubmit()`
+
 ```ts
 trackContactSubmit();
 
-// Dispatches:
+// Wysyła:
 // { event: "contact_submit_success" }
 ```
 
-## Error Handling
-The client layer strictly avoids using console.error. Instead, all errors are routed through a centralized handler:
+## Obsługa błędów
+
+Warstwa kliencka celowo nie używa `console.error`. Zamiast tego wszystkie błędy są kierowane do centralnego handlera:
+
 ```ts
 createAppError({
   code: ErrorCode.ANALYTICS_ERROR,
-})
+});
 ```
-**Benefits**:
-- Consistent logging.
-- Centralized monitoring capabilities.
-- Easy integration with third-party tools (Sentry, Logtail, etc.).
 
-## Design Decisions
-Why an In-Memory Queue?
+**Korzyści**:
+- Spójne logowanie.
+- Scentralizowane możliwości monitoringu.
+- Łatwa integracja z narzędziami zewnętrznymi (Sentry, Logtail itp.).
 
-**Pros**:
-- Completely non-blocking for the UI.
-- Minimal latency overhead.
-- Batching drastically reduces the number of network requests.
-- Retry mechanics improve overall reliability.
-Limitations:
-- The queue is cleared upon page reload.
-- Lacks offline persistence (can be extended using IndexedDB in the future).
+## Decyzje projektowe
 
-## Best Practices
-1. Use Public APIs Only: Only use trackEvent() inside components.
-2. Do Not Bypass Queue: Never invoke sendBatch() directly.
-3. No Direct DB Writes: Never write data directly from the client to the database.
-4. Strict Error Handling: Do not use console.error — always use createAppError.
-5. Type Safety: Add new events strictly within core/types.ts, not in the client layer.
+Dlaczego kolejka w pamięci?
+
+**Zalety**:
+- Całkowicie nieblokujące działanie dla UI.
+- Minimalny narzut opóźnienia.
+- Batchowanie znacząco zmniejsza liczbę zapytań sieciowych.
+- Mechanizmy retry zwiększają niezawodność.
+
+**Ograniczenia**:
+- Kolejka jest czyszczona po przeładowaniu strony.
+- Brak trwałości offline (w przyszłości możliwe rozszerzenie np. o IndexedDB).
+
+## Dobre praktyki
+
+1. Używaj wyłącznie publicznego API: w komponentach korzystaj z `trackEvent()`.
+2. Nie omijaj kolejki: nigdy nie wywołuj `sendBatch()` bezpośrednio.
+3. Brak bezpośrednich zapisów do bazy: klient nie powinien zapisywać danych bezpośrednio.
+4. Restrykcyjna obsługa błędów: nie używaj `console.error` — zawsze `createAppError`.
+5. Typowanie: nowe zdarzenia dodawaj w `core/types.ts`, nie w warstwie klienta.
