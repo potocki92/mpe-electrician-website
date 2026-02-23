@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Service } from "@/types/types";
 
 /**
- * Pobiera wszystkie usługi dla panelu admina (włącznie z nieaktywnymi)
+ * Pobiera wszystkie usługi dla panelu administracyjnego (również nieaktywne).
  */
 export const getAdminServices = async () => {
   const supabase = createClient();
@@ -15,6 +15,9 @@ export const getAdminServices = async () => {
   return data;
 };
 
+/**
+ * Pobiera listę usług aktywnych, widocznych publicznie.
+ */
 export const getServices = async () => {
   const supabase = createClient();
   const { data, error } = await supabase
@@ -26,8 +29,11 @@ export const getServices = async () => {
   if (error) throw error;
   return data;
 };
+
 /**
- * Dodaje nową usługę
+ * Dodaje nową usługę i ustawia ją jako aktywną.
+ *
+ * @param serviceData - Dane usługi bez pól zarządzanych przez DB.
  */
 export const createService = async (
   serviceData: Omit<Service, "id" | "is_active">,
@@ -38,7 +44,7 @@ export const createService = async (
     .insert([
       {
         ...serviceData,
-        is_active: true, // Automatycznie ustawiamy na true przy tworzeniu
+        is_active: true,
       },
     ])
     .select()
@@ -49,7 +55,10 @@ export const createService = async (
 };
 
 /**
- * Aktualizuje istniejącą usługę
+ * Aktualizuje istniejącą usługę.
+ *
+ * @param id - Id usługi.
+ * @param updates - Częściowe zmiany rekordu.
  */
 export const updateService = async (id: string, updates: Partial<Service>) => {
   const supabase = createClient();
@@ -65,7 +74,9 @@ export const updateService = async (id: string, updates: Partial<Service>) => {
 };
 
 /**
- * Trwale usuwa usługę z bazy danych
+ * Trwale usuwa usługę z bazy.
+ *
+ * @param id - Id usługi do usunięcia.
  */
 export const deleteService = async (id: string) => {
   const supabase = createClient();
@@ -75,7 +86,10 @@ export const deleteService = async (id: string) => {
 };
 
 /**
- * Szybkie przełączanie widoczności usługi na stronie głównej
+ * Przełącza status aktywności usługi na przeciwny.
+ *
+ * @param id - Id usługi.
+ * @param currentStatus - Aktualny status `is_active`.
  */
 export const toggleServiceStatus = async (
   id: string,
