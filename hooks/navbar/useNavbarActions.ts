@@ -31,8 +31,15 @@ export const useNavbarActions = () => {
 
   const handleSmoothScroll = (href: string) => (e: React.MouseEvent) => {
     e.preventDefault();
-    scrollToTarget(href);
     closeMobileMenu();
+
+    // Na mobile body ma zablokowany scroll, dopóki drawer jest otwarty.
+    // Scroll uruchamiamy po zamknięciu menu, żeby nie gubić nawigacji do sekcji.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        scrollToTarget(href);
+      });
+    });
   };
 
   return { handleSmoothScroll };
