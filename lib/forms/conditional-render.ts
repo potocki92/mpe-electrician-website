@@ -1,5 +1,5 @@
 import { FormFieldConfig } from "@/types/form-fields";
-import { ContactFormData,  } from "@/types/types";
+import { ContactFormData } from "@/types/types";
 
 /**
  * Determines if a form field should render based on dependency conditions.
@@ -18,7 +18,7 @@ export const shouldRenderField = (
       case "notEquals":
         return currentValue !== cond.value;
       case "includes":
-        return Array.isArray(currentValue) && currentValue.includes(cond.value);
+        return Array.isArray(currentValue) && currentValue.some((item) => item === cond.value);
       case "exists":
         return Boolean(currentValue);
       default:

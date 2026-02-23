@@ -4,10 +4,10 @@ import { AppError } from "./error";
 import { reportError } from "./error.report";
 import { getStatusFromCode } from "./getStatusFromCode";
 
-interface ErrorContext {
+type ErrorContext = Record<string, unknown> & {
   sessionId?: string;
   clientIp?: string;
-}
+};
 
 const FALLBACK_MESSAGE = "Coś poszło nie tak";
 
