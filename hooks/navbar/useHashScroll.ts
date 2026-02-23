@@ -1,8 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+
 import { NAVBAR_SCROLL_OFFSET } from "./navbarScrollConfig";
 
+/**
+ * Po montażu komponentu przewija stronę do elementu wskazanego w hash URL,
+ * uwzględniając wysokość nawigacji.
+ */
 export const useHashScroll = () => {
   useEffect(() => {
     const handleHash = () => {
@@ -16,8 +21,7 @@ export const useHashScroll = () => {
       const navbar = document.getElementById("site-navbar");
       const navbarHeight = navbar?.offsetHeight ?? 0;
 
-      const position =
-        element.offsetTop - navbarHeight - NAVBAR_SCROLL_OFFSET;
+      const position = element.offsetTop - navbarHeight - NAVBAR_SCROLL_OFFSET;
 
       window.scrollTo({
         top: position,

@@ -1,11 +1,14 @@
 "use client";
 
 /**
- * Creates and compiles WebGL program.
+ * Tworzy i linkuje prosty program shaderów do renderowania cząsteczek.
+ *
+ * @param gl - Kontekst WebGL2.
+ * @returns Program WebGL lub `null`, jeśli brak kontekstu.
  */
 export const useWebGLProgram = (
-  gl: WebGL2RenderingContext | null
-) => {
+  gl: WebGL2RenderingContext | null,
+): WebGLProgram | null => {
   if (!gl) return null;
 
   const vertex = `#version 300 es
@@ -30,14 +33,17 @@ export const useWebGLProgram = (
     outColor = vec4(u_color, glow);
   }`;
 
-  const compile = (type: number, source: string) => {
-    const shader = gl.createShader(type)!;
+  const compile = (type: number, source: string): WebGLShader => {
+    const shader = gl.createShader(type);
+    if (!shader) throw new Error("Failed to create shader");
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
     return shader;
   };
 
-  const program = gl.createProgram()!;
+  const program = gl.createProgram();
+  if (!program) throw new Error("Failed to create WebGL program");
+
   gl.attachShader(program, compile(gl.VERTEX_SHADER, vertex));
   gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragment));
   gl.linkProgram(program);

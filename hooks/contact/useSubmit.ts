@@ -13,28 +13,28 @@ import { useBreakpoint } from "../useBreakpoint";
 
 const CONTACT_SUBMITTED_KEY = "contactFormSubmitted";
 
+/**
+ * Sprawdza, czy formularz został już wysłany z bieżącej przeglądarki.
+ */
 const hasAlreadySubmittedForm = (): boolean => {
   if (typeof window === "undefined") return false;
-  return localStorage.getItem(CONTACT_SUBMITTED_KEY) === "1"
-}
+  return localStorage.getItem(CONTACT_SUBMITTED_KEY) === "1";
+};
 
+/**
+ * Oznacza formularz jako wysłany w localStorage.
+ */
 const markFormAsSubmitted = (): void => {
   if (typeof window === "undefined") return;
-  localStorage.setItem(CONTACT_SUBMITTED_KEY, "1")
-}
+  localStorage.setItem(CONTACT_SUBMITTED_KEY, "1");
+};
+
 /**
- * Custom hook to handle contact form submission
- * - Saves lead to Supabase
- * - Tracks analytics after successful lead save
- * - Handles all errors via `createAppError`
- *
- * @returns Object containing submission state and actions:
- * - `isSubmitting`: boolean indicating if submission is in progress
- * - `submitStatus`: "idle" | "success" | "warning" | "error"
- * - `isSuccess`: boolean, alias for submitStatus === "success"
- * - `analyticsError`: string | null, message if analytics failed
- * - `onFinalSubmit(data)`: function to submit the form
- * - `resetStatus()`: resets submit status and analytics error
+ * Obsługuje końcowy submit formularza kontaktowego:
+ * - zapis leada,
+ * - śledzenie analytics,
+ * - reset kontekstu usług,
+ * - statusy UI.
  */
 export const useContactSubmit = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -45,20 +45,23 @@ export const useContactSubmit = () => {
   const isDesktop = useBreakpoint("lg");
   const deviceType = isDesktop ? "desktop" : "mobile";
 
+  /**
+   * Wysyła formularz i zwraca wynik operacji.
+   */
   const onFinalSubmit = async (data: ContactFormValues) => {
     if (hasAlreadySubmittedForm()) {
       setSubmitStatus("warning");
       return {
         success: false,
         message: "Formularz został już wysłany z tej przeglądarki.",
-      }
+      };
     }
+
     setIsSubmitting(true);
     setSubmitStatus("idle");
     setAnalyticsError(null);
 
     try {
-      // 1️⃣ Save lead to Supabase
       const sessionId = getSessionId();
       const response = await submitContact(data, sessionId);
 
@@ -68,7 +71,6 @@ export const useContactSubmit = () => {
         return { success: false, message: response.error };
       }
 
-      // 2️⃣ Track analytics after successful lead save
       markFormAsSubmitted();
 
       trackEvent({
@@ -76,17 +78,16 @@ export const useContactSubmit = () => {
         formId: "contact_submit",
         page: window.location.pathname,
         device: deviceType,
-        sessionId
-      })
+        sessionId,
+      });
 
-      // 3️⃣ Reset services context
       setServices([]);
       setSubmitStatus("success");
 
       return {
         success: true,
         leadId: response.data.lead?.id,
-        analyticsError: analyticsError,
+        analyticsError,
       };
     } catch (err) {
       console.error("Form submission error:", err);
