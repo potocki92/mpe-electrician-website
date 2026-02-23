@@ -2,8 +2,11 @@ import { ContactFormSchema, ContactFormValues } from "@/components/organisms/con
 import { createAppError } from "@/lib/error/error.utils";
 
 /**
- * Walidacja formularza kontaktowego.
- * Rzuca AppError przy niepoprawnych danych.
+ * Waliduje payload formularza kontaktowego względem schematu domenowego.
+ *
+ * @param input - Surowe dane wejściowe (np. body requestu).
+ * @returns Zweryfikowane i poprawnie typowane dane formularza.
+ * @throws AppError Gdy dane nie spełniają wymagań schematu.
  */
 export const validateContact = (input: unknown): ContactFormValues => {
   const result = ContactFormSchema.safeParse(input);
