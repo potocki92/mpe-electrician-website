@@ -1,62 +1,76 @@
 // lib/api/httpClient.ts
 import { ApiResponse } from "./types";
 
+type JsonObject = Record<string, unknown>;
+type HttpClientOptions = Omit<RequestInit, "body"> & { body?: unknown };
+
+const hasBinaryValue = (value: unknown): boolean => {
+  if (value instanceof File || value instanceof Blob) return true;
+
+  if (Array.isArray(value)) {
+    return value.some((item) => hasBinaryValue(item));
+  }
+
+  if (value && typeof value === "object") {
+    return Object.values(value as JsonObject).some((item) => hasBinaryValue(item));
+  }
+
+  return false;
+};
+
+const toFormData = (payload: JsonObject): FormData => {
+  const formData = new FormData();
+  const jsonPayload: JsonObject = {};
+
+  for (const [key, value] of Object.entries(payload)) {
+    if (value instanceof File || value instanceof Blob) {
+      formData.append(key, value);
+      continue;
+    }
+
+    if (Array.isArray(value) && value.every((item) => item instanceof File || item instanceof Blob)) {
+      for (const file of value) {
+        formData.append(key, file);
+      }
+      continue;
+    }
+
+    jsonPayload[key] = value;
+  }
+
+  formData.append("payload", JSON.stringify(jsonPayload));
+  return formData;
+};
+
 export const httpClient = async <T>(
   url: string,
-  options: RequestInit = {},
+  options: HttpClientOptions = {},
   timeout = 5000,
 ): Promise<ApiResponse<T>> => {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeout);
 
   try {
-    const headers = options.headers || {};
-    let body = options.body;
+    const headers = new Headers(options.headers);
+    const rawBody = options.body;
+    let body: BodyInit | null | undefined;
 
-    if (body && !(body instanceof FormData)) {
-      const hasFile = (obj: any): boolean => {
-        return Object.values(obj).some((v) => {
-          if (v instanceof File || v instanceof Blob) return true;
-          if (typeof v === "object" && v !== null) return hasFile(v);
-          return false;
-        });
-      };
+    if (rawBody instanceof FormData || typeof rawBody === "string") {
+      body = rawBody;
+    } else if (rawBody && typeof rawBody === "object") {
+      const payload = rawBody as JsonObject;
 
-      if (hasFile(body)) {
-        const formData = new FormData();
-        const jsonPayload: any = {};
-
-        Object.entries(body as any).forEach(([key, value]) => {
-          // Jeśli to jest plik, dodaj go bezpośrednio do FormData
-          if (value instanceof File || value instanceof Blob) {
-            formData.append(key, value);
-          } 
-          // Jeśli to tablica plików
-          else if (Array.isArray(value) && value[0] instanceof File) {
-             value.forEach(file => formData.append(key, file));
-          }
-          // Cała reszta (tekst, booleany) do JSONa
-          else {
-            jsonPayload[key] = value;
-          }
-        });
-
-        formData.append("payload", JSON.stringify(jsonPayload));
-        body = formData;
-        
-        if (headers instanceof Headers) headers.delete("Content-Type");
-        else delete (headers as any)["Content-Type"];
-      } else if (typeof body !== "string") {
-        body = JSON.stringify(body);
-
-        if (headers instanceof Headers) {
-          if (!headers.has("Content-Type")) {
-            headers.set("Content-Type", "application/json");
-          }
-        } else if (!(headers as Record<string, string>)["Content-Type"]) {
-          (headers as Record<string, string>)["Content-Type"] = "application/json";
+      if (hasBinaryValue(payload)) {
+        body = toFormData(payload);
+        headers.delete("Content-Type");
+      } else {
+        body = JSON.stringify(payload);
+        if (!headers.has("Content-Type")) {
+          headers.set("Content-Type", "application/json");
         }
       }
+    } else {
+      body = undefined;
     }
 
     const res = await fetch(url, {
@@ -65,27 +79,39 @@ export const httpClient = async <T>(
       body,
       signal: controller.signal,
     });
-    clearTimeout(id);
 
     const contentType = res.headers.get("Content-Type") || "";
-    let json: T | undefined;
-
-    if (contentType.includes("application/json")) {
-      json = await res.json();
-    }
+    const isJson = contentType.includes("application/json");
+    const json = isJson ? (await res.json()) : null;
 
     if (!res.ok) {
-      return {
-        success: false,
-        error: (json as any)?.error || res.statusText || "Unknown error",
-      };
+      const errorMessage =
+        isJson &&
+        json &&
+        typeof json === "object" &&
+        "error" in json &&
+        typeof (json as { error?: unknown }).error === "string"
+          ? (json as { error: string }).error
+          : res.statusText || "Unknown error";
+
+      return { success: false, error: errorMessage };
+    }
+
+    if (json === null) {
+      return { success: true, data: null as T };
     }
 
     return { success: true, data: json as T };
-  } catch (err: any) {
-    clearTimeout(id);
-    if (err.name === "AbortError")
+  } catch (err: unknown) {
+    if (err instanceof DOMException && err.name === "AbortError") {
       return { success: false, error: "Request timed out" };
-    return { success: false, error: err.message || "Unknown error" };
+    }
+
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Unknown error",
+    };
+  } finally {
+    clearTimeout(id);
   }
 };

@@ -12,10 +12,10 @@ export const storeAnalyticsBackend = async (
 ): Promise<void> => {
   try {
     await storeAnalyticsEvents(events);
-  } catch (err: any) {
+  } catch (err: unknown) {
     throw createAppError({
       code: "ANALYTICS_ERROR",
-      message: err?.message,
+      message: err instanceof Error ? err.message : undefined,
       meta: { events },
     });
   }

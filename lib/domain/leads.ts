@@ -1,4 +1,4 @@
-import { Lead } from "@/types/types";
+import { Lead } from "@/types/domain";
 
 /**
  * Counts active (non-archived) leads.

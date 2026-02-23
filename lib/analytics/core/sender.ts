@@ -40,7 +40,7 @@ export const sendBatch = async (
 
   try {
     await senderFn(enriched);
-  } catch (err: any) {
+  } catch (err: unknown) {
     if (attempt < MAX_RETRIES) {
       await new Promise((res) => setTimeout(res, RETRY_DELAY));
       return sendBatch(events, geo, attempt + 1);
@@ -48,7 +48,7 @@ export const sendBatch = async (
 
     createAppError({
       code: "ANALYTICS_ERROR",
-      message: err?.message,
+      message: err instanceof Error ? err.message : undefined,
       userMessage: "Nie udało się wysłać batcha eventów",
       meta: { attempt, batchSize: events.length },
     });

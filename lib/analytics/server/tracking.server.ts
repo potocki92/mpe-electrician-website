@@ -35,10 +35,10 @@ export const trackServerEvent = async (
     const enrichedEvents = payloads.map((p) => enrichServerEvent(p, options));
 
     await storeAnalyticsBackend(enrichedEvents);
-  } catch (err: any) {
+  } catch (err: unknown) {
     throw createAppError({
       registryKey: "ANALYTICS_ERROR",
-      message: err?.message || "Failed to track server event",
+      message: err instanceof Error ? err.message : "Failed to track server event",
       meta: { key, options },
     });
   }

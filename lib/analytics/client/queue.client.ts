@@ -1,7 +1,7 @@
 import { sendBatch } from "@/lib/analytics/core/sender";
 import { createAppError } from "@/lib/error/error.utils";
 
-import { TrackEventPayload } from "../core/types";
+import { GeoInfo, TrackEventPayload } from "../core/types";
 
 const eventQueue: TrackEventPayload[] = [];
 let isProcessing = false;
@@ -9,6 +9,12 @@ let isProcessing = false;
 const BATCH_INTERVAL = 2000;
 const MAX_BATCH = 10;
 const MAX_QUEUE = 500;
+
+const UNKNOWN_GEO: GeoInfo = {
+  country: "unknown",
+  region: "unknown",
+  city: "unknown",
+};
 
 /**
  * Dodaje event do kolejki
@@ -32,15 +38,15 @@ const processQueue = async () => {
 
   while (eventQueue.length > 0) {
     const batch = eventQueue.splice(0, MAX_BATCH);
-    console.log("Sending analytics batch", batch);
+
     try {
-      await sendBatch(batch, {} as any)
+      await sendBatch(batch, UNKNOWN_GEO);
     } catch {
       eventQueue.unshift(...batch);
       createAppError({
         code: "ANALYTICS_ERROR",
         userMessage: "Błąd wysyłania eventów analitycznych",
-        meta: { batch },
+        meta: { batchSize: batch.length },
       });
     }
   }

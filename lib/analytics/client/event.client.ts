@@ -15,7 +15,7 @@ export const trackEvent = (payload: TrackEventPayload) => {
   } catch (err) {
     createAppError({
       code: "ANALYTICS_ERROR",
-      message: (err as any)?.message,
+      message: err instanceof Error ? err.message : "Unknown analytics queue error",
       userMessage: "Nie udało się dodać eventu do kolejki",
       meta: { payload },
     });

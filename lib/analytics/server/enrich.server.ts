@@ -1,13 +1,15 @@
 import { TrackEventPayload, TrackEventWithGeo } from "../core/types";
-import { getDeviceType } from "../utils"; 
+import { getDeviceType } from "../utils";
 
 export const enrichServerEvent = (
-  payload: Omit<TrackEventPayload, "device">,
+  payload: TrackEventPayload,
   options?: { sessionId?: string; userAgent?: string }
 ): TrackEventWithGeo => {
+  const sessionId = options?.sessionId ?? payload.sessionId ?? "::1";
+
   return {
     ...payload,
-    sessionId: options?.sessionId ?? (payload as any).sessionId,
+    sessionId,
     device: getDeviceType(options?.userAgent),
     geo: {
       country: "unknown",
@@ -15,5 +17,5 @@ export const enrichServerEvent = (
       city: "unknown",
     },
     timestamp: new Date().toISOString(),
-  } as TrackEventWithGeo;
+  };
 };
