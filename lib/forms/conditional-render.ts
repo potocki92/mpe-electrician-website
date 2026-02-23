@@ -2,7 +2,18 @@ import { FormFieldConfig } from "@/types/form-fields";
 import { ContactFormData } from "@/types/types";
 
 /**
- * Determines if a form field should render based on dependency conditions.
+ * Określa, czy pole formularza powinno zostać wyrenderowane na podstawie
+ * zdefiniowanych zależności (`dependsOn`) i aktualnych wartości formularza.
+ *
+ * Obsługiwane operatory:
+ * - `equals`
+ * - `notEquals`
+ * - `includes` (dla pól tablicowych)
+ * - `exists`
+ *
+ * @param field - Konfiguracja pola wraz z opcjonalnymi warunkami renderowania.
+ * @param values - Częściowy model danych formularza (stan bieżący).
+ * @returns `true`, jeśli pole spełnia wszystkie warunki lub nie ma zależności.
  */
 export const shouldRenderField = (
   field: FormFieldConfig,
