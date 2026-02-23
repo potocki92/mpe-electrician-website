@@ -6,7 +6,9 @@ import { enqueueEvent } from "./queue.client";
 import { getSessionId } from "./session.client";
 
 /**
- * Publiczna funkcja do trackowania eventów po stronie klienta
+ * Rejestruje zdarzenie analityczne po stronie klienta i dokleja identyfikator sesji.
+ *
+ * @param payload - Dane zdarzenia zgodne z kontraktem TrackEventPayload.
  */
 export const trackEvent = (payload: TrackEventPayload) => {
   try {

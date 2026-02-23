@@ -3,7 +3,9 @@
 import { StepConfig } from "@/types/form-steps";
 
 /**
- * Pushes contact step view to GTM dataLayer
+ * Wysyła informację o wyświetleniu kroku formularza kontaktowego do GTM dataLayer.
+ *
+ * @param step - Konfiguracja aktualnie wyświetlanego kroku formularza.
  */
 export const trackContactStep = (step: StepConfig): void => {
   window.dataLayer?.push({
@@ -13,7 +15,7 @@ export const trackContactStep = (step: StepConfig): void => {
 };
 
 /**
- * Pushes successful contact form submission to GTM dataLayer
+ * Wysyła informację o poprawnym wysłaniu formularza kontaktowego do GTM dataLayer.
  */
 export const trackContactSubmit = (): void => {
   window.dataLayer?.push({
