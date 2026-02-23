@@ -28,13 +28,13 @@ export const ContactThankYouModal = ({
   if (!hasMounted || !isOpen) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-9999 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[90] flex items-center justify-center p-4">
       <div
         className="absolute inset-0 bg-background/80 backdrop-blur-sm"
         onClick={onClose}
       />
 
-      <div className="relative bg-card border border-border rounded-2xl p-8 max-w-md w-full shadow-2xl animate-in fade-in zoom-in-95 duration-300">
+      <div className="relative z-[91] bg-card border border-border rounded-2xl p-8 max-w-md w-full shadow-2xl animate-in fade-in zoom-in-95 duration-300">
         <button
           onClick={onClose}
           className="cursor-pointer absolute top-4 right-4 p-2 hover:bg-secondary rounded-lg transition-colors"

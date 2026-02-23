@@ -1,6 +1,6 @@
 "use client";
 
-import { MOBILE_MENU_CLOSE_DELAY_MS, NAVBAR_SCROLL_OFFSET } from "./navbarScrollConfig";
+import { NAVBAR_SCROLL_OFFSET } from "./navbarScrollConfig";
 import { useNavbar } from "./useNavbar";
 
 export const useNavbarActions = () => {
@@ -30,13 +30,8 @@ export const useNavbarActions = () => {
 
   const handleSmoothScroll = (href: string) => (e: React.MouseEvent) => {
     e.preventDefault();
+    scrollToTarget(href);
     closeMobileMenu();
-
-    // Na mobile body ma zablokowany scroll podczas zamykania drawera.
-    // Czekamy aż animacja się zakończy i dopiero wtedy przewijamy.
-    window.setTimeout(() => {
-      scrollToTarget(href);
-    }, MOBILE_MENU_CLOSE_DELAY_MS);
   };
 
   return { handleSmoothScroll };
