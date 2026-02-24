@@ -1,8 +1,8 @@
 "use client";
 
-import { DataListContainer } from "@/components/atoms/data-display/list";
-import { DataListHeader } from "@/components/molecules/data-display/list/DataListHeader";
-import { DataListRow } from "@/components/molecules/data-display/list/DataListRow";
+import { DataListContainer } from "@/components/layout/data-tables/primitives/list";
+import { DataListHeader } from "@/components/layout/data-tables/subcomponents/list/DataListHeader";
+import { DataListRow } from "@/components/layout/data-tables/subcomponents/list/DataListRow";
 import { DataListProvider } from "@/context/DataListContext";
 import { useDataList } from "@/hooks/useDataList";
 import { generateColumnsFromData } from "@/lib/utils/generateColumnFromData";

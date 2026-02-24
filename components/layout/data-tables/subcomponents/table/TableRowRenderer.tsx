@@ -1,4 +1,4 @@
-import { DataTableRow } from "@/components/atoms/data-display/table";
+import { DataTableRow } from "@/components/layout/data-tables/primitives/table";
 import { cn } from "@/lib/utils";
 
 import { TableRowRendererProps } from "../types";

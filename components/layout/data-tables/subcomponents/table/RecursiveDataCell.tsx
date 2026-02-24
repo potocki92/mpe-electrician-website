@@ -8,7 +8,7 @@ import {
   DataTableHeadRow,
   DataTableShell,
   DataTableHead,
-} from "@/components/atoms/data-display/table";
+} from "@/components/layout/data-tables/primitives/table";
 
 import { RecursiveDataCellProps, BaseRow } from "../types";
 

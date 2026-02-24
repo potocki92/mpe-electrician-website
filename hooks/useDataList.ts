@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo } from "react";
 
-import { BaseDataRow } from "@/components/organisms/data-display/types/base.types";
-import { DataColumn } from "@/components/organisms/data-display/types/columns.types";
+import { BaseDataRow } from "@/components/layout/data-tables/types/base.types";
+import { DataColumn } from "@/components/layout/data-tables/types/columns.types";
 
 /**
  * Konfiguracja hooka `useDataList`.

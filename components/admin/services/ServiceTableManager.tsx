@@ -3,7 +3,7 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
-import { DataTable } from "@/components/dataTables";
+import { DataTable } from "@/components/layout/data-tables/composable";
 import { Button } from "@/components/ui/button";
 import {
   createService,

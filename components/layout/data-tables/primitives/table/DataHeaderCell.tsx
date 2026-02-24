@@ -1,4 +1,4 @@
-import { DataHeaderCellProps } from "@/components/organisms/data-display/types/base.types";
+import { DataHeaderCellProps } from "@/components/layout/data-tables/types/base.types";
 import { cn } from "@/lib/utils";
 /**
  * Atomic table header cell component.

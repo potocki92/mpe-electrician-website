@@ -1,4 +1,4 @@
-import { DataTableElementProps } from "@/components/organisms/data-display/types/base.types";
+import { DataTableElementProps } from "@/components/layout/data-tables/types/base.types";
 
 /**
  * Root table element component.

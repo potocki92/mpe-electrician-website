@@ -2,7 +2,7 @@ import {
   DataHeaderCell,
   DataTableHead,
   DataTableHeadRow,
-} from "@/components/atoms/data-display/table";
+} from "@/components/layout/data-tables/primitives/table";
 
 import { DataColumn, BaseRow } from "../types";
 /**

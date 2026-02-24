@@ -1,4 +1,4 @@
-import { DataCellProps } from "@/components/organisms/data-display/types/base.types";
+import { DataCellProps } from "@/components/layout/data-tables/types/base.types";
 import { cn } from "@/lib/utils";
 
 /**

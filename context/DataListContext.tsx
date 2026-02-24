@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 
-import { BaseDataRow } from "@/components/atoms/data-display/types";
-import { DataColumn } from "@/components/molecules/data-display/types";
+import { BaseDataRow } from "@/components/layout/data-tables/primitives/types";
+import { DataColumn } from "@/components/layout/data-tables/subcomponents/types";
 
 interface DataListContextValue<T extends BaseDataRow = any> {
   currentExpandedId: T["id"] | null;

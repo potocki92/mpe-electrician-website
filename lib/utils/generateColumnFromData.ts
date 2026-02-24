@@ -1,5 +1,5 @@
-import { BaseDataRow } from "@/components/atoms/data-display/types";
-import { DataColumn } from "@/components/molecules/data-display/types";
+import { BaseDataRow } from "@/components/layout/data-tables/primitives/types";
+import { DataColumn } from "@/components/layout/data-tables/subcomponents/types";
 
 /**
  * Rekurencyjnie spłaszcza zagnieżdżony obiekt do kluczy w notacji kropkowej.

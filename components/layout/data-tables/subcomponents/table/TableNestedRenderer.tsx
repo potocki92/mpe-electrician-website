@@ -1,7 +1,13 @@
-import { DataTableShell, DataTableElement, DataTableBody  } from "@/components/atoms/data-display/table";
+import {
+  DataTableShell,
+  DataTableElement,
+  DataTableBody,
+} from "@/components/layout/data-tables/primitives/table";
+
+import { BaseRow, DataColumn } from "../types";
+
 import { TableHeader } from "./TableHeader";
 import { TableRowRenderer } from "./TableRowRenderer";
-import { DataColumn, BaseRow } from "../types";
 
 /**
  * Renders nested table structures for recursive columns.
@@ -33,4 +39,4 @@ export const TableNestedRenderer = <T extends BaseRow>({
       </DataTableElement>
     </DataTableShell>
   );
-}
+};

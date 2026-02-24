@@ -4,11 +4,11 @@ import {
   DataTableShell,
   DataTableElement,
   DataTableBody,
-} from "@/components/atoms/data-display/table";
+} from "@/components/layout/data-tables/primitives/table";
 import {
   TableHeader,
   TableRowRenderer,
-} from "@/components/molecules/data-display/table";
+} from "@/components/layout/data-tables/subcomponents/table";
 import { generateColumnsFromData } from "@/lib/utils/generateColumnFromData";
 
 import { DataTableProps } from "../types/grid.types";

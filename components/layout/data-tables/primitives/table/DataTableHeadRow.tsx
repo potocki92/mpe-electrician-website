@@ -1,4 +1,4 @@
-import { DataTableHeadRowProps } from "@/components/organisms/data-display/types/base.types";
+import { DataTableHeadRowProps } from "@/components/layout/data-tables/types/base.types";
 
 /**
  * Table header row component.
