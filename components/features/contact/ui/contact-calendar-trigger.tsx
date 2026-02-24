@@ -1,22 +1,24 @@
-"use client"
+"use client";
+
 import { format } from "date-fns";
 import { pl } from "date-fns/locale";
 import { Calendar as CalendarIcon } from "lucide-react";
-import React, { forwardRef } from "react";
+import { ButtonHTMLAttributes, forwardRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-interface TriggerProps extends Omit<
-  React.ButtonHTMLAttributes<HTMLButtonElement>,
-  "value"
-> {
+interface ContactCalendarTriggerProps
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value"> {
   value: Date | undefined;
 }
 
+/**
+ * Trigger button opening the contact date picker popover.
+ */
 export const ContactCalendarTrigger = forwardRef<
   HTMLButtonElement,
-  TriggerProps
+  ContactCalendarTriggerProps
 >(({ value, className, ...props }, ref) => {
   return (
     <Button

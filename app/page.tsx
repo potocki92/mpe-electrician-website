@@ -10,7 +10,7 @@ const Services = dynamic(() =>
   import("@/components/services/Services").then((mod) => mod.Services),
 );
 const Contact = dynamic(() =>
-  import("@/components/contact/Contact").then((mod) => mod.Contact),
+  import("@/components/features/contact").then((mod) => mod.ContactSection),
 );
 const Footer = dynamic(() =>
   import("@/components/layout/footer").then((mod) => mod.Footer),

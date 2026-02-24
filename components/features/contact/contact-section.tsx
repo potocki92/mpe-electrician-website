@@ -1,12 +1,16 @@
 "use client";
-import { ContactBackground } from "@/components/contact/atoms/ui";
+
+import { MultiStepContactForm } from "@/components/organisms/contact-form/MultiStepContactForm";
 import { Section } from "@/components/section";
 import { CONTACT_CONTENT } from "@/constants/contact";
 import { useScrollReveal } from "@/hooks/scroll/useScrollReveal";
 
-import { MultiStepContactForm } from "../organisms/contact-form/MultiStepContactForm";
+import { ContactBackground } from "./ui";
 
-export const Contact = () => {
+/**
+ * Renders the contact section displayed on the homepage.
+ */
+export const ContactSection = () => {
   const { isVisible, ref } = useScrollReveal(0.1);
 
   return (

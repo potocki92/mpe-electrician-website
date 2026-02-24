@@ -1,6 +1,5 @@
 "use client";
 
-import { ContactCalendarLabel, ContactCalendarTrigger } from "@/components/contact/atoms/calendar";
 import { Calendar } from "@/components/ui/calendar";
 import {
   Popover,
@@ -8,11 +7,16 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
+import { ContactCalendarLabel, ContactCalendarTrigger } from "./ui";
+
 interface ContactCalendarProps {
   value: Date | undefined;
   onChange: (date: Date | undefined) => void;
 }
 
+/**
+ * Date picker field used in the contact form.
+ */
 export const ContactCalendar = ({ value, onChange }: ContactCalendarProps) => {
   return (
     <div className="space-y-2">
