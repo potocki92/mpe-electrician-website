@@ -1,6 +1,6 @@
 "use client";
 
-import { Section } from "@/components/section";
+import { Section } from "@/components/layout/section";
 import { useScrollReveal } from "@/hooks/scroll/useScrollReveal";
 
 import { AboutCard } from "./about-card";

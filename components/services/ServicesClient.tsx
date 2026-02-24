@@ -9,7 +9,7 @@ import { Service } from "@/types/types";
 
 import { ResponsiveDataGrid } from "../layout/data-tables";
 import { DataColumn } from "../layout/data-tables/types/columns-types";
-import { Section } from "../section";
+import { Section } from "../layout/section";
 
 import { ServicesExpandedDetails } from "./_parts/ServicesExpandedDetails";
 import { ServicesPrice } from "./_parts/ServicesPrice";
