@@ -1,10 +1,9 @@
 "use client";
-import {
-  NavbarContactButton,
-  NavbarMobileLink,
-} from "@/components/molecules/navbar";
 import { NAVBAR_LINKS } from "@/constants/navbar";
 import { useActiveSection } from "@/hooks/useActiveSection";
+
+import { NavbarContactButton } from "./navbar_contact_button";
+import { NavbarMobileLink } from "./navbar_mobile_link";
 
 export const NavbarMobileDrawer = () => {
   const activeSection = useActiveSection(NAVBAR_LINKS.map((link) => link.id))

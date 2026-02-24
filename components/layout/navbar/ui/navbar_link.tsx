@@ -1,6 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
-import { NavbarLinkProps } from "@/types/types";
+import { NavbarLinkProps } from "@/types/navbar";
 
 export const NavbarLink = ({
   href,

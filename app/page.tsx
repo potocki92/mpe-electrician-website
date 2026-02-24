@@ -2,7 +2,7 @@ import dynamic from "next/dynamic";
 
 import { AvailabilityBar } from "@/components/availability-bar";
 import { HeroSection } from "@/components/features/hero";
-import { Navbar } from "@/components/organisms/navbar";
+import { Navbar } from "@/components/layout/navbar";
 const About = dynamic(() =>
   import("@/components/features/about").then((mod) => mod.AboutSection),
 );

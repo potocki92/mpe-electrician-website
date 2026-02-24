@@ -1,5 +1,5 @@
 import { LucideIcon } from "lucide-react";
-import { ReactNode, MouseEventHandler } from "react";
+import { ReactNode } from "react";
 import { FieldErrors } from "react-hook-form";
 
 import type { ContactFormData } from "@/components/features/contact/contact_form/types";
@@ -31,7 +31,7 @@ export type {
 export { FieldComponents, buildZodSchema, fieldToZod };
 
 export type SubmitStatus = "idle" | "success" | "error" | "warning";
-export type NavigationVariants = "desktop" | "mobile";
+export type { NavigationVariants, NavbarLinkProps } from "./navbar";
 export type AdminTabId = "leads" | "services";
 export type GridSpan = "full" | "half";
 
@@ -90,15 +90,6 @@ export interface Service {
   features?: string[];
   excludes?: string[]; // ❗ KLUCZ
   replaces?: string[]; // opcjonalne
-}
-
-export interface NavbarLinkProps {
-  href: string;
-  label: string;
-  variant?: NavigationVariants;
-  className?: string;
-  onClick?: MouseEventHandler<HTMLAnchorElement>;
-  isActive?: boolean;
 }
 
 export interface ContactServiceSelectProps {
