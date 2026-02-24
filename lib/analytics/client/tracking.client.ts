@@ -1,6 +1,6 @@
 "use client";
 
-import { StepConfig } from "@/types/form-steps";
+import { StepConfig } from "@/components/layout/step/types/form_step_config";
 
 /**
  * Wysyła informację o wyświetleniu kroku formularza kontaktowego do GTM dataLayer.

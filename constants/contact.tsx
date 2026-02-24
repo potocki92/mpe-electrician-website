@@ -1,7 +1,7 @@
 import { useFormContext } from "react-hook-form";
 
+import { StepConfig } from "@/components/layout/step/types/form_step_config";
 import { ContactStep } from "@/components/organisms/contact-form/steps/ContactStep";
-import { StepConfig } from "@/types/form-steps";
 import {
   ContactFormData,
   RawStepConfig,
