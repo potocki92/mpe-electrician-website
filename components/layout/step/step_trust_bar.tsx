@@ -2,7 +2,7 @@
 
 import { Clock, PhoneOff, ShieldCheck } from "lucide-react";
 
-import { StepTrustItem } from "@/components/layout/step/atoms";
+import { StepTrustItem } from "@/components/layout/step/ui";
 import { cn } from "@/lib/utils";
 
 /**

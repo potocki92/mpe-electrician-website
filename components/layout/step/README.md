@@ -10,20 +10,17 @@ step/
 ├─ README.md
 ├─ index.ts                 # publiczny eksport modułu
 ├─ step.tsx                 # główny komponent kompozycyjny (Step.Root + sloty)
-├─ atoms/
+├─ step_content.tsx
+├─ step_indicator.tsx
+├─ step_transition.tsx
+├─ step_nav_buttons.tsx
+├─ step_trust_bar.tsx
+├─ ui/
 │  ├─ README.md
 │  ├─ index.ts
 │  ├─ step_button.tsx
 │  ├─ step_trust_item.tsx
 │  └─ progress_segment.tsx
-├─ molecules/
-│  ├─ README.md
-│  ├─ index.ts
-│  ├─ step_content.tsx
-│  ├─ step_indicator.tsx
-│  ├─ step_transition.tsx
-│  ├─ step_nav_buttons.tsx
-│  └─ step_trust_bar.tsx
 └─ types/
    ├─ README.md
    ├─ index.ts
@@ -37,10 +34,11 @@ step/
 
 - `Step` – główny komponent composable (`Step.Indicator`, `Step.Content`, `Step.Transition`, `Step.Button`).
 - `StepRoot` – wariant bazowy głównego kontenera.
-- Eksporty `atoms`, `molecules` i `types` z jednego miejsca.
+- Eksporty `ui`, komponentów głównych i `types` z jednego miejsca.
 
 ## Zasady rozwoju
 
 - Nazwy plików w tym module utrzymujemy w `snake_case`.
 - Typy specyficzne dla Step trafiają do folderu `types/`.
+- Nie używamy podziału `atoms/molecules` w tym module.
 - Każdy plik zawiera JSDoc opisujący odpowiedzialność komponentu/typu.

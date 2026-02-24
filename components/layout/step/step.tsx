@@ -2,13 +2,11 @@
 
 import type React from "react";
 
-import { StepButton } from "@/components/layout/step/atoms";
-import {
-  StepContent,
-  StepIndicator,
-  StepTransition,
-} from "@/components/layout/step/molecules";
+import { StepContent } from "@/components/layout/step/step_content";
+import { StepIndicator } from "@/components/layout/step/step_indicator";
+import { StepTransition } from "@/components/layout/step/step_transition";
 import { StepRootProps } from "@/components/layout/step/types";
+import { StepButton } from "@/components/layout/step/ui";
 import { StepContext } from "@/context/StepContext";
 import { cn } from "@/lib/utils";
 
