@@ -169,16 +169,6 @@ export type SectionHeaderContent = {
   description: string;
 };
 
-export interface StepContextType {
-  step: number;
-  totalSteps: number;
-  nextStep: () => void;
-  prevStep: () => void;
-  canProceed?: boolean; // <- dodajemy
-  isLastStep?: boolean; // jeśli też chcesz wiedzieć, czy to ostatni krok
-  resetSteps?: () => void; // opcjonalnie, jeśli resetujesz
-}
-
 export interface FileUploadProps {
   value?: File;
   onChange: (file: File | null) => void;

@@ -1,26 +1,18 @@
 "use client";
-import { StepButton } from "@/components/atoms/step/Button";
+
+import type React from "react";
+
+import { StepContent } from "@/components/layout/step/step_content";
+import { StepIndicator } from "@/components/layout/step/step_indicator";
+import { StepTransition } from "@/components/layout/step/step_transition";
+import { StepRootProps } from "@/components/layout/step/types";
+import { StepButton } from "@/components/layout/step/ui";
 import { StepContext } from "@/context/StepContext";
-import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { cn } from "@/lib/utils";
 
-import { StepContent } from "./StepContent";
-import { StepIndicator } from "./StepIndicator";
-import { StepTransition } from "./StepTransition";
-
-type StepRootProps<E extends React.ElementType> = {
-  as?: E;
-  children?: React.ReactNode;
-  step: number;
-  totalSteps: number;
-  nextStep: () => void;
-  prevStep: () => void;
-  resetSteps?: () => void;
-  isLastStep?: boolean;
-  currentStepConfig?: any;
-  canProceed?: boolean; // <- dodaj, jeśli potrzebujesz
-} & Omit<React.ComponentPropsWithoutRef<E>, "as" | "children">;
-
+/**
+ * Główny kontener modułu `Step`, zarządzający kontekstem i kompozycją slotów.
+ */
 export const StepRoot = <E extends React.ElementType = "section">({
   as,
   children,
@@ -28,18 +20,13 @@ export const StepRoot = <E extends React.ElementType = "section">({
   totalSteps,
   nextStep,
   prevStep,
-  resetSteps,
-  isLastStep,
-  currentStepConfig,
   canProceed,
   ...props
 }: StepRootProps<E>) => {
   const Component = as ?? "section";
 
   return (
-    <StepContext.Provider
-      value={{ step, totalSteps, nextStep, prevStep, canProceed }}
-    >
+    <StepContext.Provider value={{ step, totalSteps, nextStep, prevStep, canProceed }}>
       <Component
         {...props}
         className={cn(

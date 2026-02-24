@@ -1,11 +1,15 @@
 "use client";
+
 import { ChevronLeft } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { UseFormReturn } from "react-hook-form";
 
+import type { StepNavButtonsProps } from "@/components/layout/step/types";
 import { UniversalButton } from "@/components/UniversalButton";
-import { ContactFormData } from "@/types/types";
+import type { ContactFormData } from "@/types/types";
 
+/**
+ * Przyciski nawigacji formularza krokowego (wstecz/dalej/wyślij).
+ */
 export const StepNavButtons = ({
   isFirstStep,
   isLastStep,
@@ -15,16 +19,7 @@ export const StepNavButtons = ({
   labels,
   triggerStepFields,
   form,
-}: {
-  isFirstStep: boolean;
-  isLastStep: boolean;
-  isSubmitting: boolean;
-  onPrev: () => void;
-  onNext?: () => void;
-  labels: { next: string; submit: string };
-  triggerStepFields: (keyof ContactFormData)[];
-  form: UseFormReturn<ContactFormData>;
-}) => {
+}: StepNavButtonsProps) => {
   const handleNext = async () => {
     const fieldsToTrigger = triggerStepFields.filter(
       (f): f is keyof ContactFormData =>
@@ -38,10 +33,11 @@ export const StepNavButtons = ({
     if (!isValid) return;
 
     if (isLastStep) {
-      await form.handleSubmit(onNext as any)();
-    } else {
-      if (onNext) onNext();
+      await form.handleSubmit(onNext as never)();
+      return;
     }
+
+    onNext?.();
   };
 
   return (
@@ -68,9 +64,7 @@ export const StepNavButtons = ({
 
       <motion.div
         initial={{ width: "100%" }}
-        animate={{
-          width: isFirstStep ? "100%" : "calc(100% - 3rem)",
-        }}
+        animate={{ width: isFirstStep ? "100%" : "calc(100% - 3rem)" }}
         transition={{ duration: 0.3 }}
       >
         <UniversalButton
