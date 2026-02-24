@@ -1,17 +1,50 @@
-# `modules` — warstwa use case / orchestracji
+# `modules/` — warstwa use case i orkiestracji biznesowej
 
-Katalog `modules/` zawiera logikę aplikacyjną wysokiego poziomu: scenariusze biznesowe (use case), orchestratory oraz mapowanie i walidację danych wejściowych.
+Katalog `modules/` zawiera **logikę aplikacyjną wysokiego poziomu**: walidację wejścia, mapowanie danych, reguły biznesowe oraz wywołania warstw infrastrukturalnych (`lib/*`).
 
-## Cel warstwy
+> Rola tej warstwy: odseparować **„co aplikacja ma zrobić”** od szczegółów transportu (HTTP, UI) i persystencji (DB/API).
 
-Warstwa `modules` działa jako **bridge między API/UI a warstwami infrastrukturalnymi** (`lib/*`).
+## Spis treści
+- [Zakres odpowiedzialności](#zakres-odpowiedzialności)
+- [Architektura i przepływ](#architektura-i-przepływ)
+- [Struktura katalogu](#struktura-katalogu)
+- [Moduły](#moduły)
+  - [`analytics/`](#analytics)
+  - [`contact/`](#contact)
+  - [`notification/`](#notification)
+- [Standardy projektowe](#standardy-projektowe)
+- [Przykład integracji w route handlerze](#przykład-integracji-w-route-handlerze)
+- [Checklist przy dodawaniu nowego modułu](#checklist-przy-dodawaniu-nowego-modułu)
 
-- przyjmuje dane wejściowe z endpointów lub orchestratorów,
-- waliduje i mapuje payload do modeli domenowych,
-- wywołuje usługi niższych warstw (DB, analytics, notification),
-- zwraca spójny wynik biznesowy dla warstwy wywołującej.
+## Zakres odpowiedzialności
 
-## Struktura
+Warstwa `modules/`:
+- przyjmuje dane wejściowe z API/UI,
+- waliduje payload i mapuje go do typów domenowych,
+- uruchamia reguły biznesowe (duplikaty, limity, workflow),
+- deleguje operacje infra do `lib/*`,
+- zwraca prosty, stabilny kontrakt dla warstwy wywołującej.
+
+Warstwa `modules/` **nie powinna**:
+- zawierać szczegółów HTTP (`NextResponse`, statusy),
+- odwoływać się bezpośrednio do komponentów UI,
+- mieszać wielu niezależnych use case’ów w jednym pliku.
+
+## Architektura i przepływ
+
+```txt
+API Route / Action / Job
+          ↓
+   modules/* (orchestrator/use case)
+          ↓
+walidacja → mapowanie → reguły biznesowe
+          ↓
+      lib/* (DB, analytics, backend API)
+          ↓
+  wynik biznesowy + spójne AppError
+```
+
+## Struktura katalogu
 
 ```txt
 modules/
@@ -24,20 +57,60 @@ modules/
 │  ├─ contact.usecase.ts
 │  ├─ contact.validation.ts
 │  └─ README.md
-└─ notification/
-   ├─ notification.usecase.ts
-   └─ README.md
+├─ notification/
+│  ├─ notification.usecase.ts
+│  └─ README.md
+└─ README.md
 ```
 
-## Zasady projektowe
+## Moduły
 
-1. **Single Responsibility**: każdy moduł odpowiada za jeden scenariusz biznesowy.
-2. **Bez logiki transportowej**: moduły nie powinny znać szczegółów HTTP/NextResponse.
-3. **Standaryzacja błędów**: błędy zwracane przez `createAppError` z kontekstem (`meta`).
-4. **Warstwowość**: operacje infra (Supabase, analytics sender, backend API) pozostają w `lib/*`.
+### `analytics/`
+- Dokumentacja: [`modules/analytics/README.md`](./analytics/README.md)
+- Główna funkcja: `trackAnalyticsUseCase(events, sessionId)`
+- Cel: serwerowy zapis batcha eventów analitycznych przez adapter `lib/analytics/server`.
 
-## Jak rozszerzać
+### `contact/`
+- Dokumentacja: [`modules/contact/README.md`](./contact/README.md)
+- Główne funkcje:
+  - `contactOrchestrator(payload, sessionId)`
+  - `validateContact(input)`
+  - `handleContactForm(payload)`
+  - `mapContactToLeadInsert(params)`
+- Cel: pełny workflow formularza kontaktowego (walidacja → reguły → zapis → analytics).
 
-- dodając nowy use case, umieść go w dedykowanym podfolderze,
-- dołóż README opisujący przepływ i kontrakty,
-- utrzymuj jawne typy wejścia/wyjścia i JSDoc dla publicznych funkcji.
+### `notification/`
+- Dokumentacja: [`modules/notification/README.md`](./notification/README.md)
+- Główna funkcja: `sendNotificationUseCase(data, sessionId)`
+- Cel: wysyłka powiadomień backendowych z jednolitym kontraktem i mapowaniem błędów.
+
+## Standardy projektowe
+
+1. **Single Responsibility** — jeden moduł = jeden scenariusz biznesowy.
+2. **Spójne błędy** — mapowanie wyjątków do `createAppError({ registryKey, meta })`.
+3. **Jawne kontrakty** — precyzyjne typy wejścia/wyjścia i JSDoc.
+4. **Kompozycja zamiast monolitu** — walidacja, mapper i use case jako osobne pliki.
+5. **Odporność na błędy** — błędy operacyjne zawierają kontekst (`sessionId`, payload).
+
+## Przykład integracji w route handlerze
+
+```ts
+import { contactOrchestrator } from "@/modules/contact/contact.orchestrator";
+
+export async function POST(req: Request) {
+  const body = await req.json();
+  const sessionId = req.headers.get("x-session-id") ?? "";
+
+  const result = await contactOrchestrator(body, sessionId);
+
+  return Response.json(result);
+}
+```
+
+## Checklist przy dodawaniu nowego modułu
+
+- [ ] Utworzyć `*.usecase.ts` z jedną odpowiedzialnością.
+- [ ] Dodać walidację i/lub mapper, jeśli payload wymaga transformacji.
+- [ ] Mapować błędy do `createAppError` z `registryKey` i `meta`.
+- [ ] Opisać przepływ, kontrakt i przykłady w lokalnym `README.md`.
+- [ ] Zachować brak zależności od HTTP/UI wewnątrz modułu.
