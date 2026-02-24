@@ -1,9 +1,0 @@
-export { BaseFileDropzone } from "./BaseFileDropzone";
-export { FileHint } from "./FileHint";
-export { FileInfoName } from "./FileInfoName";
-export { FileInfoSize } from "./FileInfoSize";
-export { FileHiddenInput } from "./FileHiddenInput";
-export { FilePreviewImage } from "./FilePreviewImage"
-export { FilePreviewPdfIcon } from "./FilePreviewPdfIcon"
-export { FileRemoveButton } from "./FileRemoveButton"
-export { FileUploadIcon } from "./FileUploadIcon"
