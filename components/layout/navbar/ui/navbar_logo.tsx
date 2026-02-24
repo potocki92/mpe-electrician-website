@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import type { MouseEventHandler } from "react";
 
 import { Brand } from "@/components/layout/brand";
 
 interface NavbarLogoProps {
-  onClick: (e: React.MouseEvent) => void;
+  onClick: MouseEventHandler<Element>;
 }
 export const NavbarLogo = ({ onClick }: NavbarLogoProps) => {
   return (

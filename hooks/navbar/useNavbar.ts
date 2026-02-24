@@ -2,7 +2,7 @@
 
 import { useContext } from "react";
 
-import { NavbarContext } from "@/context/NavbarContext";
+import { NavbarContext } from "@/components/layout/navbar/context/navbar_context";
 
 /**
  * Umożliwia dostęp do `NavbarContext` z walidacją użycia wewnątrz providera.

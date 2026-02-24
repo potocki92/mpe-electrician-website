@@ -1,8 +1,8 @@
 "use client";
 
-import { NavbarLink } from "@/components/atoms/navbar";
+import { NavbarLink } from "@/components/layout/navbar/ui";
 import { useNavbarActions } from "@/hooks/navbar/useNavbarActions";
-import { NavbarLinkProps } from "@/types/types";
+import { NavbarLinkProps } from "@/types/navbar";
 
 export const NavbarMobileLink = ({
   href,

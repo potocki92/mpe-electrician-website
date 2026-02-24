@@ -2,19 +2,18 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
-import { NavbarLogo } from "@/components/atoms/navbar";
-import {
-  NavbarContactButton,
-  NavbarDesktopList,
-  NavbarMenuToggle,
-  NavbarMobileDrawer,
-} from "@/components/molecules/navbar";
+import { NavbarLogo } from "@/components/layout/navbar/ui";
+import { useHashScroll } from "@/hooks/navbar/useHashScroll";
 import { useNavbar } from "@/hooks/navbar/useNavbar";
 import { useNavbarActions } from "@/hooks/navbar/useNavbarActions";
-import { useHashScroll } from "@/hooks/navbar/useHashScroll";
 import { useHasMounted } from "@/hooks/useHasMounted";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { cn } from "@/lib/utils";
+
+import { NavbarContactButton } from "./navbar_contact_button";
+import { NavbarDesktopList } from "./navbar_desktop_list";
+import { NavbarMenuToggle } from "./navbar_menu_toggle";
+import { NavbarMobileDrawer } from "./navbar_mobile_drawer";
 
 export const NavbarLayout = () => {
   useHashScroll();
@@ -125,7 +124,7 @@ export const NavbarLayout = () => {
       <AnimatePresence>
         {hasMounted && isMobile && isMobileMenuOpen && (
           <>
-            <motion.div
+            <motion.button
               type="button"
               aria-label="Zamknij menu"
               onClick={closeMobileMenu}
