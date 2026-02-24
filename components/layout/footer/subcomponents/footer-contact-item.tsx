@@ -3,17 +3,12 @@ import { getFormattedHref } from "@/lib/utils/formatters";
 import { FooterContactItemProps } from "../footer.types";
 
 /**
- * ContactItem Component
+ * Komponent `ContactItem`.
  *
- * Renders a single footer contact item with an icon and clickable link/text.
- * Ideal for phone numbers, emails, or other contact info.
+ * Renderuje pojedynczy element kontaktowy stopki z ikoną oraz treścią.
+ * Jeśli przekazano `href`, komponent generuje element klikalny `<a>`.
  *
- * Example:
- * ```tsx
- * <ContactItem href="tel:+48123456789" icon={Phone}>
- *   +48 123 456 789
- * </ContactItem>
- * ```
+ * @returns Element JSX reprezentujący pojedynczy element kontaktowy.
  */
 export const ContactItem = ({
   href,

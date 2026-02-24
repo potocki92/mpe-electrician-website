@@ -7,23 +7,24 @@ import { FooterLayout } from "./footer-layout";
 import { FooterServicesSection } from "./footer-service-section";
 
 /**
- * Footer Component
+ * Komponent `Footer`.
  *
- * Page-level footer that assembles all footer sections into a single layout.
+ * Komponent wysokiego poziomu, który składa kompletną stopkę strony
+ * z sekcji marki, kontaktu, usług oraz dolnego paska informacyjnego.
  *
- * Features:
- * - Brand section with logo and description (`FooterBrandInfo`).
- * - Contact section with phone, email, and location (`FooterContactSection`).
- * - Services section listing offered services (`FooterServicesSection`).
- * - Bottom bar with copyright info and admin panel link (`FooterBottomBar`).
- * - Fully responsive layout via `FooterLayout`.
+ * Funkcje:
+ * - renderuje sekcję marki (`FooterBrandInfo`),
+ * - renderuje sekcję kontaktową (`FooterContactSection`),
+ * - renderuje sekcję usług (`FooterServicesSection`),
+ * - renderuje dolny pasek z informacjami (`FooterBottomBar`),
+ * - korzysta z responsywnego układu `FooterLayout`.
  *
- * Example usage:
+ * Przykład użycia:
  * ```tsx
  * <Footer />
  * ```
  *
- * @returns JSX element representing the full page footer
+ * @returns Element JSX reprezentujący kompletną stopkę strony.
  */
 export const Footer = () => {
   return (

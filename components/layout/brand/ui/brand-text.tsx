@@ -1,25 +1,10 @@
 /**
- * BrandText Component
+ * Komponent `BrandText`.
  *
- * Textual representation of the brand name displayed
- * alongside the logo in navigation or footer sections.
+ * Dwuliniowa reprezentacja tekstowa nazwy marki,
+ * wyświetlana obok logo.
  *
- * Features:
- * - Two-line stacked layout (vertical alignment).
- * - Upper label styled as subtle descriptor.
- * - Lower label emphasized as primary brand name.
- * - Uses Tailwind typography utilities for tight spacing and uppercase styling.
- *
- * Example usage:
- * ```tsx
- * <div className="flex items-center gap-3">
- *   <BrandLogo />
- *   <BrandSeparator />
- *   <BrandText />
- * </div>
- * ```
- *
- * @returns JSX element representing the stacked brand text
+ * @returns Element JSX reprezentujący tekst marki.
  */
 export const BrandText = () => (
   <div className="flex flex-col justify-center leading-none tracking-tight">

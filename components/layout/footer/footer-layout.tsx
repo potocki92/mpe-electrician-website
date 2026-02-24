@@ -1,31 +1,17 @@
 import { FooterLayoutProps } from "./footer.types";
 
 /**
- * FooterLayout Component
+ * Komponent `FooterLayout`.
  *
- * Main layout component for the website footer.
- * Composes the brand section, content sections, and bottom bar.
+ * Główny kontener układu stopki. Odpowiada za rozmieszczenie sekcji marki,
+ * treści oraz dolnego paska w spójnej, responsywnej strukturze.
  *
- * Features:
- * - Responsive grid layout: single column on small screens, three columns on medium and larger screens.
- * - Maximum width container with padding for consistent spacing.
- * - Accepts pre-built footer sections as props (`brand`, `content`, `bottomBar`) for modularity.
+ * Funkcje:
+ * - siatka responsywna: 1 kolumna na małych ekranach, 3 kolumny od `md`,
+ * - centralny kontener z maksymalną szerokością i kontrolowanym paddingiem,
+ * - możliwość wstrzykiwania gotowych sekcji przez propsy (`brand`, `content`, `bottomBar`).
  *
- * Example usage:
- * ```tsx
- * <FooterLayout
- *   brand={<FooterBrandInfo />}
- *   content={
- *     <>
- *       <FooterContactSection />
- *       <FooterServicesSection />
- *     </>
- *   }
- *   bottomBar={<FooterBottomBar />}
- * />
- * ```
- *
- * @returns JSX element representing the full footer layout
+ * @returns Element JSX reprezentujący pełny układ stopki.
  */
 export const FooterLayout = ({
   brand,

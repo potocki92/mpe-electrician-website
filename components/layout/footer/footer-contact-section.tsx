@@ -3,24 +3,18 @@ import { ContactItem } from "./subcomponents/footer-contact-item";
 import { FooterSection } from "./subcomponents/footer-section";
 
 /**
- * FooterContactSection Component
+ * Komponent `FooterContactSection`.
  *
- * Renders the "Kontakt" (Contact) section in the footer.
- * Dynamically maps over the `CONTACT_ITEMS` array and displays each contact item
- * with its corresponding icon and clickable link if available.
+ * Sekcja kontaktowa stopki, która renderuje elementy z tablicy `CONTACT_ITEMS`
+ * (np. telefon, e-mail, adres) wraz z odpowiednimi ikonami.
  *
- * Features:
- * - Supports telephone numbers, email addresses, and location info.
- * - Uses Tailwind CSS for spacing, typography, hover, and transition effects.
- * - Skips any contact item without a `value`.
- * - Renders an `<a>` element if `href` exists, otherwise a `<div>`.
+ * Funkcje:
+ * - pomija rekordy bez wartości (`value`),
+ * - renderuje link `<a>` dla pozycji z `href`,
+ * - dla pozostałych pozycji renderuje nieklikalny kontener,
+ * - utrzymuje jednolite formatowanie przez `ContactItem`.
  *
- * Example usage:
- * ```tsx
- * <FooterContactSection />
- * ```
- *
- * @returns JSX element representing the footer contact section
+ * @returns Element JSX reprezentujący sekcję kontaktową stopki.
  */
 export const FooterContactSection = () => {
   return (

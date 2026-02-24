@@ -3,21 +3,17 @@
 import { Brand } from "../brand";
 
 /**
- * FooterBrandInfo Component
+ * Komponent `FooterBrandInfo`.
  *
- * Displays the brand section in the footer.
+ * Sekcja marki wyświetlana w stopce. Prezentuje blok brandowy oraz
+ * krótki opis działalności firmy.
  *
- * Features:
- * - Shows the company logo (hidden on small screens, visible on medium and larger screens).
- * - Displays a descriptive paragraph about the brand.
- * - Uses consistent typography, spacing, and max width for readability.
+ * Funkcje:
+ * - renderuje komponent `Brand` (ukryty na małych ekranach),
+ * - wyświetla opis firmy w czytelnej typografii,
+ * - utrzymuje spójne odstępy i ograniczoną szerokość tekstu.
  *
- * Example usage:
- * ```tsx
- * <FooterBrandInfo />
- * ```
- *
- * @returns JSX element representing the brand section in the footer
+ * @returns Element JSX reprezentujący sekcję marki w stopce.
  */
 export const FooterBrandInfo = () => (
   <div className="space-y-6">

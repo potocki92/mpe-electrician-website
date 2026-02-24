@@ -1,126 +1,98 @@
-## Brand Component Library
+## Biblioteka UI Brand
 
-A minimal, animated, and composable brand identity component system for React / Next.js projects.
-Built with TypeScript, Tailwind CSS, Next/Image, and Motion for smooth UI interactions.
+Minimalny, animowany i kompozycyjny zestaw komponentów identyfikacji wizualnej dla projektów React/Next.js.
+Biblioteka została przygotowana w TypeScript, Tailwind CSS, Next/Image oraz Motion.
 
-This library provides small atomic components that can be composed into a full brand block (logo + separator + text).
-
-## Table of Contents
-- [Overview](#overview)
-- [Installation](#installation)
-- [Structure](#structure)
-- [Components](#components)
+## Spis treści
+- [Przegląd](#przegląd)
+- [Instalacja](#instalacja)
+- [Struktura](#struktura)
+- [Komponenty](#komponenty)
   - [BrandLogo](#brandlogo)
   - [BrandSeparator](#brandseparator)
   - [BrandText](#brandtext)
-- [Composition Example](#composition-example)
-- [Customization](#customization)
-- [License](#license)
+- [Przykład kompozycji](#przykład-kompozycji)
+- [Personalizacja](#personalizacja)
+- [Licencja](#licencja)
 
-## Overview
+## Przegląd
 
-The brand system follows an atomic design approach:
+System brandu opiera się na podejściu atomowym:
 
-UI:
+- `BrandLogo`
+- `BrandSeparator`
+- `BrandText`
 
-- BrandLogo
-- BrandSeparator
-- BrandText
+Każdy komponent jest:
 
-Each component is:
+- w pełni typowany (TypeScript),
+- udokumentowany (JSDoc),
+- stylowany z użyciem Tailwind CSS,
+- gotowy na animacje (`motion`),
+- zgodny z zasadami dostępności.
 
-- Fully type-safe (TypeScript)
-- Documented via JSDoc
-- Styled with Tailwind CSS
-- Animation-ready using Motion
-- Accessible (decorative elements use aria-hidden)
+Komponenty są celowo małe i kompozycyjne, dzięki czemu można je łatwo wykorzystać m.in. w:
 
-The components are intentionally small and composable, allowing flexible layout usage in:
+- navbarze,
+- stopce,
+- sidebarze,
+- sekcjach hero.
 
-- Navbar
-- Footer
-- Sidebar
-- Hero sections
+## Instalacja
 
-## Installation
-1. Copy the brand folder into you project:
+1. Skopiuj folder `brand` do projektu:
+
 ```bash
 src/components/brand
 ```
-2. Ensure required dependencies are installed:
+
+2. Upewnij się, że wymagane zależności są zainstalowane:
+
 ```bash
 npm install motion tailwindcss
 ```
-or
+
+lub
+
 ```bash
 yarn add motion tailwindcss
 ```
-**Next.js** is required for **next/image**.
 
-## Structure
-```
+**Next.js** jest wymagany dla `next/image`.
+
+## Struktura
+
+```text
 brand/
-├─ brand-logo.tsx        # Animated logo component
-├─ brand-separator.tsx   # Decorative separator
-├─ brand-text.tsx        # Stacked brand text
-└─ index.ts              # Optional barrel export
+├─ brand-logo.tsx        # Animowany komponent logo
+├─ brand-separator.tsx   # Dekoracyjny separator
+├─ brand-text.tsx        # Dwuliniowy tekst marki
+└─ index.ts              # Eksport komponentów
 ```
 
-## Components
+## Komponenty
+
 ### BrandLogo
 
 - **Props**
-    - **className?**: string
-- **Description**:
-Displays the company logo using next/image with a subtle hover animation powered by Motion.
-- **Features**: 
-    - Optimized image loading
-    - Spring hover scale animation
-    - Customizable layout via className
-    - Fully responsive
-- **Example**:
-```tsx
-<BrandLogo className="h-10 w-10" />
-```
+  - `className?: string`
+- **Opis**
+  Wyświetla logo firmy (`next/image`) z delikatną animacją hover opartą o Motion.
 
 ### BrandSeparator
-- **Props**: None
-- **Description**:
-Decorative vertical separator used between brand elements (e.g., logo and text).
-- **Features**:
-    - Thin vertical line (1.5px)
-    - Opacity and scale animation on group-hover
-    - Smooth transition
-    - Marked aria-hidden="true" for accessibility
-- **Example**:
-```tsx
-<div className="group flex items-center gap-3">
-  <BrandLogo />
-  <BrandSeparator />
-  <BrandText />
-</div>
-```
+
+- **Props**: brak
+- **Opis**
+  Dekoracyjny pionowy separator pomiędzy elementami brandu (np. logo i tekstem).
 
 ### BrandText
-- **Props**: None
-- **Description**:
-Stacked textual representation of the brand name.
-- **Features**:
-    - Two-line vertical layout
-    - Upper subtle descriptor
-    - Lower emphasized primary label
-    - Tight tracking and leading for compact branding
-- **Typography**:  
-    - Top line: 10px, bold, muted color
-    - Bottom line: 13px, black weight, primary color
-- **Example**:
-```tsx
-<BrandText />
-```
 
-## Composition Example
+- **Props**: brak
+- **Opis**
+  Dwuliniowa, typograficzna reprezentacja nazwy marki.
 
-A complete brand block (recommended usage):
+## Przykład kompozycji
+
 ```tsx
 <div className="group flex items-center gap-3">
   <BrandLogo />
@@ -129,29 +101,16 @@ A complete brand block (recommended usage):
 </div>
 ```
 
-You can wrap it inside a link:
-```tsx
-import Link from "next/link";
+## Personalizacja
 
-<Link href="/" className="group flex items-center gap-3">
-  <BrandLogo />
-  <BrandSeparator />
-  <BrandText />
-</Link>
-```
+Możesz łatwo modyfikować:
 
-## Customization
+- grafikę logo w `BrandLogo`,
+- parametry animacji hover,
+- skalę i styl typografii w `BrandText`,
+- grubość i kolor separatora,
+- tokeny motywu Tailwind (`primary`, `muted-foreground`).
 
-You can easily modify:
-- Logo image inside `BrandLogo`
-- Hover animation behavior (spring config)
-- Typography scale inside `BrandText`
-- Separator thickness, color, and animation
-- Tailwind theme tokens (primary, muted-foreground)
+## Licencja
 
-For multi-client projects, you can make `BrandText` configurable via props (`topLabel`, `bottomLabel`).
-
-## License
-
-MIT License.
-Free to use and modify in commercial and personal projects.
+Licencja MIT.
