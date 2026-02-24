@@ -12,7 +12,7 @@ import {
 
 import { RecursiveDataCellProps, BaseRow } from "../types";
 
-import { TableRowRenderer } from "./TableRowRenderer";
+import { TableRowRenderer } from "./table-row-renderer";
 
 /**
  * Recursively renders table cell content.

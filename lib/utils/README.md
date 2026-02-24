@@ -14,7 +14,7 @@ Cele warstwy:
 - [Opis plików](#opis-plików)
   - [`debounce.ts`](#debouncets)
   - [`formatters.ts`](#formattersts)
-  - [`generateColumnFromData.ts`](#generatecolumnfromdatats)
+  - [`components/layout/data-tables/utils/generate-columns-from-data.ts`](#generatecolumnfromdatats)
 - [Wzorce użycia](#wzorce-użycia)
 - [Dobre praktyki](#dobre-praktyki)
 
@@ -27,7 +27,7 @@ lib/utils/
 ├─ README.md                 # Dokumentacja warstwy utils
 ├─ debounce.ts               # Ograniczanie częstotliwości wywołań funkcji
 ├─ formatters.ts             # Formatowanie linków (mailto:, tel:)
-└─ generateColumnFromData.ts # Dynamiczne generowanie kolumn z obiektów danych
+└─ components/layout/data-tables/utils/generate-columns-from-data.ts # Dynamiczne generowanie kolumn z obiektów danych
 ```
 
 ---
@@ -66,7 +66,7 @@ lib/utils/
 
 ---
 
-### `generateColumnFromData.ts`
+### `components/layout/data-tables/utils/generate-columns-from-data.ts`
 **Rola:** generuje definicje kolumn tabeli na podstawie obiektu przykładowego rekordu.
 
 **Składa się z dwóch elementów:**
@@ -88,7 +88,7 @@ lib/utils/
 ```ts
 import { debounce } from "@/lib/utils/debounce";
 import { getFormattedHref } from "@/lib/utils/formatters";
-import { generateColumnsFromData } from "@/lib/utils/generateColumnFromData";
+import { generateColumnsFromData } from "@/components/layout/data-tables/utils/generate-columns-from-data";
 
 const onSearch = debounce((value: string) => {
   console.log("Query:", value);

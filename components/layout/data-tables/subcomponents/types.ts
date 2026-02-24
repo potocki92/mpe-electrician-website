@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 
-import { BaseDataRow } from "@/components/layout/data-tables/types/base.types";
-import { DataColumn } from "@/components/layout/data-tables/types/columns.types";
+import { BaseDataRow } from "@/components/layout/data-tables/types/base-types";
+import { DataColumn } from "@/components/layout/data-tables/types/columns-types";
 
 export type BaseRow = BaseDataRow;
 export type { DataColumn };

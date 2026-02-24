@@ -1,4 +1,4 @@
-import { DataTableRowProps } from "@/components/layout/data-tables/types/base.types";
+import { DataTableRowProps } from "@/components/layout/data-tables/types/base-types";
 import { cn } from "@/lib/utils";
 
 /**

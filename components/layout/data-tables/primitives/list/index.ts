@@ -1,1 +1,1 @@
-export { DataListContainer } from "./DataListContainer";
+export { DataListContainer } from "./data-list-container";

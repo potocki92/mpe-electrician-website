@@ -1,4 +1,4 @@
-import { DataTableHeadProps } from "@/components/layout/data-tables/types/base.types";
+import { DataTableHeadProps } from "@/components/layout/data-tables/types/base-types";
 
 /**
  * Table head wrapper component.

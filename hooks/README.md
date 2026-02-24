@@ -25,6 +25,6 @@ Ten katalog zawiera wszystkie custom hooki używane w aplikacji (UI, formularze 
 - `useIsMobile.ts` – uproszczony hook dla mobile viewport.
 - `useHasMounted.ts` – flaga renderu klienta.
 - `useActiveSection.ts` – aktywna sekcja na podstawie `IntersectionObserver`.
-- `useDataList.ts` – logika rozwijania i mapowania kolumn listy danych.
+- `components/layout/data-tables/utils/use-data-list.ts` – logika rozwijania i mapowania kolumn listy danych (przeniesiona do modułu tabel).
 - `useAdminAuth.ts` – logika sesji/loginu/logoutu admina.
 - `useWhatsAppLink.ts` – budowanie linku CTA WhatsApp.

@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 import { TableRowRendererProps } from "../types";
 
-import { RecursiveDataCell } from "./RecursiveDataCell";
+import { RecursiveDataCell } from "./recursive-data-cell";
 
 /**
  * Renders a single table row.

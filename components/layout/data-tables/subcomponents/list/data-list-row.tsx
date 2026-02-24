@@ -1,8 +1,8 @@
 import { memo, MouseEvent, KeyboardEvent } from "react";
 
-import { BaseDataRow } from "@/components/layout/data-tables/types/base.types";
-import { DataColumn } from "@/components/layout/data-tables/types/columns.types";
-import { useDataListContext } from "@/context/DataListContext";
+import { BaseDataRow } from "@/components/layout/data-tables/types/base-types";
+import { DataColumn } from "@/components/layout/data-tables/types/columns-types";
+import { useDataListContext } from "@/components/layout/data-tables/utils/data-list-context";
 import { cn } from "@/lib/utils";
 
 interface DataListRowProps<T extends BaseDataRow> {

@@ -10,7 +10,7 @@ export type {
     DataTableHeadRowProps,
     DataTableRowProps,
     DataTableShellPropa,
-} from "@/components/layout/data-tables/types/base.types";
+} from "@/components/layout/data-tables/types/base-types";
 
 export interface DataListContainerProps {
     children: ReactNode;

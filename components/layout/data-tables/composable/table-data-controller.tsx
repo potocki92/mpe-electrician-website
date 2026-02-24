@@ -3,8 +3,8 @@ import { useState } from "react";
 
 import { ColumnDef } from "@/types/types";
 
-import { TableEmptyState } from "./TableEmptyState";
-import { TableRow } from "./TableRow";
+import { TableEmptyState } from "./table-empty-state";
+import { TableRow } from "./table-row";
 
 interface DataTableControllerProps<T> {
   data: T[];

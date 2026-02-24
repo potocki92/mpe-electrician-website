@@ -6,8 +6,8 @@ import {
 
 import { BaseRow, DataColumn } from "../types";
 
-import { TableHeader } from "./TableHeader";
-import { TableRowRenderer } from "./TableRowRenderer";
+import { TableHeader } from "./table-header";
+import { TableRowRenderer } from "./table-row-renderer";
 
 /**
  * Renders nested table structures for recursive columns.

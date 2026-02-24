@@ -1,15 +1,14 @@
 "use client";
 
 import { DataListContainer } from "@/components/layout/data-tables/primitives/list";
-import { DataListHeader } from "@/components/layout/data-tables/subcomponents/list/DataListHeader";
-import { DataListRow } from "@/components/layout/data-tables/subcomponents/list/DataListRow";
-import { DataListProvider } from "@/context/DataListContext";
-import { useDataList } from "@/hooks/useDataList";
-import { generateColumnsFromData } from "@/lib/utils/generateColumnFromData";
+import { DataListHeader } from "@/components/layout/data-tables/subcomponents/list/data-list-header";
+import { DataListRow } from "@/components/layout/data-tables/subcomponents/list/data-list-row";
+import { DataListProvider } from "@/components/layout/data-tables/utils/data-list-context";
+import { generateColumnsFromData } from "@/components/layout/data-tables/utils/generate-columns-from-data";
+import { useDataList } from "@/components/layout/data-tables/utils/use-data-list";
 
-import { BaseDataRow } from "../types/base.types";
-import { DataListProps } from "../types/grid.types";
-
+import { BaseDataRow } from "../types/base-types";
+import { DataListProps } from "../types/grid-types";
 
 export const DataList = <T extends BaseDataRow>({
   data,
@@ -23,7 +22,7 @@ export const DataList = <T extends BaseDataRow>({
     columns: resolvedColumns,
     expandedId,
     onExpandedChange,
-  })
+  });
 
   if (!data?.length || !resolvedColumns.length) {
     return (
@@ -36,16 +35,10 @@ export const DataList = <T extends BaseDataRow>({
   return (
     <DataListProvider value={{ ...logic, renderSubComponent, canExpand: !!renderSubComponent }}>
       <div className="flex flex-col gap-3">
-        <DataListHeader 
-          leftLabel={headerLabels.left} 
-          rightLabel={headerLabels.right} />
+        <DataListHeader leftLabel={headerLabels.left} rightLabel={headerLabels.right} />
         <DataListContainer>
           {data.map((row, index) => (
-            <DataListRow 
-              key={row.id} 
-              row={row} 
-              isLast={index === data.length - 1} 
-            />
+            <DataListRow key={row.id} row={row} isLast={index === data.length - 1} />
           ))}
         </DataListContainer>
       </div>

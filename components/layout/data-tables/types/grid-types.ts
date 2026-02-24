@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 
-import { BaseDataRow } from "./base.types";
-import { DataColumn } from "./columns.types";
+import { BaseDataRow } from "./base-types";
+import { DataColumn } from "./columns-types";
 
 export interface BaseGridProps<T extends BaseDataRow> {
   data: T[];

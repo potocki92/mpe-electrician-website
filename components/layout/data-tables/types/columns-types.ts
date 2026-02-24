@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 
-import { BaseDataRow } from "./base.types";
+import { BaseDataRow } from "./base-types";
 
 export interface DataColumn<T extends BaseDataRow> {
   key: keyof T & string;

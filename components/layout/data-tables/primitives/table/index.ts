@@ -1,8 +1,8 @@
-export { DataCell } from "./DataCell";
-export { DataHeaderCell } from "./DataHeaderCell";
-export { DataTableBody } from "./DataTableBody";
-export { DataTableElement } from "./DataTableElement";
-export { DataTableHead } from "./DataTableHead";
-export { DataTableHeadRow } from "./DataTableHeadRow";
-export { DataTableRow } from "./DataTableRow";
-export { DataTableShell } from "./DataTableShell";
+export { DataCell } from "./data-cell";
+export { DataHeaderCell } from "./data-header-cell";
+export { DataTableBody } from "./data-table-body";
+export { DataTableElement } from "./data-table-element";
+export { DataTableHead } from "./data-table-head";
+export { DataTableHeadRow } from "./data-table-head-row";
+export { DataTableRow } from "./data-table-row";
+export { DataTableShell } from "./data-table-shell";
