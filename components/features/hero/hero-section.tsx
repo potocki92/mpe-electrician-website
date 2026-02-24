@@ -1,6 +1,6 @@
 "use client";
 
-import { Section } from "@/components/section";
+import { Section } from "@/components/layout/section";
 
 import { HeroBackground } from "./hero-background";
 import { HeroContent } from "./hero-content";

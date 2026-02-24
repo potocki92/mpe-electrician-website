@@ -1,12 +1,8 @@
 "use client";
-import { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-interface SectionHeaderProps {
-  children: ReactNode;
-  className?: string;
-}
+import type { SectionHeaderProps } from "./types";
 
 export const SectionHeader = ({ children, className }: SectionHeaderProps) => {
   return (
