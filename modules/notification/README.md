@@ -1,46 +1,125 @@
-# `modules/notification` — use case powiadomień
+# `modules/notification` — use case wysyłki powiadomień backendowych
 
-`modules/notification` odpowiada za wysyłkę powiadomień backendowych w ramach jednolitego kontraktu biznesowego.
+Moduł `modules/notification` udostępnia prosty, stabilny kontrakt do uruchamiania powiadomień przez adapter backendowy i zapewnia spójne mapowanie błędów do warstwy aplikacyjnej.
 
-## Odpowiedzialność
+## Spis treści
+- [Cel modułu](#cel-modułu)
+- [Struktura](#struktura)
+- [Plik i funkcja](#plik-i-funkcja)
+- [Kontrakt](#kontrakt)
+- [Przepływ](#przepływ)
+- [Obsługa błędów](#obsługa-błędów)
+- [Przykłady](#przykłady)
+- [Wskazówki rozwojowe](#wskazówki-rozwojowe)
 
-- wywołanie `sendNotificationBackend` z payloadem,
-- normalizacja wyniku (`{ notified: true }`),
-- standaryzacja błędów transportowych do `NETWORK`.
+## Cel modułu
+
+Funkcja `sendNotificationUseCase`:
+- przyjmuje `NotificationPayload` i `sessionId`,
+- wywołuje `sendNotificationBackend(data)`,
+- normalizuje sukces do `{ notified: true }`,
+- mapuje błędy i niepowodzenia backendu do `NETWORK`.
+
+## Struktura
+
+```txt
+modules/notification/
+├─ notification.usecase.ts
+└─ README.md
+```
+
+## Plik i funkcja
+
+### `notification.usecase.ts`
+Plik: [`modules/notification/notification.usecase.ts`](./notification.usecase.ts)
+
+#### `sendNotificationUseCase(data, sessionId)`
+**Sygnatura logiczna:**
+```ts
+sendNotificationUseCase(
+  data: NotificationPayload,
+  sessionId: string,
+): Promise<{ notified: true }>
+```
+
+**Opis działania:**
+1. wywołuje adapter backendowy (`sendNotificationBackend`),
+2. sprawdza `res.success`,
+3. przy sukcesie zwraca `{ notified: true }`,
+4. przy błędzie tworzy `AppError` z `registryKey: "NETWORK"`.
+
+## Kontrakt
+
+### Input
+```ts
+{
+  data: NotificationPayload;
+  sessionId: string;
+}
+```
+
+### Output
+```ts
+{
+  notified: true;
+}
+```
 
 ## Przepływ
 
 ```txt
-Caller (np. API/use case)
-   ↓
-sendNotificationUseCase(payload, sessionId)
-   ↓
-sendNotificationBackend(payload)
-   ↓
-- success: { notified: true }
-- failure: createAppError(NETWORK)
-```
-
-## Kontrakt
-
-### Wejście
-
-- `data: NotificationPayload` — dane powiadomienia,
-- `sessionId: string` — kontekst sesji do diagnostyki.
-
-### Wyjście
-
-```ts
-{ notified: true }
+Caller (API / Use case)
+       ↓
+sendNotificationUseCase(data, sessionId)
+       ↓
+sendNotificationBackend(data)
+       ↓
+- success=true  -> { notified: true }
+- success=false -> AppError(NETWORK)
+- exception     -> AppError(NETWORK)
 ```
 
 ## Obsługa błędów
 
-- nieudana odpowiedź backendu (`success: false`) i wyjątki runtime mapowane są do `NETWORK`,
-- `meta` zawiera `payload` i `sessionId`, co pomaga przy analizie incydentów.
+Scenariusze mapowane do `NETWORK`:
+- backend zwraca `success: false`,
+- wyjątek runtime przy wywołaniu adaptera,
+- błąd transportu HTTP/API.
 
-## Dobre praktyki
+Do `meta` trafia:
+- `payload: data`,
+- `sessionId`.
 
-- trzymaj payload mały i serializowalny,
-- przekazuj sessionId z warstwy wywołującej,
-- nie wywołuj backend API bezpośrednio z komponentów UI — używaj use case.
+To ułatwia korelację błędów z konkretną próbą wysyłki.
+
+## Przykłady
+
+### Użycie w kodzie aplikacji
+```ts
+import { sendNotificationUseCase } from "@/modules/notification/notification.usecase";
+
+await sendNotificationUseCase(
+  {
+    subject: "Nowy lead",
+    message: "Użytkownik wysłał formularz kontaktowy",
+  },
+  "session_123",
+);
+```
+
+### Integracja w route handlerze
+```ts
+import { sendNotificationUseCase } from "@/modules/notification/notification.usecase";
+
+export async function POST(req: Request) {
+  const { payload, sessionId } = await req.json();
+  const result = await sendNotificationUseCase(payload, sessionId);
+  return Response.json(result);
+}
+```
+
+## Wskazówki rozwojowe
+
+- Rozszerzaj typ `NotificationPayload` po stronie adaptera `lib/api`.
+- Nie duplikuj logiki retry w module — trzymaj ją w warstwie infra.
+- Zachowuj ten sam kontrakt wyjścia (`{ notified: true }`) dla kompatybilności.
