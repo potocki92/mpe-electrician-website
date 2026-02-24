@@ -15,6 +15,9 @@ interface DataTableControllerProps<T> {
   expandMode?: "table" | "overlay";
 }
 
+/**
+ * Kontroler renderowania wierszy dla composable API.
+ */
 export const TableDataController = <T extends { id: string | number }>({
   data,
   columns,

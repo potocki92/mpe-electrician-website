@@ -10,6 +10,9 @@ import { useDataList } from "@/components/layout/data-tables/utils/use-data-list
 import { BaseDataRow } from "../types/base-types";
 import { DataListProps } from "../types/grid-types";
 
+/**
+ * Mobilny widok listy danych z obsługą rozwijania elementów.
+ */
 export const DataList = <T extends BaseDataRow>({
   data,
   columns,

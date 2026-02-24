@@ -1,3 +1,6 @@
+/**
+ * Nagłówek listy mobilnej zawierający etykiety lewej i prawej kolumny.
+ */
 import { memo } from "react";
 
 interface DataListHeaderProps {

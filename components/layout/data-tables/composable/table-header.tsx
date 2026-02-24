@@ -6,6 +6,9 @@ interface TableHeadProps<T> {
   columns: ColumnDef<T>[];
 }
 
+/**
+ * Nagłówek tabeli oparty o definicję kolumn.
+ */
 export const TableHead = <T,>({ columns }: TableHeadProps<T>) => (
   <thead>
     <tr className="border-b border-white/10 bg-black/40">
