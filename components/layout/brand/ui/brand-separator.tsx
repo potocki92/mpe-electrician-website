@@ -1,27 +1,10 @@
 /**
- * BrandSeparator Component
+ * Komponent `BrandSeparator`.
  *
- * Decorative vertical separator used between brand-related elements
- * (e.g. logo and brand name in navigation or footer).
+ * Dekoracyjny separator pionowy pomiędzy elementami marki
+ * (np. logo i tekstem).
  *
- * Features:
- * - Thin vertical line styled with Tailwind utilities.
- * - Subtle hover interaction via `group-hover`:
- *   - Increases opacity
- *   - Slightly scales vertically
- * - Smooth transition animation.
- * - Marked as decorative via `aria-hidden="true"` for accessibility.
- *
- * Example usage:
- * ```tsx
- * <div className="group flex items-center gap-3">
- *   <BrandLogo />
- *   <BrandSeparator />
- *   <BrandName />
- * </div>
- * ```
- *
- * @returns JSX element representing a decorative vertical separator
+ * @returns Element JSX reprezentujący dekoracyjny separator pionowy.
  */
 export const BrandSeparator = () => (
   <div

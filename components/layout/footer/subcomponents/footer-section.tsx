@@ -1,27 +1,12 @@
 import { FooterSectionProps } from "../footer.types";
 
 /**
- * FooterSection Component
+ * Komponent `FooterSection`.
  *
- * A reusable wrapper for footer content that includes a section title
- * and any child content (links, lists, or contact items).
+ * Uniwersalny kontener sekcji stopki, który wyświetla tytuł
+ * oraz dowolną zawartość przekazaną jako `children`.
  *
- * Features:
- * - Displays a section heading with consistent typography and spacing.
- * - Accepts any ReactNode as children.
- * - Ideal for grouping footer links, contact info, or services.
- *
- * Example usage:
- * ```tsx
- * <FooterSection title="Services">
- *   <ul>
- *     <FooterListItem>Electric Installations</FooterListItem>
- *     <FooterListItem>Lighting Installation</FooterListItem>
- *   </ul>
- * </FooterSection>
- * ```
- *
- * @returns JSX element representing a footer section
+ * @returns Element JSX reprezentujący sekcję stopki.
  */
 export const FooterSection = ({ title, children }: FooterSectionProps) => (
   <section>

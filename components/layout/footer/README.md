@@ -1,13 +1,13 @@
-## Footer Component Library
+## Biblioteka komponentów Footer
 
-A modular, responsive, and type-safe footer system for React/Next.js projects.
-This library is built with TypeScript, Tailwind CSS, and fully documented JSDoc, making it easy to integrate, maintain, and extend.
+Modułowy, responsywny i w pełni typowany system stopki dla projektów React/Next.js.
+Biblioteka została przygotowana w TypeScript i Tailwind CSS oraz opisana za pomocą JSDoc, dzięki czemu jest łatwa w integracji, utrzymaniu i dalszym rozwoju.
 
-## Table of Contents
-- [Overview](#overview)
-- [Installation](#installation)
-- [Structure](#structure)
-- [Components](#components)
+## Spis treści
+- [Przegląd](#przegląd)
+- [Instalacja](#instalacja)
+- [Struktura](#struktura)
+- [Komponenty](#komponenty)
   - [FooterLayout](#footerlayout)
   - [FooterBrandInfo](#footerbrandinfo)
   - [FooterContactSection](#footercontactsection)
@@ -18,192 +18,159 @@ This library is built with TypeScript, Tailwind CSS, and fully documented JSDoc,
   - [ContactItem](#contactitem)
   - [FooterAdminLink](#footeradminlink)
   - [Footer](#footer)
-- [Types](#types)
-- [Usage Example](#usage-example)
-- [Customization](#customization)
-- [License](#license)
+- [Typy](#typy)
+- [Przykład użycia](#przykład-użycia)
+- [Personalizacja](#personalizacja)
+- [Licencja](#licencja)
 
+## Przegląd
 
-## Overview
+System stopki składa się z modułowych organizmów i molekuł:
 
-The footer system is composed of modular organisms and molecules:
+**Organizmy**: sekcje wysokiego poziomu, np. `FooterLayout`, `FooterBottomBar`, `FooterBrandInfo`, `FooterContactSection`, `FooterServicesSection`.
 
-**Organisms**: Page-level sections like FooterLayout, FooterBottomBar, FooterBrandInfo, FooterContactSection, FooterServicesSection.
+**Molekuły**: reużywalne elementy, np. `FooterSection`, `FooterListItem`, `ContactItem`, `FooterAdminLink`.
 
-**Molecules**: Reusable elements like FooterSection, FooterListItem, ContactItem, FooterAdminLink.
+Wszystkie komponenty są typowane (TypeScript), udokumentowane (JSDoc), responsywne i dostępne, a do stylowania używają Tailwind CSS.
 
-All components are fully type-safe with TypeScript interfaces and documented via JSDoc for clarity. The system is responsive, accessible, and uses Tailwind CSS for styling.
+## Instalacja
 
-## Installation
-
-**1. Copy the footer folder into your project:**
+**1. Skopiuj folder `footer` do projektu:**
 
 ```bash
 src/components/footer
 ```
 
-**2. Ensure Tailwind CSS and lucide-react are installed:**
+**2. Upewnij się, że masz zainstalowane Tailwind CSS oraz lucide-react:**
 
 ```bash
 npm install tailwindcss lucide-react
 ```
-or
+
+lub
+
 ```bash
 yarn add tailwindcss lucide-react
 ```
 
-**3. Import and use the footer in your Next.js pages.**
+**3. Zaimportuj i użyj stopki w stronach Next.js.**
 
-## Structure
+## Struktura
 
-```
+```text
 footer/
-├─ footer.constants.ts          # Footer link data and contact items
-├─ footer.types.ts              # TypeScript interfaces for all components
-├─ footer-layout.tsx            # FooterLayout organism
-├─ footer-bottom-bar.tsx        # FooterBottomBar organism
-├─ footer-brand-info.tsx        # FooterBrandInfo organism
-├─ footer-contact-section.tsx   # FooterContactSection organism
-├─ footer-service-section.tsx   # FooterServicesSection organism
+├─ footer.constants.ts          # Dane linków i kontaktów w stopce
+├─ footer.types.ts              # Interfejsy TypeScript dla komponentów
+├─ footer-layout.tsx            # Organizm FooterLayout
+├─ footer-bottom-bar.tsx        # Organizm FooterBottomBar
+├─ footer-brand-info.tsx        # Organizm FooterBrandInfo
+├─ footer-contact-section.tsx   # Organizm FooterContactSection
+├─ footer-service-section.tsx   # Organizm FooterServicesSection
 ├─ subcomponents/
-│  ├─ footer-section.tsx        # FooterSection molecule
-│  ├─ footer-list-item.tsx      # FooterListItem molecule
-│  ├─ contact-item.tsx          # ContactItem molecule
-│  ├─ footer-admin-link.tsx     # FooterAdminLink molecule
-└─ footer.tsx                   # Main Footer assembly
+│  ├─ footer-section.tsx        # Molekuła FooterSection
+│  ├─ footer-list-item.tsx      # Molekuła FooterListItem
+│  ├─ footer-contact-item.tsx   # Molekuła ContactItem
+│  ├─ footer-admin-link.tsx     # Molekuła FooterAdminLink
+│  └─ README.md                 # Dokumentacja subkomponentów
+└─ footer.tsx                   # Główne złożenie stopki
 ```
 
-## Components
+## Komponenty
 
 ### FooterLayout
 
-- Props: FooterLayoutProps
-- Description: Main footer layout. Accepts brand, content, and bottomBar sections.
-- Usage:
-
-```tsx
-<FooterLayout
-  brand={<FooterBrandInfo />}
-  content={
-    <>
-      <FooterContactSection />
-      <FooterServicesSection />
-    </>
-  }
-  bottomBar={<FooterBottomBar />}
-/>
-```
-
----
+- **Props**: `FooterLayoutProps`
+- **Opis**: główny układ stopki. Przyjmuje sekcje `brand`, `content` i `bottomBar`.
 
 ### FooterBrandInfo
 
-- **Props**: `FooterBrandInfoProps` (none)
-- **Description**: Displays the brand logo and description. Responsive logo hidden on small screens.
-
----
+- **Props**: `FooterBrandInfoProps` (brak)
+- **Opis**: wyświetla logo marki i opis firmy. Na mniejszych ekranach logo jest ukryte.
 
 ### FooterContactSection
 
-- **Props**: `FooterContactSectionProps` (none)
-- **Description**: Maps over `CONTACT_ITEMS` array, showing phone, email, and location info.
-- Renders an `<a>` if `href` exists; otherwise a `<div>`.
-
----
+- **Props**: `FooterContactSectionProps` (brak)
+- **Opis**: renderuje elementy z `CONTACT_ITEMS` (telefon, e-mail, lokalizacja). Jeśli istnieje `href`, renderowany jest `<a>`, w przeciwnym razie `<div>`.
 
 ### FooterServicesSection
 
-- **Props**: `FooterServicesSectionProps` (none)
-- **Description**: Displays a list of services pulled from `FOOTER_LINKS.services`. Uses `FooterListItem` for each service.
-
----
+- **Props**: `FooterServicesSectionProps` (brak)
+- **Opis**: prezentuje listę usług z `FOOTER_LINKS.services`, używając `FooterListItem`.
 
 ### FooterBottomBar
 
-- **Props**: `FooterBottomBarProps` (none)
-- **Description**: Bottom section with copyright info and admin panel link.
-
----
+- **Props**: `FooterBottomBarProps` (brak)
+- **Opis**: dolny pasek z informacją copyright oraz odnośnikiem do panelu administracyjnego.
 
 ### FooterSection
 
 - **Props**: `FooterSectionProps`
-  - `title: string` — Section heading
-  - `children: ReactNode` — Section content
-- **Description**: Generic wrapper for footer sections.
-
----
+  - `title: string` — nagłówek sekcji
+  - `children: ReactNode` — zawartość sekcji
+- **Opis**: uniwersalny kontener sekcji w stopce.
 
 ### FooterListItem
 
 - **Props**: `FooterListItemProps`
-  - `children: ReactNode` — List content
-- **Description**: Styled list item used in footer sections.
-
----
+  - `children: ReactNode` — treść elementu listy
+- **Opis**: stylowany element listy używany w sekcjach stopki.
 
 ### ContactItem
 
 - **Props**: `FooterContactItemProps`
-  - `href?: string` — Optional tel/mailto link
-  - `icon: ComponentType<{ className?: string }>` — Icon component
-  - `children: ReactNode` — Display text
-- **Description**: Single contact item with icon and link/text.
-
----
+  - `href?: string` — opcjonalny link tel/mailto
+  - `icon: ComponentType<{ className?: string }>` — komponent ikony
+  - `children: ReactNode` — treść wyświetlana użytkownikowi
+- **Opis**: pojedynczy element kontaktowy z ikoną i linkiem/tekstem.
 
 ### FooterAdminLink
 
 - **Props**: `FooterAdminLinkProps`
-  - `href: string` — Link URL
-  - `children: ReactNode` — Link text or icon
-- **Description**: Small, uppercase link for admin panel. Adds `rel="nofollow"`.
-
----
+  - `href: string` — adres URL
+  - `children: ReactNode` — tekst lub ikona linku
+- **Opis**: mały link w wersalikach do panelu administracyjnego. Dodaje `rel="nofollow"`.
 
 ### Footer
 
-- **Props**: None
-- **Description**: Page-level footer that assembles `FooterLayout` with brand, content, and bottom bar.
+- **Props**: brak
+- **Opis**: komponent wysokiego poziomu, który składa `FooterLayout` z sekcją marki, treścią oraz dolnym paskiem.
 
----
+## Typy
 
-### Types
+Wszystkie typy propsów znajdują się w `footer.types.ts`:
 
-All props are defined in `footer.types.ts`:
+- `FooterLayoutProps` — `brand`, `content`, `bottomBar`
+- `FooterBrandInfoProps` — obecnie puste
+- `FooterContactSectionProps` — obecnie puste
+- `FooterServicesSectionProps` — obecnie puste
+- `FooterBottomBarProps` — obecnie puste
+- `FooterSectionProps` — `title`, `children`
+- `FooterListItemProps` — `children`
+- `FooterContactItemProps` — `href?`, `icon`, `children`
+- `FooterAdminLinkProps` — `href`, `children`
 
-- `FooterLayoutProps` — brand, content, bottomBar
-- `FooterBrandInfoProps` — currently empty
-- `FooterContactSectionProps` — currently empty
-- `FooterServicesSectionProps` — currently empty
-- `FooterBottomBarProps` — currently empty
-- `FooterSectionProps` — title, children
-- `FooterListItemProps` — children
-- `FooterContactItemProps` — href?, icon, children
-- `FooterAdminLinkProps` — href, children
+## Przykład użycia
 
-## Usage Example
-
-```ts
-import { Footer } from "@/components/footer/footer";
+```tsx
+import { Footer } from "@/components/layout/footer";
 
 export default function HomePage() {
   return (
     <div>
-      {/* page content */}
+      {/* zawartość strony */}
       <Footer />
     </div>
   );
 }
 ```
 
-## Customization
+## Personalizacja
 
-- Replace **logo or brand text** in `FooterBrandInfo`.
-- Add or remove **services** in `footer.constants.ts`.
-- Add or remove **contact items** in `CONTACT_ITEMS`.
-- Styling uses **Tailwind CSS**, so you can customize colors, spacing, and hover effects easily.
+- Zmień **logo lub tekst marki** w `FooterBrandInfo`.
+- Dodaj lub usuń **usługi** w `footer.constants.tsx`.
+- Dodaj lub usuń **dane kontaktowe** w `CONTACT_ITEMS`.
+- Stylowanie opiera się o **Tailwind CSS**, więc możesz łatwo dostosować kolory, odstępy i efekty interakcji.
 
-## License
+## Licencja
 
-MIT License. Free to use and modify in commercial and personal projects.
+Licencja MIT. Możesz dowolnie używać i modyfikować kod w projektach komercyjnych i prywatnych.

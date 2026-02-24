@@ -1,92 +1,92 @@
 import { LucideIcon } from "lucide-react";
-import type { ComponentType, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 /**
- * Props for the FooterBottomBar organism
- * 
- * This component currently does not accept any props.
+ * Właściwości organizmu `FooterBottomBar`.
+ *
+ * Komponent nie przyjmuje obecnie żadnych parametrów.
  */
 export interface FooterBottomBarProps {}
 
 /**
- * Props for the FooterBrandInfo organism
- * 
- * This component currently does not accept any props.
+ * Właściwości organizmu `FooterBrandInfo`.
+ *
+ * Komponent nie przyjmuje obecnie żadnych parametrów.
  */
 export interface FooterBrandInfoProps {}
 
 /**
- * Props for the FooterContactSection organism
- * 
- * This component currently does not accept any props.
+ * Właściwości organizmu `FooterContactSection`.
+ *
+ * Komponent nie przyjmuje obecnie żadnych parametrów.
  */
 export interface FooterContactSectionProps {}
 
 /**
- * Props for the FooterServicesSection organism
- * 
- * This component currently does not accept any props.
+ * Właściwości organizmu `FooterServicesSection`.
+ *
+ * Komponent nie przyjmuje obecnie żadnych parametrów.
  */
 export interface FooterServicesSectionProps {}
 
 /**
- * Props for a single footer list item
+ * Właściwości pojedynczego elementu listy w stopce.
  */
 export interface FooterListItemProps {
-  /** Content of the list item (text, icon, or other React nodes) */
+  /** Zawartość elementu listy (tekst, ikona lub dowolny węzeł React). */
   children: ReactNode;
 }
 
 /**
- * Props for a single contact item in the footer
+ * Właściwości pojedynczego elementu kontaktowego w stopce.
  */
 export interface FooterContactItemProps {
-  /** URL or special link (tel/mailto) */
+  /** Adres URL lub specjalny schemat odnośnika (np. `tel:` / `mailto:`). */
   href?: string;
-  /** Icon component from lucide-react */
+  /** Komponent ikony z biblioteki `lucide-react`. */
   icon: LucideIcon;
-  /** Display text or React nodes */
+  /** Tekst wyświetlany użytkownikowi lub dowolny węzeł React. */
   children: ReactNode;
 }
 
 /**
- * Props for a single admin link in the footer
+ * Właściwości pojedynczego linku administracyjnego w stopce.
  */
 export interface FooterAdminLinkProps {
-  /** The destination URL the link should navigate to */
+  /** Docelowy adres URL, do którego prowadzi link. */
   href: string;
-  /** Link text or React nodes */
+  /** Treść linku (tekst lub inny węzeł React). */
   children: ReactNode;
 }
 
 /**
- * Props for the FooterSection molecule
+ * Właściwości molekuły `FooterSection`.
  */
 export interface FooterSectionProps {
-  /** Section title */
+  /** Tytuł sekcji. */
   title: string;
-  /** Section content (any React node) */
+  /** Zawartość sekcji (dowolny węzeł React). */
   children: ReactNode;
 }
 
 /**
- * Props for FooterServicesList molecule
+ * Właściwości listy usług w stopce.
  */
 export interface FooterServicesListProps {
-  /** List of service names to display */
+  /** Lista nazw usług do wyświetlenia. */
   services: string[];
 }
 
 /**
- * Props for the main FooterLayout organism
+ * Właściwości głównego organizmu `FooterLayout`.
  */
 export interface FooterLayoutProps {
-  /** Brand section (logo + description) */
+  /** Sekcja marki (logo + opis). */
   brand: ReactNode;
 
-  /** Content section (contact info, services, etc.) */
+  /** Sekcja treści (kontakt, usługi itp.). */
   content: ReactNode;
 
-  /** Bottom bar (copyright info + admin link) */
+  /** Dolny pasek (copyright + link administracyjny). */
   bottomBar: ReactNode;
 }

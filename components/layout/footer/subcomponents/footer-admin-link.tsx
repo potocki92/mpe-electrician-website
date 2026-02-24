@@ -3,23 +3,12 @@ import Link from "next/link";
 import { FooterAdminLinkProps } from "../footer.types";
 
 /**
- * FooterAdminLink Component
+ * Komponent `FooterAdminLink`.
  *
- * A reusable link component for the admin panel footer.
- * Uses Next.js `Link` for client-side navigation and applies
- * consistent styling for small, uppercase footer links.
+ * Reużywalny link przeznaczony dla sekcji administracyjnej w stopce.
+ * Wykorzystuje `next/link` i stosuje ujednolicone style typograficzne.
  *
- * Features:
- * - Accepts any ReactNode as children (text, icons, or elements).
- * - Adds `rel="nofollow"` for SEO considerations.
- * - Tailwind CSS classes for typography, spacing, and hover effects.
- *
- * Example usage:
- * ```tsx
- * <FooterAdminLink href="/admin/settings">Settings</FooterAdminLink>
- * ```
- *
- * @returns JSX element representing a styled admin footer link
+ * @returns Element JSX reprezentujący stylowany link administracyjny w stopce.
  */
 export const FooterAdminLink = ({ href, children }: FooterAdminLinkProps) => (
   <Link

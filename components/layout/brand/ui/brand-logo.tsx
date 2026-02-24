@@ -6,27 +6,13 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 /**
- * BrandLogo Component
+ * Komponent `BrandLogo`.
  *
- * Animated brand logo used across the application (e.g. navbar, footer).
+ * Animowane logo marki wykorzystywane w obszarach layoutu,
+ * takich jak navbar czy stopka.
  *
- * Features:
- * - Displays company logo image using optimized `next/image`.
- * - Subtle hover animation using `motion` (scale effect).
- * - Accepts optional `className` for layout customization.
- * - Fully compatible with Tailwind utility classes.
- *
- * Animation details:
- * - On hover: scales to 1.05
- * - Uses spring transition (stiffness: 250, damping: 20)
- *
- * Example usage:
- * ```tsx
- * <BrandLogo className="h-10 w-10" />
- * ```
- *
- * @param className - Optional Tailwind/utility classes for layout control
- * @returns JSX element representing the animated brand logo
+ * @param className - Opcjonalne klasy CSS do kontroli wyglądu i układu.
+ * @returns Element JSX reprezentujący logo marki z animacją hover.
  */
 export const BrandLogo = ({ className }: { className?: string }) => (
   <motion.div

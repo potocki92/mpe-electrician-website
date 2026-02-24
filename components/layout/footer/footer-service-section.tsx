@@ -5,23 +5,17 @@ import { FooterListItem } from "./subcomponents/footer-list-item";
 import { FooterSection } from "./subcomponents/footer-section";
 
 /**
- * FooterServicesSection Component
+ * Komponent `FooterServicesSection`.
  *
- * Renders the "Nasze Usługi" (Our Services) section in the footer.
- * Dynamically maps over the `services` array from `FOOTER_LINKS` and displays
- * each service as a styled list item.
+ * Sekcja usług stopki. Renderuje listę nazw usług na podstawie
+ * danych z `FOOTER_LINKS.services`.
  *
- * Features:
- * - Uses `FooterSection` to wrap the content with a section title.
- * - Each service is rendered using `FooterListItem` for consistent styling.
- * - Tailwind CSS handles spacing and typography.
+ * Funkcje:
+ * - korzysta z `FooterSection` jako wspólnego kontenera sekcji,
+ * - renderuje każdą usługę przez `FooterListItem`,
+ * - zapewnia spójny styl i odstępy w obrębie listy.
  *
- * Example usage:
- * ```tsx
- * <FooterServicesSection />
- * ```
- *
- * @returns JSX element representing the services section of the footer
+ * @returns Element JSX reprezentujący sekcję usług w stopce.
  */
 export const FooterServicesSection = () => {
   return (

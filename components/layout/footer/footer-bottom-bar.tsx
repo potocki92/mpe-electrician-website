@@ -5,15 +5,11 @@ import { Lock } from "lucide-react";
 import { FooterAdminLink } from "./subcomponents/footer-admin-link";
 
 /**
- * FooterCopy Component
+ * Komponent pomocniczy `FooterCopy`.
  *
- * Displays the copyright information in the footer.
+ * Wyświetla informację o prawach autorskich z dynamicznie wyliczanym rokiem.
  *
- * Features:
- * - Shows the current year dynamically.
- * - Uses muted text and responsive alignment (center on small screens, left on larger screens).
- *
- * @returns JSX element representing the copyright text
+ * @returns Element JSX reprezentujący treść praw autorskich.
  */
 const FooterCopy = () => {
   const currentYear = new Date().getFullYear();
@@ -26,15 +22,11 @@ const FooterCopy = () => {
 };
 
 /**
- * FooterAdmin Component
+ * Komponent pomocniczy `FooterAdmin`.
  *
- * Renders the admin panel link with a lock icon.
+ * Renderuje link do panelu administracyjnego wraz z ikoną kłódki.
  *
- * Features:
- * - Displays a small lock icon next to the "Admin Panel" link.
- * - Uses the reusable FooterAdminLink component for navigation.
- *
- * @returns JSX element representing the admin panel link
+ * @returns Element JSX reprezentujący link do panelu administracyjnego.
  */
 const FooterAdmin = () => (
   <div className="flex items-center gap-2">
@@ -44,22 +36,17 @@ const FooterAdmin = () => (
 );
 
 /**
- * FooterBottomBar Component
+ * Komponent `FooterBottomBar`.
  *
- * Bottom section of the footer containing:
- * - Copyright information
- * - Admin panel link
+ * Dolna część stopki zawierająca sekcję copyright
+ * oraz odnośnik do panelu administracyjnego.
  *
- * Features:
- * - Responsive layout: stacks vertically on small screens and horizontally on larger screens.
- * - Top border separation and spacing for clarity.
+ * Funkcje:
+ * - responsywny układ (kolumna na małych ekranach, wiersz od `sm`),
+ * - oddzielenie od głównej zawartości stopki górną linią,
+ * - zachowanie spójnych odstępów i wyrównania elementów.
  *
- * Example usage:
- * ```tsx
- * <FooterBottomBar />
- * ```
- *
- * @returns JSX element representing the bottom bar of the footer
+ * @returns Element JSX reprezentujący dolny pasek stopki.
  */
 export const FooterBottomBar = () => (
   <div className="border-t border-border mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-6">
