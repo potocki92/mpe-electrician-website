@@ -7,8 +7,8 @@ import { useServiceContext } from "@/context/ServiceContext";
 import { useServices } from "@/hooks/service/useServices";
 import { Service } from "@/types/types";
 
-import { ResponsiveDataGrid } from "../organisms/data-display";
-import { DataColumn } from "../organisms/data-display/types/columns.types";
+import { ResponsiveDataGrid } from "../layout/data-tables";
+import { DataColumn } from "../layout/data-tables/types/columns-types";
 import { Section } from "../section";
 
 import { ServicesExpandedDetails } from "./_parts/ServicesExpandedDetails";

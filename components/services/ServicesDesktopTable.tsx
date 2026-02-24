@@ -8,7 +8,7 @@ import {
 import { useServiceSelection } from "@/hooks/service/useServiceSelection";
 import { ColumnDef, Service } from "@/types/types";
 
-import { DataTable } from "../dataTables";
+import { DataTable } from "../layout/data-tables/composable";
 
 
 interface ServicesDesktopTableProps {
