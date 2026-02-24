@@ -1,4 +1,5 @@
-import { ContactFormSchema, ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
+import { ContactFormSchema } from "@/components/features/contact/contact_form/contact_schema";
+import type { ContactFormValues } from "@/components/features/contact/contact_form/types";
 import { createAppError } from "@/lib/error/error.utils";
 
 /**

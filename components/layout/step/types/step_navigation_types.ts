@@ -1,6 +1,6 @@
 import type { UseFormReturn } from "react-hook-form";
 
-import type { ContactFormData } from "@/types/types";
+import type { ContactFormData } from "@/components/features/contact/contact_form/types";
 
 /**
  * Etykiety CTA dla nawigacji kroków formularza.

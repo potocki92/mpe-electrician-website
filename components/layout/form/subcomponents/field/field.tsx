@@ -4,8 +4,9 @@
 import { ComponentType } from "react";
 import { FieldErrors, UseFormRegister } from "react-hook-form";
 
+import type { ContactFormData } from "@/components/features/contact/contact_form/types";
 import { FormFieldConfig } from "@/types/form-fields";
-import { ContactFormData, FieldComponents } from "@/types/types";
+import { FieldComponents } from "@/types/types";
 
 import { InputField } from "./input";
 

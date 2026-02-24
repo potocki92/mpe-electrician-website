@@ -1,4 +1,4 @@
-import { ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
+import type { ContactFormValues } from "@/components/features/contact/contact_form/types";
 import { LeadInsert } from "@/types/domain";
 
 type MapToLeadParams = {

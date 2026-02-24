@@ -1,4 +1,4 @@
-import { ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
+import type { ContactFormValues } from "@/components/features/contact/contact_form/types";
 
 import { handleContactForm } from "./contact.usecase";
 import { validateContact } from "./contact.validation";

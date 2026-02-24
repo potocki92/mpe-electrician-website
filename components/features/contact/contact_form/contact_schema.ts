@@ -118,5 +118,3 @@ export const CONTACT_STEPS = [
     fields: ["name", "phone", "email", "privacyPolicy"] as const,
   },
 ];
-
-export type ContactFormValues = z.infer<typeof ContactFormSchema>;

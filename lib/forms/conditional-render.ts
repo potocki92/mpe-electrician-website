@@ -1,5 +1,5 @@
+import type { ContactFormData } from "@/components/features/contact/contact_form/types";
 import { FormFieldConfig } from "@/types/form-fields";
-import { ContactFormData } from "@/types/types";
 
 /**
  * Określa, czy pole formularza powinno zostać wyrenderowane na podstawie

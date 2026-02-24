@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { ContactFormData } from "@/types/types";
+import type { ContactFormData } from "@/components/features/contact/contact_form/types";
 
 /**
  * Treści UI pojedynczego kroku formularza kontaktowego.

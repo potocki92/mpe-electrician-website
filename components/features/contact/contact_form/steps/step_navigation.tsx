@@ -7,7 +7,8 @@ import { StepTrustBar } from "@/components/layout/step/step_trust_bar";
 import { REGISTRATION_STEPS } from "@/constants/steps";
 import { useStepContext } from "@/context/StepContext";
 import { FormFieldConfig } from "@/types/form-fields";
-import { ContactFormData } from "@/types/types";
+
+import { ContactFormData } from "../types";
 
 export const StepNavigation = memo(() => {
   const { step, totalSteps, nextStep, prevStep } = useStepContext();

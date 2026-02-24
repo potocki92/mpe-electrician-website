@@ -2,6 +2,7 @@
 import { X } from "lucide-react";
 import { ReactNode } from "react";
 
+import { MultiStepContactForm } from "@/components/features/contact/contact_form";
 import {
   Dialog,
   DialogTrigger,
@@ -12,8 +13,6 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog";
-
-import { MultiStepContactForm } from "../contact-form/MultiStepContactForm";
 
 interface ContactDialogProps {
   open: boolean;

@@ -8,8 +8,8 @@ import { Form } from "@/components/layout/form";
 import { Step } from "@/components/layout/step";
 import { cn } from "@/lib/utils";
 
-import { ContactFormValues } from "./contactSchema";
-import { StepNavigation } from "./steps/StepNavigation";
+import { StepNavigation } from "./steps/step_navigation";
+import { ContactFormValues } from "./types";
 
 interface ContactFormLayoutProps {
   form: UseFormReturn<ContactFormValues>;

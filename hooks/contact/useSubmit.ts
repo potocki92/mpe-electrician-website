@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
+import type { ContactFormValues } from "@/components/features/contact/contact_form/types";
 import { useServiceContext } from "@/context/ServiceContext";
 import { trackEvent } from "@/lib/analytics/client/event.client";
 import { getSessionId } from "@/lib/analytics/client/session.client";
