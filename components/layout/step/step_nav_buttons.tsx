@@ -3,9 +3,9 @@
 import { ChevronLeft } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
+import type { ContactFormData } from "@/components/features/contact/contact_form/types";
 import type { StepNavButtonsProps } from "@/components/layout/step/types";
 import { UniversalButton } from "@/components/UniversalButton";
-import type { ContactFormData } from "@/types/types";
 
 /**
  * Przyciski nawigacji formularza krokowego (wstecz/dalej/wyślij).

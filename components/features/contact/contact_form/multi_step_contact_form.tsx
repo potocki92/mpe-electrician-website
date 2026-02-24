@@ -3,20 +3,18 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 
 import { ContactThankYouModal } from "@/components/ContactThankYouModal";
 import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
 import { useContactSubmit } from "@/hooks/contact";
 
-import { ContactFormLayout } from "./ContactFormLayout";
+import { ContactFormLayout } from "./contact_form_layout";
 import {
   CONTACT_DEFAULT_VALUES,
   CONTACT_STEPS,
   ContactFormSchema,
-} from "./contactSchema";
-
-type ContactFormValues = z.infer<typeof ContactFormSchema>;
+} from "./contact_schema";
+import type { ContactFormValues } from "./types";
 
 export const MultiStepContactForm = ({ contactFormClass }: { contactFormClass?: string }) => {
   const [step, setStep] = useState(0);

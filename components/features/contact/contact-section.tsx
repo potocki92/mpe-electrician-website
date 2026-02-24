@@ -1,6 +1,6 @@
 "use client";
 
-import { MultiStepContactForm } from "@/components/organisms/contact-form/MultiStepContactForm";
+import { MultiStepContactForm } from "@/components/features/contact/contact_form";
 import { Section } from "@/components/section";
 import { CONTACT_CONTENT } from "@/constants/contact";
 import { useScrollReveal } from "@/hooks/scroll/useScrollReveal";

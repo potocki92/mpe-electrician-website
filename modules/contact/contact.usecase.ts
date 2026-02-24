@@ -1,6 +1,6 @@
 import { waitUntil } from "@vercel/functions";
 
-import { ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
+import type { ContactFormValues } from "@/components/features/contact/contact_form/types";
 import { trackServerEvent } from "@/lib/analytics/server/tracking.server";
 import { createAppError } from "@/lib/error/error.utils";
 import { checkFormRateLimit } from "@/lib/supabase/form-rate-limit-queries";

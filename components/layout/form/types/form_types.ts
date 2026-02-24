@@ -4,7 +4,7 @@ import { ComponentType, ReactNode } from "react";
 import { FieldErrors, FieldValues, UseFormRegister } from "react-hook-form";
 import z, { ZodTypeAny } from "zod";
 
-import { ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
+import type { ContactFormData } from "@/components/features/contact/contact_form/types";
 import { ServiceSelect } from "@/components/organisms/ServiceSelect";
 import { FormFieldConfig } from "@/types/form-fields";
 
@@ -36,9 +36,6 @@ export type CommonFieldProps = {
   className?: string;
   icon?: LucideIcon;
 };
-
-/** Canonical data shape returned from the contact form submission flow. */
-export type ContactFormData = ContactFormValues;
 
 /** Raw static step definition used to build multi-step form runtime config. */
 export interface RawStepConfig {

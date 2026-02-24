@@ -4,7 +4,8 @@ import { FieldErrors, UseFormRegister } from "react-hook-form";
 import { Form } from "@/components/layout/form";
 import { FormFieldset } from "@/components/layout/form/ui/layout";
 import { FormFieldConfig } from "@/types/form-fields";
-import { ContactFormData } from "@/types/types";
+
+import { ContactFormData } from "../types";
 
 export interface ContactStepProps {
   legend?: string;

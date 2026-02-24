@@ -2,9 +2,9 @@ import { LucideIcon } from "lucide-react";
 import { ReactNode, MouseEventHandler } from "react";
 import { FieldErrors } from "react-hook-form";
 
+import type { ContactFormData } from "@/components/features/contact/contact_form/types";
 import {
   BaseFormProps,
-  ContactFormData,
   FieldComponenProps,
   FieldComponentMap,
   FieldComponents,

@@ -7,7 +7,7 @@
  * - `endpoint` — ścieżkę HTTP używaną przez klienta.
  */
 
-import { ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
+import type { ContactFormValues } from "@/components/features/contact/contact_form/types";
 
 import { TrackEventWithGeo } from "../analytics/core/types";
 
