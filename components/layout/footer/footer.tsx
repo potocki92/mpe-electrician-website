@@ -5,6 +5,10 @@ import { FooterBrandInfo } from "./footer-brand-info";
 import { FooterContactSection } from "./footer-contact-section";
 import { FooterLayout } from "./footer-layout";
 import { FooterServicesSection } from "./footer-service-section";
+import { FooterAdminLink } from "./subcomponents/footer-admin-link";
+import { ContactItem } from "./subcomponents/footer-contact-item";
+import { FooterListItem } from "./subcomponents/footer-list-item";
+import { FooterSection } from "./subcomponents/footer-section";
 
 /**
  * Komponent `Footer`.
@@ -12,21 +16,18 @@ import { FooterServicesSection } from "./footer-service-section";
  * Komponent wysokiego poziomu, który składa kompletną stopkę strony
  * z sekcji marki, kontaktu, usług oraz dolnego paska informacyjnego.
  *
- * Funkcje:
- * - renderuje sekcję marki (`FooterBrandInfo`),
- * - renderuje sekcję kontaktową (`FooterContactSection`),
- * - renderuje sekcję usług (`FooterServicesSection`),
- * - renderuje dolny pasek z informacjami (`FooterBottomBar`),
- * - korzysta z responsywnego układu `FooterLayout`.
- *
- * Przykład użycia:
- * ```tsx
- * <Footer />
- * ```
- *
- * @returns Element JSX reprezentujący kompletną stopkę strony.
+ * Dodatkowo udostępnia composable API:
+ * - `Footer.Layout`
+ * - `Footer.BrandInfo`
+ * - `Footer.ContactSection`
+ * - `Footer.ServicesSection`
+ * - `Footer.BottomBar`
+ * - `Footer.Section`
+ * - `Footer.ListItem`
+ * - `Footer.ContactItem`
+ * - `Footer.AdminLink`
  */
-export const Footer = () => {
+const FooterRoot = () => {
   return (
     <FooterLayout
       brand={<FooterBrandInfo />}
@@ -40,3 +41,15 @@ export const Footer = () => {
     />
   );
 };
+
+export const Footer = Object.assign(FooterRoot, {
+  Layout: FooterLayout,
+  BrandInfo: FooterBrandInfo,
+  ContactSection: FooterContactSection,
+  ServicesSection: FooterServicesSection,
+  BottomBar: FooterBottomBar,
+  Section: FooterSection,
+  ListItem: FooterListItem,
+  ContactItem,
+  AdminLink: FooterAdminLink,
+});
