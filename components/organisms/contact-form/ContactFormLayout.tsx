@@ -4,8 +4,8 @@ import { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { UseFormReturn } from "react-hook-form";
 
+import { Form } from "@/components/layout/form";
 import { Step } from "@/components/layout/step";
-import { Form } from "@/components/molecules/form";
 import { cn } from "@/lib/utils";
 
 import { ContactFormValues } from "./contactSchema";

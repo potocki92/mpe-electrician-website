@@ -1,22 +1,34 @@
 import { LucideIcon } from "lucide-react";
-import { ReactNode, ComponentType, MouseEventHandler } from "react";
-import { FieldErrors, UseFormRegister, FieldValues } from "react-hook-form";
-import z, { ZodTypeAny } from "zod";
+import { ReactNode, MouseEventHandler } from "react";
+import { FieldErrors } from "react-hook-form";
 
-import { CalendarField } from "@/components/molecules/form/field/Calendar";
-import { CheckboxField } from "@/components/molecules/form/field/Checkbox";
-import { ChipsField } from "@/components/molecules/form/field/Chips";
-import { FileField } from "@/components/molecules/form/field/File";
-import { GeoField } from "@/components/molecules/form/field/Geo";
-import { InputField } from "@/components/molecules/form/field/Input";
-import { RadioField } from "@/components/molecules/form/field/Radio";
-import { SelectField } from "@/components/molecules/form/field/Select";
-import { AreaField } from "@/components/molecules/form/field/TextArea";
-import { ContactFormValues } from "@/components/organisms/contact-form/contactSchema";
-import { ServiceSelect } from "@/components/organisms/ServiceSelect";
+import {
+  BaseFormProps,
+  ContactFormData,
+  FieldComponenProps,
+  FieldComponentMap,
+  FieldComponents,
+  FieldOption,
+  RawStepConfig,
+  buildZodSchema,
+  fieldToZod,
+  CommonFieldProps,
+} from "@/components/layout/form/types/form_types";
 
 import { Lead, LeadStatus } from "./domain";
-import { FieldType, FormFieldConfig } from "./form-fields";
+import { FieldType } from "./form-fields";
+
+export type {
+  BaseFormProps,
+  CommonFieldProps,
+  ContactFormData,
+  FieldComponenProps,
+  FieldComponentMap,
+  FieldOption,
+  RawStepConfig,
+};
+
+export { FieldComponents, buildZodSchema, fieldToZod };
 
 export type SubmitStatus = "idle" | "success" | "error" | "warning";
 export type NavigationVariants = "desktop" | "mobile";
@@ -34,64 +46,6 @@ export interface LeadItemProps {
   onStatusChange: (id: string, status: LeadStatus) => void;
 }
 
-export interface FieldOption {
-  label: string;
-  value: string;
-  icon?: string;
-  description?: string;
-}
-
-export const FieldComponents: FieldComponentMap = {
-  input: InputField,
-  textarea: AreaField,
-  calendar: CalendarField,
-  checkbox: CheckboxField,
-  file: FileField,
-  radio: RadioField,
-  select: SelectField,
-  chips: ChipsField,
-  "service-select": ServiceSelect,
-};
-
-export type CommonFieldProps = {
-  id: string;
-  name: string;
-  label?: ReactNode;
-  hint?: ReactNode;
-  placeholder?: string;
-  options?: readonly FieldOption[];
-  className?: string;
-  icon?: LucideIcon;
-};
-
-export type ContactFormData = ContactFormValues;
-export interface RawStepConfig {
-  id: number;
-  title: string;
-  description: string;
-  legend: string;
-  fields: readonly FormFieldConfig[];
-  ui: {
-    submitLabel?: string;
-    nextLabel?: string;
-  };
-}
-
-export interface BaseFormProps<T extends FieldValues = ContactFormData> {
-  register: UseFormRegister<T>;
-  errors?: FieldErrors<T>;
-}
-
-export type ContactRegisterFormProps = BaseFormProps<ContactFormData>;
-export type FieldComponenProps<T> = T & {
-  register: UseFormRegister<ContactFormData>;
-  errors?: FieldErrors<ContactFormData>;
-};
-export type FieldComponentMap = {
-  [K in FormFieldConfig["type"]]: ComponentType<
-    FieldComponenProps<Extract<FormFieldConfig, { type: K }>>
-  >;
-};
 export interface TabConfig<T extends string = string> {
   id: T;
   label: string;
@@ -180,62 +134,6 @@ export interface FieldConfig<T> {
   placeholder?: string;
   type: FieldType;
 }
-
-export const fieldToZod = (field: FormFieldConfig): ZodTypeAny => {
-  if (field.schema) {
-    return field.schema;
-  }
-  let schema: ZodTypeAny;
-  switch (field.type) {
-    case "input":
-    case "textarea":
-      schema = z.string();
-      break;
-
-    case "checkbox":
-      schema = z.boolean();
-      break;
-
-    case "select":
-    case "radio":
-      schema = z.string();
-      break;
-
-    case "chips":
-    case "service-select":
-      schema = z.array(z.string());
-      break;
-
-    case "calendar":
-      schema = z.string();
-      break;
-
-    case "file":
-      schema = z.instanceof(File).nullable();
-      break;
-
-    default:
-      schema = z.any();
-  }
-
-  if (field.required) {
-    schema = schema.refine((v) => v !== undefined && v !== null && v !== "", {
-      message: "Pole wymagane",
-    });
-  }
-
-  return schema;
-};
-
-export const buildZodSchema = (fields: readonly FormFieldConfig[]) => {
-  const shape: Record<string, ZodTypeAny> = {};
-
-  fields.forEach((field) => {
-    shape[field.name as string] = fieldToZod(field);
-  });
-
-  return z.object(shape);
-};
 
 export enum Steps {
   SERVICES = 1,

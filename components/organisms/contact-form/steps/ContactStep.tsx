@@ -1,8 +1,8 @@
 "use client";
 import { FieldErrors, UseFormRegister } from "react-hook-form";
 
-import { FormFieldset } from "@/components/atoms/form/layout";
-import { Form } from "@/components/molecules/form";
+import { Form } from "@/components/layout/form";
+import { FormFieldset } from "@/components/layout/form/ui/layout";
 import { FormFieldConfig } from "@/types/form-fields";
 import { ContactFormData } from "@/types/types";
 

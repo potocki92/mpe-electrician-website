@@ -8,7 +8,7 @@ import { useContactServiceLogic } from "@/hooks/contact";
 import { CommonFieldProps } from "@/types/types";
 import { ServiceType } from "@/types/types";
 
-import { FieldWrapper } from "../molecules/form/field/Wrapper";
+import { FieldWrapper } from "../layout/form/subcomponents/field/wrapper";
 
 export const ServiceSelect = ({
   name,
