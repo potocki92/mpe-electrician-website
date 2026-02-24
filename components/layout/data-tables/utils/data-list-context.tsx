@@ -15,10 +15,16 @@ interface DataListContextValue<T extends BaseDataRow = any> {
 
 const DataListContext = createContext<DataListContextValue | null>(null);
 
+/**
+ * Hook dostępu do kontekstu listy mobilnej.
+ */
 export const useDataListContext = <T extends BaseDataRow>() => {
   const context = useContext(DataListContext);
   if (!context) throw new Error("DataListRow must be used within DataList");
   return context as DataListContextValue<T>;
 };
 
+/**
+ * Provider kontekstu dla widoku `DataList`.
+ */
 export const DataListProvider = DataListContext.Provider;

@@ -14,6 +14,10 @@ interface TableRowProps<T> {
   getRowProps?: (item: T) => React.HTMLAttributes<HTMLTableRowElement>;
   expandMode?: "table" | "overlay";
 }
+
+/**
+ * Pojedynczy wiersz composable tabeli z opcjonalnym panelem rozwijanym.
+ */
 export const TableRow = <T extends { id: string | number }>({
   item,
   columns,

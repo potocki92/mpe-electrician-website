@@ -6,6 +6,9 @@ interface DataTableRootProps {
   className?: string;
 }
 
+/**
+ * Zewnętrzny kontener tabeli z obsługą przewijania poziomego.
+ */
 export const TableDataRoot = ({ children, className }: DataTableRootProps) => {
   return (
     <div
