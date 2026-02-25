@@ -1,16 +1,16 @@
 export const HERO_STATS = [
   {
-    icon: "images/hero/czystosc_i_montaz.png",
+    icon: "/images/hero/czystosc_i_montaz.png",
     value: "Czysty Montaż",
     label: "Bez pyłu i gruzu",
   },
   {
-    icon: "images/hero/uprawnienia_sep.png",
+    icon: "/images/hero/uprawnienia_sep.png",
     value: "Uprawnienia SEP",
     label: "Eksploatacja i Dozór",
   },
   {
-    icon: "images/hero/gwarancja.png",
+    icon: "/images/hero/gwarancja.png",
     value: "Pełna Gwarancja",
     label: "Faktura i ubezpieczenie",
   },

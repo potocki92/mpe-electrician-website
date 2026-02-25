@@ -20,13 +20,14 @@ export const StepRoot = <E extends React.ElementType = "section">({
   totalSteps,
   nextStep,
   prevStep,
+  isLastStep,
   canProceed,
   ...props
 }: StepRootProps<E>) => {
   const Component = as ?? "section";
 
   return (
-    <StepContext.Provider value={{ step, totalSteps, nextStep, prevStep, canProceed }}>
+    <StepContext.Provider value={{ step, totalSteps, nextStep, prevStep, canProceed, isLastStep }}>
       <Component
         {...props}
         className={cn(
