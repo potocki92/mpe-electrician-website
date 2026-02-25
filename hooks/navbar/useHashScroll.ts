@@ -13,19 +13,23 @@ export const useHashScroll = () => {
     const hash = window.location.hash;
     if (!hash) return;
 
-    const id = hash.replace("#", "");
-    const element = document.getElementById(id);
-    if (!element) return;
+    const timer = setTimeout(() => {
+      const id = hash.replace("#", "");
+      const element = document.getElementById(id);
+      if (!element) return;
 
-    const navbar = document.getElementById("site-navbar");
-    const navbarHeight = 80;
+      const navbar = document.getElementById("site-navbar");
+      const navbarHeight = navbar?.offsetHeight ?? 0;
 
-    const position =
-      element.offsetTop - navbarHeight - NAVBAR_SCROLL_OFFSET;
+      const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+      const position = elementPosition - navbarHeight - NAVBAR_SCROLL_OFFSET;
 
-    window.scrollTo({
-      top: position,
-      behavior: "auto",
-    });
+      window.scrollTo({
+        top: position,
+        behavior: "auto", // Przy starcie strony lepiej "auto"
+      });
+    }, 100);
+
+    return () => clearTimeout(timer);
   }, []);
 };

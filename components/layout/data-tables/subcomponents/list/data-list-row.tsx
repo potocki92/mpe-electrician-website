@@ -66,7 +66,7 @@ const DataListRowInner = <T extends BaseDataRow>({
   return (
     <div
       className={cn(
-        "group relative border-b bg-white/5 backdrop-blur-xl transition-colors hover:bg-white/8",
+        "group relative border-b backdrop-blur-xl transition-colors hover:bg-white/8",
         isLast && "border-0",
       )}
     >

@@ -24,18 +24,16 @@ export const useNavbarActions = () => {
     const element = document.getElementById(id);
     if (!element) return;
 
-    const navbar = document.getElementById("site-navbar");
-    const navbarHeight = navbar?.offsetHeight ?? 0;
-
-    const position =
-      element.offsetTop - navbarHeight - NAVBAR_SCROLL_OFFSET;
-
+    const navbarHeight = 80;
+    const elementPosition =
+      element.getBoundingClientRect().top + window.scrollY;
+    const offsetPosition =
+      elementPosition - navbarHeight - NAVBAR_SCROLL_OFFSET;
     window.scrollTo({
-      top: position,
+      top: offsetPosition,
       behavior: "smooth",
     });
 
-    // aktualizujemy hash BEZ przeładowania
     history.replaceState(null, "", `#${id}`);
   };
 
@@ -50,10 +48,9 @@ export const useNavbarActions = () => {
 
       closeMobileMenu();
 
-      // czekamy aż drawer się zamknie
       setTimeout(() => {
         scrollToTarget(id);
-      }, 200);
+      }, 300);
     };
 
   return { handleSmoothScroll, scrollToTarget };

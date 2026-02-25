@@ -10,7 +10,7 @@ import { SectionTitle } from "./section_title";
 import type { SectionRootProps } from "./types";
 
 const SECTION_BASE_CLASSNAME =
-  "flex flex-col justify-center items-center pt-24 px-4 bg-[#0a0a0a] overflow-hidden";
+  "flex flex-col justify-center items-center pt-20 px-4 bg-[#0a0a0a] overflow-hidden";
 
 const SectionRoot = ({ children, ref, id, className }: SectionRootProps) => {
   return (
