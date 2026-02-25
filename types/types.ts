@@ -31,7 +31,6 @@ export type {
 export { FieldComponents, buildZodSchema, fieldToZod };
 
 export type SubmitStatus = "idle" | "success" | "error" | "warning";
-export type { NavigationVariants, NavbarLinkProps } from "./navbar";
 export type AdminTabId = "leads" | "services";
 export type GridSpan = "full" | "half";
 

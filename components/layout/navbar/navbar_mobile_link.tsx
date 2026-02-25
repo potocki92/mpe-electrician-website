@@ -2,7 +2,8 @@
 
 import { useNavbarActions } from "@/components/layout/navbar/hooks/useNavbarActions";
 import { NavbarLink } from "@/components/layout/navbar/ui";
-import { NavbarLinkProps } from "@/types/navbar";
+
+import { NavbarLinkProps } from "./types";
 
 export const NavbarMobileLink = ({
   href,

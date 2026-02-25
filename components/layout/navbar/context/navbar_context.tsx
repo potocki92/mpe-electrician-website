@@ -2,7 +2,7 @@
 
 import { createContext, useState, ReactNode, useCallback } from "react";
 
-import { NavbarContextType } from "@/components/layout/navbar/types";
+import { NavbarContextType } from "../types";
 
 export const NavbarContext = createContext<NavbarContextType | undefined>(
   undefined,
