@@ -5,8 +5,9 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { ContactThankYouModal } from "@/components/ContactThankYouModal";
-import { CONTACT_STEPS_CONFIG } from "@/constants/contact";
 import { useContactSubmit } from "@/hooks/contact";
+
+import { CONTACT_STEPS_CONFIG } from "../constants/contact";
 
 import { ContactFormLayout } from "./contact_form_layout";
 import {

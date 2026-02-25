@@ -2,9 +2,9 @@
 
 import { MultiStepContactForm } from "@/components/features/contact/contact_form";
 import { Section } from "@/components/layout/section";
-import { CONTACT_CONTENT } from "@/constants/contact";
 import { useScrollReveal } from "@/hooks/scroll/useScrollReveal";
 
+import { CONTACT_CONTENT } from "./constants/contact";
 import { ContactBackground } from "./ui";
 
 /**

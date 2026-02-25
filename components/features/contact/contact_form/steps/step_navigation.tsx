@@ -4,10 +4,10 @@ import { useFormContext } from "react-hook-form";
 
 import { StepNavButtons } from "@/components/layout/step/step_nav_buttons";
 import { StepTrustBar } from "@/components/layout/step/step_trust_bar";
-import { REGISTRATION_STEPS } from "@/constants/steps";
 import { useStepContext } from "@/context/StepContext";
 import { FormFieldConfig } from "@/types/form-fields";
 
+import { REGISTRATION_STEPS } from "../../constants/steps";
 import { ContactFormData } from "../types";
 
 export const StepNavigation = memo(() => {

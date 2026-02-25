@@ -2,8 +2,9 @@
 
 import { useNavbarActions } from "@/components/layout/navbar/hooks/useNavbarActions";
 import { NavbarLink } from "@/components/layout/navbar/ui";
-import { NAVBAR_LINKS } from "@/constants/navbar";
-import { useActiveSection } from "@/hooks/useActiveSection";
+import { useActiveSection } from "@/components/layout/navbar/hooks/useActiveSection";
+
+import { NAVBAR_LINKS } from "./constants/navbar";
 
 export const NavbarDesktopList = () => {
   const { handleSmoothScroll } = useNavbarActions();
