@@ -1,7 +1,7 @@
 "use client";
 import { Menu, X } from "lucide-react";
 
-import { useNavbar } from "@/hooks/navbar/useNavbar";
+import { useNavbar } from "@/components/layout/navbar/hooks/useNavbar";
 
 export const NavbarMenuToggle = () => {
   const { isMobileMenuOpen, toggleMobileMenu } = useNavbar();

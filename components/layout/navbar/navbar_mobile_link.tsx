@@ -1,14 +1,14 @@
 "use client";
 
+import { useNavbarActions } from "@/components/layout/navbar/hooks/useNavbarActions";
 import { NavbarLink } from "@/components/layout/navbar/ui";
-import { useNavbarActions } from "@/hooks/navbar/useNavbarActions";
 import { NavbarLinkProps } from "@/types/navbar";
 
 export const NavbarMobileLink = ({
   href,
   label,
   variant = "mobile",
-  isActive
+  isActive,
 }: NavbarLinkProps) => {
   const { handleSmoothScroll } = useNavbarActions();
 

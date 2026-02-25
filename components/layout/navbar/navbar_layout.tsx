@@ -2,10 +2,10 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef } from "react";
 
+import { useHashScroll } from "@/components/layout/navbar/hooks/useHashScroll";
+import { useNavbar } from "@/components/layout/navbar/hooks/useNavbar";
+import { useNavbarActions } from "@/components/layout/navbar/hooks/useNavbarActions";
 import { NavbarLogo } from "@/components/layout/navbar/ui";
-import { useHashScroll } from "@/hooks/navbar/useHashScroll";
-import { useNavbar } from "@/hooks/navbar/useNavbar";
-import { useNavbarActions } from "@/hooks/navbar/useNavbarActions";
 import { useScrollPosition } from "@/hooks/scroll/useScrollPosition";
 import { useHasMounted } from "@/hooks/useHasMounted";
 import { useIsMobile } from "@/hooks/useIsMobile";

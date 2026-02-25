@@ -1,15 +1,13 @@
 "use client";
 
+import { useNavbarActions } from "@/components/layout/navbar/hooks/useNavbarActions";
 import { NavbarLink } from "@/components/layout/navbar/ui";
 import { NAVBAR_LINKS } from "@/constants/navbar";
-import { useNavbarActions } from "@/hooks/navbar/useNavbarActions";
 import { useActiveSection } from "@/hooks/useActiveSection";
 
 export const NavbarDesktopList = () => {
   const { handleSmoothScroll } = useNavbarActions();
-  const activeSection = useActiveSection(
-    NAVBAR_LINKS.map((link) => link.id)
-  );
+  const activeSection = useActiveSection(NAVBAR_LINKS.map((link) => link.id));
 
   return (
     <div className="relative hidden md:flex items-center gap-8">
