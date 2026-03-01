@@ -1,7 +1,7 @@
 // app/api/contact/route.ts
 import { NextRequest, NextResponse } from "next/server";
 
-import { getClientIp } from "@/lib/api/getClientIp";
+import { getServerSessionId } from "@/lib/api/getServerSessionId";
 import { withErrorHandling } from "@/lib/api/withErrorHandling";
 import { contactOrchestrator } from "@/modules/contact/contact.orchestrator";
 
@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 
 // app/api/contact/route.ts
 export const POST = withErrorHandling(async (req: NextRequest) => {
-  const sessionId = req.headers.get("x-session-id") ?? getClientIp(req);
+  const sessionId = getServerSessionId(req);
   const contentType = req.headers.get("content-type") ?? "";
 
   if (contentType.includes("application/json")) {

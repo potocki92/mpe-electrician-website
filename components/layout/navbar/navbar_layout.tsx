@@ -131,7 +131,7 @@ export const NavbarLayout = () => {
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="relative z-50 mx-4 mb-4 overflow-hidden rounded-2xl border border-white/15 bg-card/95 shadow-2xl backdrop-blur-xl md:hidden"
+              className="relative z-50 mx-4 mb-4 overflow-hidden shadow-2xl md:hidden"
             >
               <NavbarMobileDrawer />
             </motion.div>
