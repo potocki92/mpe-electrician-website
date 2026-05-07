@@ -19,6 +19,7 @@ export const UniversalButton = ({
   disabled,
   variant = "primary",
   fullWidth = false,
+  className,
   ...props
 }: UniversalButtonProps) => {
 
@@ -29,10 +30,11 @@ export const UniversalButton = ({
     ghost: "bg-transparent text-foreground hover:bg-muted",
   };
   const finalClasses = cn(
-    "z-10 flex items-center justify-center gap-2 font-semibold rounded-md text-sm transition-colors",
+    "z-10 flex items-center justify-center gap-2 font-semibold rounded-md text-sm transition-colors cursor-pointer touch-manipulation",
     variants[variant],
-    "w-full px-4 py-3 sm:w-auto sm:h-9 sm:cursor-pointer", 
-  fullWidth ? "w-full" : ""
+    "px-4 py-3 sm:h-9",
+    fullWidth ? "w-full" : "w-full sm:w-auto",
+    className,
   );
   return (
     <button

@@ -17,7 +17,7 @@ interface StepContentProps extends HTMLAttributes<HTMLElement> {
 export const StepContent = ({ children, className }: StepContentProps) => (
   <div
     className={cn(
-      "flex flex-col overflow-hidden transition-all duration-500 ease-in-out",
+      "flex flex-col overflow-x-hidden transition-all duration-500 ease-in-out",
       className,
     )}
   >

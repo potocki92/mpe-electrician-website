@@ -41,20 +41,22 @@ export const StepNavButtons = ({
   };
 
   return (
-    <div className="flex gap-3 items-center w-full relative">
-      <AnimatePresence>
+    <div className="flex gap-3 items-stretch w-full relative">
+      <AnimatePresence initial={false}>
         {!isFirstStep && (
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
+            initial={{ opacity: 0, width: 0 }}
+            animate={{ opacity: 1, width: "3rem" }}
+            exit={{ opacity: 0, width: 0 }}
             transition={{ duration: 0.3 }}
+            className="shrink-0 overflow-hidden"
           >
             <UniversalButton
               type="button"
               variant="outline"
               onClick={onPrev}
-              className="w-12 flex justify-center"
+              className="w-12 px-0"
+              aria-label="Cofnij do poprzedniego kroku"
             >
               <ChevronLeft />
             </UniversalButton>
@@ -62,21 +64,16 @@ export const StepNavButtons = ({
         )}
       </AnimatePresence>
 
-      <motion.div
-        initial={{ width: "100%" }}
-        animate={{ width: isFirstStep ? "100%" : "calc(100% - 3rem)" }}
-        transition={{ duration: 0.3 }}
-      >
+      <div className="flex-1 min-w-0">
         <UniversalButton
           type="button"
           fullWidth
           onClick={handleNext}
           isLoading={isSubmitting}
-          className="w-full"
         >
           {isLastStep ? labels.submit : labels.next}
         </UniversalButton>
-      </motion.div>
+      </div>
     </div>
   );
 };

@@ -17,14 +17,16 @@ export const FileUploadDropzone = ({
   const inputId = "file-input";
 
   return (
-    <BaseFileDropzone onClick={() => document.getElementById(inputId)?.click()}>
+    <>
       <FileHiddenInput
         id={inputId}
         accept="image/*,.pdf"
         onChange={onFileSelect}
       />
-      <FileUploadIcon />
-      <FileHint text="Dodaj projekt w PDF lub zdjęcie instalacji (max 5MB)" />
-    </BaseFileDropzone>
+      <BaseFileDropzone htmlFor={inputId}>
+        <FileUploadIcon />
+        <FileHint text="Dodaj projekt w PDF lub zdjęcie instalacji (max 5MB)" />
+      </BaseFileDropzone>
+    </>
   );
 };

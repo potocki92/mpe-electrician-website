@@ -15,9 +15,14 @@ export const FileHiddenInput = ({
     <input
       id={id}
       type="file"
-      hidden
       accept={accept}
-      onChange={(e) => onChange(e.target.files?.[0] || null)}
+      onChange={(e) => {
+        onChange(e.target.files?.[0] || null);
+        e.target.value = "";
+      }}
+      className="sr-only"
+      tabIndex={-1}
+      aria-hidden="true"
     />
   );
 };
