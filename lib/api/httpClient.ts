@@ -74,7 +74,7 @@ const toFormData = (payload: JsonObject): FormData => {
 export const httpClient = async <T>(
   url: string,
   options: HttpClientOptions = {},
-  timeout = 5000,
+  timeout = 30000,
 ): Promise<ApiResponse<T>> => {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeout);

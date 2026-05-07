@@ -104,7 +104,7 @@ export const CONTACT_DEFAULT_VALUES: z.infer<typeof ContactFormSchema> = {
   name: "",
   phone: "",
   email: "",
-  privacyPolicy: true,
+  privacyPolicy: false as unknown as true,
 };
 
 export const CONTACT_STEPS = [
