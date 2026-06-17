@@ -78,7 +78,7 @@ export const ContactFormSchema = z.object({
     .min(1, "Numer telefonu jest wymagany")
     .min(9, "Numer telefonu jest za krótki")
     .max(20, "Numer telefonu jest za długi")
-    .regex(/^[0-9+\s-]{9,}$/, "Niepoprawny numer telefonu"),
+    .regex(/^[0-9+\s\-()]{9,}$/, "Niepoprawny numer telefonu"),
 
   email: z
     .string()

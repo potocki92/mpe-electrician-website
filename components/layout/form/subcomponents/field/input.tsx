@@ -16,11 +16,27 @@ export const InputField = ({
   icon,
   ...props
 }: CommonFieldProps) => {
-  const { register } = useFormContext();
+  const {
+    register,
+    formState: { errors },
+  } = useFormContext();
+
+  const hasError = Boolean(errors[name]);
+  const describedBy =
+    [hint ? `${name}-hint` : null, hasError ? `${name}-error` : null]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
   return (
     <FieldWrapper name={name} label={label} hint={hint}>
       <div className="relative w-full">
-        <BaseInput {...register(name)} {...props} id={name} />
+        <BaseInput
+          {...register(name)}
+          {...props}
+          id={name}
+          aria-invalid={hasError || undefined}
+          aria-describedby={describedBy}
+        />
         {icon && <InputIcon icon={icon} />}
       </div>
     </FieldWrapper>

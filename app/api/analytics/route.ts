@@ -12,11 +12,10 @@ export const POST = withApiHandler<AnalyticsAPI.Response>(
     const events: AnalyticsAPI.Request = await req.json();
 
     if (!Array.isArray(events)) {
-      createAppError({
+      throw createAppError({
         code: "ANALYTICS_BAD_REQUEST",
         message: "Invalid analytics payload",
       });
-      throw new Error("Invalid payload");
     }
 
     await storeAnalyticsEvents(events);

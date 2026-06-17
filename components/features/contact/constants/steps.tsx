@@ -48,6 +48,7 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
         label: "Gdzie realizujemy zlecenie?",
         placeholder: "Miejscowość lub kod pocztowy",
         hint: "Działamy lokalnie — sprawdzimy dostępność",
+        autoComplete: "address-level2",
         schema: z.string().min(2, "Podaj miejscowość lub kod pocztowy"),
         icon: MapPin
       } as InputFieldConfig,
@@ -81,6 +82,7 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
         label: "Dodatkowe informacje",
         placeholder:
           " • Dom czy mieszkanie?\n • Nowa instalacja czy modernizacja?\n • Przybliżona liczba punktów",
+        maxLength: 2000,
         schema: z.string().optional(),
       } as InputFieldConfig<"text">,
       {
@@ -107,6 +109,7 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
         inputType: "text",
         label: "Imię",
         placeholder: "Twoje imię",
+        autoComplete: "name",
         schema: z.string().min(2, "Podaj swoje imię"),
         icon: User,
       } as InputFieldConfig<"text">,
@@ -118,6 +121,8 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
         label: "Telefon",
         placeholder: "Numer telefonu",
         hint: "Oddzwonimy tylko raz",
+        autoComplete: "tel",
+        inputMode: "tel",
         schema: z.string().min(9, "Numer telefonu jest za krótki"),
         icon: Phone,
       } as InputFieldConfig<"tel">,
@@ -129,6 +134,8 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
         label: "Email",
         placeholder: "Adres email",
         hint: "Wyślemy tu wycenę",
+        autoComplete: "email",
+        inputMode: "email",
         schema: z.string().email("Niepoprawny format email"),
         icon: Mail,
       } as InputFieldConfig<"email">,

@@ -11,22 +11,40 @@ import { SubmitStatus } from "@/types/types";
 
 import { useBreakpoint } from "../useBreakpoint";
 
-const CONTACT_SUBMITTED_KEY = "contactFormSubmitted";
+import { clearFormDraft } from "./useFormDraft";
+
+const CONTACT_SUBMITTED_KEY = "contactFormSubmittedAt";
+const RESUBMIT_COOLDOWN = 1000 * 60 * 60 * 24; // 24h
 
 /**
- * Sprawdza, czy formularz został już wysłany z bieżącej przeglądarki.
+ * Sprawdza, czy formularz został wysłany z bieżącej przeglądarki
+ * w ciągu ostatnich 24h. Po tym czasie powracający klient może
+ * wysłać nowe zapytanie.
  */
 const hasAlreadySubmittedForm = (): boolean => {
   if (typeof window === "undefined") return false;
-  return localStorage.getItem(CONTACT_SUBMITTED_KEY) === "1";
+
+  const raw = localStorage.getItem(CONTACT_SUBMITTED_KEY);
+  if (!raw) return false;
+
+  const submittedAt = Number(raw);
+  if (!Number.isFinite(submittedAt)) {
+    localStorage.removeItem(CONTACT_SUBMITTED_KEY);
+    return false;
+  }
+
+  const isWithinCooldown = Date.now() - submittedAt < RESUBMIT_COOLDOWN;
+  if (!isWithinCooldown) localStorage.removeItem(CONTACT_SUBMITTED_KEY);
+
+  return isWithinCooldown;
 };
 
 /**
- * Oznacza formularz jako wysłany w localStorage.
+ * Oznacza formularz jako wysłany w localStorage (znacznik czasu).
  */
 const markFormAsSubmitted = (): void => {
   if (typeof window === "undefined") return;
-  localStorage.setItem(CONTACT_SUBMITTED_KEY, "1");
+  localStorage.setItem(CONTACT_SUBMITTED_KEY, String(Date.now()));
 };
 
 /**
@@ -53,7 +71,8 @@ export const useContactSubmit = () => {
       setSubmitStatus("warning");
       return {
         success: false,
-        message: "Formularz został już wysłany z tej przeglądarki.",
+        message:
+          "Wysłałeś już zapytanie — odezwiemy się wkrótce. Pilna sprawa? Zadzwoń lub napisz na WhatsApp.",
       };
     }
 
@@ -72,6 +91,7 @@ export const useContactSubmit = () => {
       }
 
       markFormAsSubmitted();
+      clearFormDraft();
 
       trackEvent({
         event: "form_submit",
