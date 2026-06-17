@@ -25,10 +25,24 @@ export const ContactThankYouModal = ({
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!hasMounted || !isOpen) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[90] flex items-center justify-center p-4">
+    <div
+      className="fixed inset-0 z-[90] flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="contact-thankyou-title"
+    >
       <div
         className="absolute inset-0 bg-background/80 backdrop-blur-sm"
         onClick={onClose}
@@ -37,6 +51,7 @@ export const ContactThankYouModal = ({
       <div className="relative z-[91] bg-card border border-border rounded-2xl p-8 max-w-md w-full shadow-2xl animate-in fade-in zoom-in-95 duration-300">
         <button
           onClick={onClose}
+          aria-label="Zamknij okno"
           className="cursor-pointer absolute top-4 right-4 p-2 hover:bg-secondary rounded-lg transition-colors"
         >
           <X className="w-5 h-5 text-muted-foreground" />
@@ -52,7 +67,10 @@ export const ContactThankYouModal = ({
             </div>
           </div>
 
-          <h3 className="text-2xl font-bold text-foreground mb-2">
+          <h3
+            id="contact-thankyou-title"
+            className="text-2xl font-bold text-foreground mb-2"
+          >
             Dziękuję za zgłoszenie!
           </h3>
           <p className="text-muted-foreground mb-6 leading-relaxed">

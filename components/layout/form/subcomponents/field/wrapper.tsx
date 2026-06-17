@@ -28,12 +28,16 @@ export const FieldWrapper = ({
     formState: { errors },
   } = useFormContext();
   const error = errors[name] || { message: externalError };
+  const hasError = Boolean(error?.message);
+
+  const hintId = hint ? `${name}-hint` : undefined;
+  const errorId = hasError ? `${name}-error` : undefined;
 
   return (
     <div className="flex w-full flex-col gap-1.5">
       {!isCheckbox && label && <FieldLabel htmlFor={name}>{label}</FieldLabel>}
 
-      {hint && <FieldMicrocopy>{hint}</FieldMicrocopy>}
+      {hint && <FieldMicrocopy id={hintId}>{hint}</FieldMicrocopy>}
 
       {isCheckbox ? (
         <label
@@ -51,7 +55,7 @@ export const FieldWrapper = ({
         children
       )}
 
-      <ErrorMessage errorMessage={error as any} />
+      <ErrorMessage id={errorId} errorMessage={error as any} />
     </div>
   );
 };

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { ContactThankYouModal } from "@/components/ContactThankYouModal";
-import { useContactSubmit } from "@/hooks/contact";
+import { useContactSubmit, useFormDraft } from "@/hooks/contact";
 
 import { CONTACT_STEPS_CONFIG } from "../constants/contact";
 
@@ -23,17 +23,27 @@ export const MultiStepContactForm = ({ contactFormClass }: { contactFormClass?: 
 
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(ContactFormSchema),
-    mode: "onChange",
+    mode: "onTouched",
     shouldUnregister: false,
     defaultValues: CONTACT_DEFAULT_VALUES,
   });
+
+  useFormDraft(form);
 
   const totalSteps = CONTACT_STEPS.length;
   const isLastStep = step === totalSteps - 1;
 
   const nextStep = async () => {
-    const isValid = await form.trigger(CONTACT_STEPS[step].fields);
-    if (!isValid) return;
+    const fields = CONTACT_STEPS[step]
+      .fields as readonly (keyof ContactFormValues)[];
+    const isValid = await form.trigger(fields);
+    if (!isValid) {
+      // Przewiń/ustaw focus na pierwsze błędne pole (ważne na mobile,
+      // gdzie błąd może być poza widokiem).
+      const firstError = fields.find((field) => form.formState.errors[field]);
+      if (firstError) form.setFocus(firstError);
+      return;
+    }
 
     if (!isLastStep) {
       setStep((prev) => prev + 1);

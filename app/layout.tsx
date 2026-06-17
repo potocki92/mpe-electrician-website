@@ -4,7 +4,7 @@ import React from "react";
 
 import { PageAnalytics } from "@/components/analytics/PageAnalytics";
 import { ServiceProvider } from "@/context/ServiceContext";
-import { defaultMetadata } from "@/lib/metadata";
+import { defaultMetadata, siteConfig } from "@/lib/metadata";
 import "./globals.css";
 
 const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
@@ -23,10 +23,10 @@ export default function RootLayout({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Electrician",
-    "@id": "https://mpeinstalacje.pl/#electrician",
-    name: "MPE Instalacje Elektryczne",
-    url: "https://mpeinstalacje.pl",
-    image: "https://mpeinstalacje.pl/images/brand.png",
+    "@id": `${siteConfig.url}/#electrician`,
+    name: siteConfig.name,
+    url: siteConfig.url,
+    image: `${siteConfig.url}/images/brand.png`,
     telephone: process.env.NEXT_PUBLIC_CONTACT_TELEPHONE_NUMBER,
     email: process.env.NEXT_PUBLIC_CONTACT_EMAIL,
     address: {

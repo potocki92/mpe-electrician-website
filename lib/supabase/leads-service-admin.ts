@@ -15,8 +15,19 @@ export const leadsServiceAdmin = {
    */
   async uploadAttachment(file: File): Promise<string | null> {
     const supabase = createAdminClient();
-    const fileExt = file.name.split(".").pop();
-    const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+
+    // Whitelist rozszerzeń — bierzemy je z typu MIME, nie z nazwy pliku
+    // (nazwa pochodzi od użytkownika i może być spreparowana).
+    const EXT_BY_MIME: Record<string, string> = {
+      "application/pdf": "pdf",
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp",
+    };
+    const fileExt = EXT_BY_MIME[file.type] ?? "bin";
+
+    // crypto.randomUUID() gwarantuje unikalność nazwy (brak kolizji/nadpisań).
+    const fileName = `${Date.now()}-${crypto.randomUUID()}.${fileExt}`;
     const filePath = `public/${fileName}`;
 
     const { error: uploadError } = await supabase.storage

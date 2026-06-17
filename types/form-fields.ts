@@ -52,6 +52,8 @@ export interface InputFieldConfig<
 > extends BaseField<"input" | "textarea", string> {
   inputType?: TInputType;
   autoComplete?: string;
+  inputMode?: "text" | "tel" | "email" | "numeric" | "decimal" | "search" | "url" | "none";
+  maxLength?: number;
   icon?: LucideIcon;
 }
 export interface CheckboxFieldConfig extends BaseField<"checkbox", boolean> {}
