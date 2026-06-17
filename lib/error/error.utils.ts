@@ -19,22 +19,26 @@ interface CreateAppErrorOptions {
   meta?: Record<string, unknown>;
   /** Oryginalna przyczyna błędu. */
   cause?: unknown;
-  /** Czy logować od razu przy utworzeniu błędu (domyślnie: `true`). */
+  /**
+   * Czy logować od razu przy utworzeniu błędu (domyślnie: `false`).
+   *
+   * Domyślnie błąd jest logowany dopiero w warstwie raportującej
+   * (`reportError`/`toNextResponse`) przy przechwyceniu — to zapobiega
+   * podwójnemu logowaniu tego samego błędu.
+   */
   log?: boolean;
 }
 
 /**
  * Tworzy obiekt `AppError` w sposób ustandaryzowany.
  *
- * Domyślnie wykonuje logowanie utworzonego błędu,
- * dzięki czemu każdy krytyczny punkt może być śledzony
- * nawet przed zwróceniem odpowiedzi HTTP.
+ * Domyślnie **nie** loguje — logowanie następuje raz, w warstwie
+ * raportującej przy przechwyceniu błędu. Ustaw `log: true`, jeśli błąd
+ * jest tworzony bez zamiaru rzucenia (np. tylko do diagnostyki).
  */
 export const createAppError = (options: CreateAppErrorOptions) => {
-  const registryCode = options.registryKey ? ERROR_REGISTRY[options.registryKey]?.code : undefined;
-
   const err = new AppError({
-    code: options.code || registryCode || "UNKNOWN",
+    code: options.code || options.registryKey || "UNKNOWN",
     userMessage: options.userMessage,
     message: options.message,
     meta: options.meta,
@@ -42,7 +46,7 @@ export const createAppError = (options: CreateAppErrorOptions) => {
     registryKey: options.registryKey,
   });
 
-  if (options.log !== false) {
+  if (options.log === true) {
     logError(err, "AppError created", options.meta);
   }
 

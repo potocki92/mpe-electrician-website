@@ -59,10 +59,11 @@ Dzięki temu każdy błąd może zostać:
 ```txt
 lib/error/
 ├─ README.md              # Dokumentacja modułu
-├─ error.types.ts         # Typy ErrorCode, AppErrorOptions, mapowanie ikon
-├─ error.registry.ts      # Rejestr kodów + domyślne komunikaty użytkownika
+├─ index.ts               # Barrel — publiczne API (@/lib/error)
+├─ error.registry.ts      # JEDYNE źródło prawdy: kody + ikony + komunikaty
+├─ error.types.ts         # ErrorCode/ERROR_ICONS (wyprowadzane z registry), AppErrorOptions
 ├─ error.ts               # Klasa AppError (rdzeń modelu błędu)
-├─ error.utils.ts         # Fabryka createAppError z automatycznym logowaniem
+├─ error.utils.ts         # Fabryka createAppError
 ├─ error.logger.ts        # Strukturalne logowanie (z obsługą circular refs)
 ├─ error.report.ts        # Warstwa raportowania i punkt rozszerzeń (np. Sentry)
 ├─ getStatusFromCode.ts   # Mapowanie kodów domenowych na HTTP status
@@ -77,12 +78,12 @@ lib/error/
 **Rola:** kontrakt typów dla całego subsystemu błędów.
 
 **Zawiera:**
-- `ErrorCode` — union type z pełną listą kodów domenowych.
-- `ERROR_ICONS` — mapowanie `ErrorCode -> emoji` (warstwa prezentacyjna/logowa).
+- `ErrorCode` — typ wyprowadzony z kluczy `ERROR_REGISTRY` (`keyof typeof`).
+- `ERROR_ICONS` — mapowanie `ErrorCode -> emoji`, wyprowadzane z registry.
 - `AppErrorOptions` — zestandaryzowane opcje inicjalizacji błędu.
 
 **Dlaczego ważne:**
-- To jedyne źródło prawdy dla kodów błędów.
+- Typy są wyprowadzane z jednego źródła (`ERROR_REGISTRY`), więc nie mogą się rozjechać.
 - Pomaga uniknąć literówek i niespójnych stringów w całym kodzie.
 
 ---
@@ -121,7 +122,7 @@ lib/error/
 **Co robi:**
 - Buduje `AppError` na bazie kodu lub wpisu z registry.
 - Pozwala nadpisać komunikaty i metadane.
-- Domyślnie loguje nowo utworzony błąd (`log !== false`).
+- Domyślnie **nie** loguje — logowanie następuje raz, przy przechwyceniu błędu (`log: true`, jeśli potrzebne od razu).
 
 **Korzyść:**
 - Jeden punkt tworzenia błędów = mniejsza niespójność i krótszy kod.
@@ -208,11 +209,10 @@ try {
 
 ## Dobre praktyki i rozszerzanie modułu
 
-1. **Nowy kod błędu dodawaj zawsze w 3 miejscach:**
-   - `ErrorCode` (`error.types.ts`),
-   - `ERROR_ICONS` (`error.types.ts`),
-   - `ERROR_REGISTRY` (`error.registry.ts`).
+1. **Nowy kod błędu dodawaj w 1 miejscu — `ERROR_REGISTRY` (`error.registry.ts`).**
+   `ErrorCode` oraz `ERROR_ICONS` są z niego wyprowadzane automatycznie.
 2. **Status HTTP aktualizuj w `getStatusFromCode.ts`** — nie mapuj statusów ad-hoc w endpointach.
-3. **Do klienta zwracaj `userMessage`, nie `message` techniczne**.
-4. **W `meta` zapisuj dane debugowe bez danych wrażliwych**.
-5. **Traktuj `error.report.ts` jako jedyny punkt integracji z systemami monitoringu**.
+3. **Do klienta trafia tylko `userMessage` (dla `AppError`) lub ogólny komunikat** — techniczny `message` i `meta` zostają w logach, nie w odpowiedzi HTTP.
+4. **W `meta` zapisuj dane debugowe bez danych wrażliwych** — `meta` nie jest zwracane klientowi.
+5. **Błąd jest logowany raz** — przy przechwyceniu w `reportError`/`toNextResponse`. `createAppError` domyślnie nie loguje (użyj `log: true`, jeśli tworzysz błąd bez rzucania).
+6. **Traktuj `error.report.ts` jako jedyny punkt integracji z systemami monitoringu**.

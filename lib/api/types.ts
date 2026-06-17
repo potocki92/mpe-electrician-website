@@ -18,7 +18,7 @@ import { TrackEventWithGeo } from "../analytics/core/types";
  */
 export type ApiResponse<T> =
   | { success: true; data: T }
-  | { success: false; error: string };
+  | { success: false; error: string; code?: string };
 
 /** Kontrakt endpointu formularza kontaktowego. */
 export namespace ContactAPI {

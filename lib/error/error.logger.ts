@@ -6,40 +6,53 @@ type LogMeta = Record<string, unknown>;
 /**
  * Bezpiecznie serializuje dowolną wartość do postaci JSON-friendly,
  * obsługując referencje cykliczne i obiekty typu `Error`.
+ *
+ * Cykle wykrywane są po **ścieżce** (zbiór przodków), a nie globalnie —
+ * dzięki temu referencje współdzielone, ale niecykliczne (struktury typu
+ * „diament"), nie są błędnie oznaczane jako `[Circular]`.
  */
 const serializeWithCircularSupport = (value: unknown): unknown => {
-  if (value === undefined) {
-    return undefined;
-  }
+  const ancestors = new WeakSet<object>();
 
-  const visited = new WeakSet<object>();
+  const walk = (current: unknown): unknown => {
+    if (current === null || typeof current !== "object") {
+      return current;
+    }
 
-  const stringified = JSON.stringify(value, (_key, currentValue: unknown) => {
-    if (typeof currentValue === "object" && currentValue !== null) {
-      if (visited.has(currentValue)) {
-        return "[Circular]";
+    if (ancestors.has(current)) {
+      return "[Circular]";
+    }
+
+    ancestors.add(current);
+    try {
+      if (current instanceof Error) {
+        return {
+          name: current.name,
+          message: current.message,
+          stack: current.stack,
+          cause: walk(current.cause),
+        };
       }
 
-      visited.add(currentValue);
+      if (typeof (current as { toJSON?: unknown }).toJSON === "function") {
+        return walk((current as { toJSON: () => unknown }).toJSON());
+      }
+
+      if (Array.isArray(current)) {
+        return current.map((item) => walk(item));
+      }
+
+      const result: Record<string, unknown> = {};
+      for (const [key, item] of Object.entries(current)) {
+        result[key] = walk(item);
+      }
+      return result;
+    } finally {
+      ancestors.delete(current);
     }
+  };
 
-    if (currentValue instanceof Error) {
-      return {
-        name: currentValue.name,
-        message: currentValue.message,
-        stack: currentValue.stack,
-        cause: serializeWithCircularSupport(currentValue.cause),
-      };
-    }
-
-    return currentValue;
-  });
-
-  if (stringified === undefined) {
-    return undefined;
-  }
-
-  return JSON.parse(stringified);
+  return walk(value);
 };
 
 /**
@@ -90,7 +103,6 @@ export const logError = (err: unknown, context?: string, meta?: LogMeta) => {
       message: err.message,
       stack: err.stack,
       cause: serializeWithCircularSupport(err.cause),
-      details: serializeWithCircularSupport(err),
     };
 
     console.error(

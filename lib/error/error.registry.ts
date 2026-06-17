@@ -1,11 +1,7 @@
-import { ErrorCode, ERROR_ICONS } from "./error.types";
-
 /**
  * Deskryptor pojedynczego typu błędu w rejestrze aplikacji.
  */
 export interface ErrorDescriptor {
-  /** Klucz domenowy błędu. */
-  code: ErrorCode;
   /** Ikona pomocnicza używana głównie w logach i diagnostyce. */
   icon: string;
   /** Domyślny komunikat bezpieczny dla użytkownika końcowego. */
@@ -13,112 +9,100 @@ export interface ErrorDescriptor {
 }
 
 /**
- * Centralna mapa opisów błędów.
+ * Centralny, **jedyny** rejestr typów błędów aplikacji.
  *
- * Rejestr umożliwia:
- * - budowanie błędów po kluczu (`registryKey`),
- * - spójne komunikaty user-facing,
- * - jeden punkt utrzymania copy i ikon.
+ * To pojedyncze źródło prawdy: kod błędu (klucz), ikona oraz domyślny
+ * komunikat user-facing. Dodanie nowego błędu = jeden wpis tutaj.
+ *
+ * Z tego rejestru wyprowadzane są `ErrorCode` oraz `ERROR_ICONS`
+ * (patrz `error.types.ts`) — nie trzeba ich już utrzymywać ręcznie.
  */
-export const ERROR_REGISTRY: Record<ErrorCode, ErrorDescriptor> = {
+export const ERROR_REGISTRY = {
   INVALID_INPUT: {
-    code: "INVALID_INPUT",
-    icon: ERROR_ICONS.INVALID_INPUT,
+    icon: "⚠️",
     defaultUserMessage: "Nieprawidłowe dane wejściowe",
   },
   DATABASE_ERROR: {
-    code: "DATABASE_ERROR",
-    icon: ERROR_ICONS.DATABASE_ERROR,
+    icon: "🗄️",
     defaultUserMessage: "Błąd zapisu do bazy danych",
   },
   ANALYTICS_BAD_REQUEST: {
-    code: "ANALYTICS_BAD_REQUEST",
-    icon: ERROR_ICONS.ANALYTICS_BAD_REQUEST,
+    icon: "📊",
     defaultUserMessage: "Niepoprawne dane dla analityki",
   },
   NOT_FOUND: {
-    code: "NOT_FOUND",
-    icon: ERROR_ICONS.NOT_FOUND,
+    icon: "❌",
     defaultUserMessage: "Nie znaleziono zasobu",
   },
   RATE_LIMIT: {
-    code: "RATE_LIMIT",
-    icon: ERROR_ICONS.RATE_LIMIT,
+    icon: "⏱️",
     defaultUserMessage: "Za dużo prób, spróbuj później",
   },
   NETWORK: {
-    code: "NETWORK",
-    icon: ERROR_ICONS.NETWORK,
+    icon: "🌐",
     defaultUserMessage: "Błąd sieci",
   },
   ANALYTICS_ERROR: {
-    code: "ANALYTICS_ERROR",
-    icon: ERROR_ICONS.ANALYTICS_ERROR,
+    icon: "📊",
     defaultUserMessage: "Błąd wysyłania analityki",
   },
   UNKNOWN: {
-    code: "UNKNOWN",
-    icon: ERROR_ICONS.UNKNOWN,
+    icon: "❓",
     defaultUserMessage: "Coś poszło nie tak",
   },
   CONTACT_SUBMIT_ERROR: {
-    code: "CONTACT_SUBMIT_ERROR",
-    icon: ERROR_ICONS.CONTACT_SUBMIT_ERROR,
+    icon: "💌",
     defaultUserMessage: "Błąd wysyłania formularza kontaktowego",
   },
   UPLOAD_ERROR: {
-    code: "UPLOAD_ERROR",
-    icon: ERROR_ICONS.UPLOAD_ERROR,
+    icon: "📎",
     defaultUserMessage: "Nie udało się przesłać pliku",
   },
   VALIDATION_ERROR: {
-    code: "VALIDATION_ERROR",
-    icon: ERROR_ICONS.VALIDATION_ERROR,
+    icon: "⚠️",
     defaultUserMessage: "Błąd walidacji danych",
   },
   AUTH_ERROR: {
-    code: "AUTH_ERROR",
-    icon: ERROR_ICONS.AUTH_ERROR,
+    icon: "🔒",
     defaultUserMessage: "Błąd autoryzacji",
   },
   PERMISSION_DENIED: {
-    code: "PERMISSION_DENIED",
-    icon: ERROR_ICONS.PERMISSION_DENIED,
+    icon: "🚫",
     defaultUserMessage: "Brak uprawnień do wykonania tej akcji",
   },
   SERVICE_UNAVAILABLE: {
-    code: "SERVICE_UNAVAILABLE",
-    icon: ERROR_ICONS.SERVICE_UNAVAILABLE,
+    icon: "🛠️",
     defaultUserMessage: "Usługa chwilowo niedostępna",
   },
   TIMEOUT: {
-    code: "TIMEOUT",
-    icon: ERROR_ICONS.TIMEOUT,
+    icon: "⏱️",
     defaultUserMessage: "Przekroczono limit czasu żądania",
   },
   CONFLICT: {
-    code: "CONFLICT",
-    icon: ERROR_ICONS.CONFLICT,
+    icon: "⚡",
     defaultUserMessage: "Konflikt danych, operacja nie powiodła się",
   },
   NOT_IMPLEMENTED: {
-    code: "NOT_IMPLEMENTED",
-    icon: ERROR_ICONS.NOT_IMPLEMENTED,
+    icon: "📝",
     defaultUserMessage: "Funkcja nie została zaimplementowana",
   },
   BAD_REQUEST: {
-    code: "BAD_REQUEST",
-    icon: ERROR_ICONS.BAD_REQUEST,
+    icon: "❗",
     defaultUserMessage: "Niepoprawne żądanie",
   },
   EXTERNAL_API_ERROR: {
-    code: "EXTERNAL_API_ERROR",
-    icon: ERROR_ICONS.EXTERNAL_API_ERROR,
+    icon: "🌐",
     defaultUserMessage: "Błąd zewnętrznej usługi",
   },
   ANALYTICS_API_ERROR: {
-    code: "ANALYTICS_API_ERROR",
-    icon: ERROR_ICONS.ANALYTICS_API_ERROR,
+    icon: "📊",
     defaultUserMessage: "Błąd API analityki",
   },
-};
+} satisfies Record<string, ErrorDescriptor>;
+
+/**
+ * Domenowy kod błędu — wyprowadzony bezpośrednio z kluczy rejestru.
+ *
+ * Dzięki temu lista kodów i ich opisy nie mogą się rozjechać.
+ */
+export type ErrorCode = keyof typeof ERROR_REGISTRY;
