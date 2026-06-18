@@ -2,8 +2,7 @@ export {};
 
 declare global {
   interface Window {
-    dataLayer?: {
-      push: (event: Record<string, any>) => void;
-    };
+    /** Kolejka zdarzeń Google Tag Manager / GA4. */
+    dataLayer?: Record<string, unknown>[];
   }
 }

@@ -9,7 +9,6 @@ Warstwa `server` systemu analitycznego odpowiada za końcowe przetwarzanie, wzbo
   - [analytics.server.ts](#analyticsserverts)
   - [enrich.server.ts](#enrichserverts)
   - [event.registry.ts](#eventregistryts)
-  - [sender.server.ts](#senderserverts)
   - [store.server.ts](#storeserverts)
   - [tracking.server.ts](#trackingserverts)
 - [Obsługa błędów i bezpieczeństwo](#obsługa-błędów-i-bezpieczeństwo)
@@ -17,8 +16,8 @@ Warstwa `server` systemu analitycznego odpowiada za końcowe przetwarzanie, wzbo
 
 ## Przegląd
 Warstwa realizuje dwa niezależne przepływy:
-1. **Przetwarzanie batchy klienta**: odbiór paczek zdarzeń z warstwy `core`, wzbogacenie ich domyślnymi danymi serwerowymi i bezpieczny zapis do bazy.
-2. **Śledzenie natywne serwera**: generowanie, wzbogacanie i zapis zdarzeń powstających wyłącznie po stronie backendu (np. API, webhooki, akcje zabezpieczone).
+1. **Przetwarzanie batchy klienta**: endpoint `POST /api/analytics` odbiera paczki wzbogaconych zdarzeń z klienta, nadpisuje geo na podstawie nagłówków żądania i zapisuje je bezpośrednio przez `storeAnalyticsEvents`.
+2. **Śledzenie natywne serwera**: generowanie, wzbogacanie i zapis zdarzeń powstających wyłącznie po stronie backendu (np. API, webhooki, akcje zabezpieczone) przez `trackServerEvent`.
 
 Wszystkie operacje bazodanowe wykorzystują klienta Supabase Admin, aby bezpiecznie wykonywać zapis po stronie serwera z pominięciem ograniczeń RLS.
 
@@ -28,7 +27,6 @@ server/
 ├─ analytics.server.ts    # Bezpośredni insert do Supabase
 ├─ enrich.server.ts       # Wzbogacanie payloadów zdarzeń serwerowych
 ├─ event.registry.ts      # Rejestr dozwolonych zdarzeń serwerowych
-├─ sender.server.ts       # Rejestracja sendera dla kolejki core
 ├─ store.server.ts        # Wrapper obsługi błędów dla zapisu
 └─ tracking.server.ts     # Publiczne API dla zdarzeń backendowych
 ```
@@ -36,15 +34,11 @@ server/
 ## Architektura
 Warstwa `server` działa w dwóch pipeline’ach, zależnie od źródła zdarzenia.
 
-1. Zdarzenia klienta (przez kolejkę)
+1. Zdarzenia klienta (przez endpoint API)
 ```txt
-core/queue
+POST /api/analytics [app/api/analytics/route.ts]
        ↓
-sender.server.ts (zarejestrowany sender)
-       ↓
-enrichEventsWithGeo() (domyślnie "unknown")
-       ↓
-storeAnalyticsBackend() [store.server.ts]
+nadpisanie geo z nagłówków żądania (x-vercel-ip-*)
        ↓
 storeAnalyticsEvents() [analytics.server.ts] -> Supabase
 ```
@@ -82,12 +76,6 @@ storeAnalyticsEvents() [analytics.server.ts] -> Supabase
   - Definiuje `ServerEventKey`.
   - Udostępnia fabryki payloadów dla kluczy jednostkowych.
   - Wspiera tryb specjalny `BULK_EVENTS` obsługiwany bezpośrednio przez `tracking.server.ts`.
-
-### sender.server.ts
-- **Opis**: Integruje ogólny mechanizm kolejki (`core/queue`) z mechanizmem zapisu po stronie serwera.
-- **Mechanika**:
-  - Rejestruje asynchronicznego sendera przez `registerSender`.
-  - Dla batchy klienta stosuje domyślne geo (`unknown`) i deleguje zapis do `storeAnalyticsBackend`.
 
 ### store.server.ts
 - **Opis**: Bezpieczny wrapper dla operacji zapisu do bazy.

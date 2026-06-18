@@ -53,11 +53,15 @@ export const sendBatch = async (
       return sendBatch(events, geo, attempt + 1);
     }
 
-    createAppError({
+    // Wszystkie próby wyczerpane. Logujemy błąd i rzucamy go dalej, aby warstwa
+    // kolejki mogła zachować batch do ponowienia w kolejnym cyklu (zamiast cicho
+    // gubić zdarzenia).
+    throw createAppError({
       code: "ANALYTICS_ERROR",
       message: err instanceof Error ? err.message : undefined,
       userMessage: "Nie udało się wysłać batcha eventów",
       meta: { attempt, batchSize: events.length },
+      log: true,
     });
   }
 };

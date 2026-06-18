@@ -149,6 +149,11 @@ NEXT_PUBLIC_CONTACT_TELEPHONE_NUMBER=48123456789
 NEXT_PUBLIC_CONTACT_EMAIL=kontakt@twojadomena.pl
 NEXT_PUBLIC_ADMIN_EMAIL=admin@twojadomena.pl
 
+# Analityka (opcjonalne) — ładowane dopiero po zgodzie RODO.
+# Ustaw GTM_ID (Google Tag Manager) LUB GA_ID (bezpośrednio GA4).
+NEXT_PUBLIC_GTM_ID=
+NEXT_PUBLIC_GA_ID=
+
 # Serwerowe (nie publikować)
 SUPABASE_SERVICE_ROLE_KEY=...
 NOTIFICATION_WEBHOOK_URL=...

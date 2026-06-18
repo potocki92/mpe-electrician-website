@@ -1,8 +1,10 @@
-import { Analytics } from "@vercel/analytics/next";
 import { Geist, Geist_Mono } from "next/font/google";
 import React from "react";
 
 import { PageAnalytics } from "@/components/analytics/PageAnalytics";
+import { ConsentedAnalytics } from "@/components/consent/ConsentedAnalytics";
+import { CookieBanner } from "@/components/consent/CookieBanner";
+import { ConsentProvider } from "@/context/ConsentContext";
 import { ServiceProvider } from "@/context/ServiceContext";
 import { defaultMetadata, siteConfig } from "@/lib/metadata";
 import "./globals.css";
@@ -66,9 +68,12 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <ServiceProvider>{children}</ServiceProvider>
-        <PageAnalytics />
-        <Analytics />
+        <ConsentProvider>
+          <ServiceProvider>{children}</ServiceProvider>
+          <PageAnalytics />
+          <CookieBanner />
+          <ConsentedAnalytics />
+        </ConsentProvider>
       </body>
     </html>
   );

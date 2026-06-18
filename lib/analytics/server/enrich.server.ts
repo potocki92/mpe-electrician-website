@@ -20,7 +20,7 @@ export const enrichServerEvent = (
   payload: TrackEventPayload,
   options?: EnrichServerEventOptions,
 ): TrackEventWithGeo => {
-  const sessionId = options?.sessionId ?? payload.sessionId ?? "::1";
+  const sessionId = options?.sessionId ?? payload.sessionId ?? "anonymous";
 
   return {
     ...payload,

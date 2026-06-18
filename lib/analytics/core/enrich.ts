@@ -12,7 +12,7 @@ import { TrackEventPayload, TrackEventWithGeo, GeoInfo } from "./types";
 export const enrichEventsWithGeo = (
   events: TrackEventPayload[],
   geo: GeoInfo,
-  defaultSessionId = "::1"
+  defaultSessionId = "anonymous"
 ): TrackEventWithGeo[] => {
   return events.map((event) => ({
     ...event,
