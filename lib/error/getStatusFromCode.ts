@@ -41,11 +41,16 @@ export const getStatusFromCode = (code: ErrorCode | string): number => {
     case "CONTACT_SUBMIT_ERROR":
     case "DATABASE_ERROR":
     case "UPLOAD_ERROR":
-    case "EXTERNAL_API_ERROR":
       return 500;
 
     case "NOT_IMPLEMENTED":
       return 501;
+
+    case "EXTERNAL_API_ERROR":
+      return 502;
+
+    case "SERVICE_UNAVAILABLE":
+      return 503;
 
     default:
       return 500;

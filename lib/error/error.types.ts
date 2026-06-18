@@ -1,57 +1,21 @@
+import { ERROR_REGISTRY, type ErrorCode } from "./error.registry";
+
 /**
  * Lista domenowych kodów błędów używanych w całej aplikacji.
  *
- * Zasada: każdy nowy kod dodany tutaj powinien być również
- * odzwierciedlony w `ERROR_ICONS`, `ERROR_REGISTRY` oraz
- * (jeśli dotyczy warstwy HTTP) w `getStatusFromCode`.
+ * Źródłem prawdy jest `ERROR_REGISTRY` (`error.registry.ts`) — `ErrorCode`
+ * jest z niego wyprowadzony. Aby dodać nowy kod, wystarczy jeden wpis w rejestrze.
  */
-export type ErrorCode =
-  | "INVALID_INPUT"
-  | "DATABASE_ERROR"
-  | "ANALYTICS_BAD_REQUEST"
-  | "NOT_FOUND"
-  | "RATE_LIMIT"
-  | "NETWORK"
-  | "ANALYTICS_ERROR"
-  | "UNKNOWN"
-  | "CONTACT_SUBMIT_ERROR"
-  | "UPLOAD_ERROR"
-  | "VALIDATION_ERROR"
-  | "AUTH_ERROR"
-  | "PERMISSION_DENIED"
-  | "SERVICE_UNAVAILABLE"
-  | "TIMEOUT"
-  | "CONFLICT"
-  | "NOT_IMPLEMENTED"
-  | "BAD_REQUEST"
-  | "EXTERNAL_API_ERROR"
-  | "ANALYTICS_API_ERROR";
+export type { ErrorCode };
 
 /**
  * Mapowanie kodów błędów na ikony używane w logach i komunikatach diagnostycznych.
+ *
+ * Wyprowadzane automatycznie z `ERROR_REGISTRY`, aby uniknąć duplikacji.
  */
-export const ERROR_ICONS: Record<ErrorCode, string> = {
-  INVALID_INPUT: "⚠️",
-  DATABASE_ERROR: "🗄️",
-  ANALYTICS_BAD_REQUEST: "📊",
-  NOT_FOUND: "❌",
-  RATE_LIMIT: "⏱️",
-  NETWORK: "🌐",
-  ANALYTICS_ERROR: "📊",
-  UNKNOWN: "❓",
-  CONTACT_SUBMIT_ERROR: "💌",
-  UPLOAD_ERROR: "📎",
-  VALIDATION_ERROR: "⚠️",
-  AUTH_ERROR: "🔒",
-  PERMISSION_DENIED: "🚫",
-  SERVICE_UNAVAILABLE: "🛠️",
-  TIMEOUT: "⏱️",
-  CONFLICT: "⚡",
-  NOT_IMPLEMENTED: "📝",
-  BAD_REQUEST: "❗",
-  EXTERNAL_API_ERROR: "🌐",
-  ANALYTICS_API_ERROR: "📊",
-};
+export const ERROR_ICONS = Object.fromEntries(
+  Object.entries(ERROR_REGISTRY).map(([code, descriptor]) => [code, descriptor.icon]),
+) as Record<ErrorCode, string>;
 
 /**
  * Opcje inicjalizacji obiektu `AppError`.

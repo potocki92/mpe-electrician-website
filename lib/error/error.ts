@@ -1,5 +1,5 @@
 import { ERROR_REGISTRY } from "./error.registry";
-import { AppErrorOptions } from "./error.types";
+import { AppErrorOptions, ErrorCode } from "./error.types";
 
 /**
  * Aplikacyjny typ błędu z rozszerzonym kontraktem domenowym.
@@ -11,7 +11,7 @@ import { AppErrorOptions } from "./error.types";
  * - `icon` (czytelność logów).
  */
 export class AppError extends Error {
-  public code: string;
+  public code: ErrorCode;
   public userMessage: string;
   public meta?: Record<string, unknown>;
   public icon: string;
@@ -31,7 +31,7 @@ export class AppError extends Error {
     this.name = "AppError";
     Object.setPrototypeOf(this, new.target.prototype);
 
-    this.code = options.code || descriptor?.code || "UNKNOWN";
+    this.code = options.code || options.registryKey || "UNKNOWN";
     this.userMessage = options.userMessage || descriptor?.defaultUserMessage || "Błąd nieznany";
     this.meta = options.meta;
     this.icon = descriptor?.icon || "❓";
