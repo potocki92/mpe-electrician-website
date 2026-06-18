@@ -4,6 +4,7 @@ import { createContext, useContext } from "react";
 type SelectContextType = {
   selectedIds: string[];
   onToggle: (id: string) => void;
+  container?: HTMLElement | null;
 };
 
 export const SelectContext = createContext<SelectContextType | null>(null);
