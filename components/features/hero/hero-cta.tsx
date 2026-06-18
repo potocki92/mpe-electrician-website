@@ -1,6 +1,6 @@
 "use client";
 
-import { ContactDialog } from "@/components/organisms/dialog/ContactDialog";
+import { ContactDrawer } from "@/components/organisms/dialog/ContactDrawer";
 
 import { useHeroCTA } from "./hooks/useHeroCTA";
 import { HeroCtaProps } from "./types";
@@ -26,9 +26,9 @@ export const HeroCta = ({ label, subLabel }: HeroCtaProps) => {
 
   return (
     <div className="w-full sm:w-auto pt-4 flex flex-col items-center sm:items-start">
-      <ContactDialog open={drawerOpen} onOpenChange={setDrawerOpen}>
+      <ContactDrawer open={drawerOpen} onOpenChange={setDrawerOpen}>
         <HeroButton label={label} onClick={handleCTA} />
-      </ContactDialog>
+      </ContactDrawer>
       <HeroSubLabel text={subLabel} />
     </div>
   );
