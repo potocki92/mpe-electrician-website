@@ -75,6 +75,3 @@ export type TrackEvent = {
   sessionId?: string;
   timestamp?: string;
 };
-
-/** Sygnatura funkcji transportowej dla batcha surowych payloadów. */
-export type SenderFn = (events: TrackEventPayload[]) => Promise<void>;

@@ -1,3 +1,4 @@
+import { TrackEventPayload } from "@/lib/analytics/core/types";
 import { trackServerEvent } from "@/lib/analytics/server/tracking.server";
 import { createAppError } from "@/lib/error/error.utils";
 
@@ -12,14 +13,17 @@ import { createAppError } from "@/lib/error/error.utils";
  * @returns Obiekt potwierdzający poprawny tracking.
  * @throws AppError Gdy zapis analityki nie powiedzie się.
  */
-export async function trackAnalyticsUseCase(events: any[], sessionId: string) {
+export async function trackAnalyticsUseCase(
+  events: TrackEventPayload[],
+  sessionId: string,
+) {
   try {
     await trackServerEvent("BULK_EVENTS", { sessionId, events });
     return { tracked: true };
-  } catch (err: any) {
+  } catch (err: unknown) {
     throw createAppError({
       registryKey: "ANALYTICS_ERROR",
-      message: err?.message,
+      message: err instanceof Error ? err.message : undefined,
       meta: { events, sessionId },
     });
   }
