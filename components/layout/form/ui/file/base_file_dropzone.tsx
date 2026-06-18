@@ -14,6 +14,7 @@ export const BaseFileDropzone = ({
   return (
     <label
       htmlFor={htmlFor}
+      data-vaul-no-drag
       className="block border-2 border-dashed border-white/10 rounded-xl p-8 text-center cursor-pointer hover:border-yellow-500/50 hover:bg-yellow-500/5 transition-all touch-manipulation"
     >
       {children}
