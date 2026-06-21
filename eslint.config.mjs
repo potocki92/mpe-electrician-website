@@ -1,30 +1,24 @@
+import tsPlugin from "@typescript-eslint/eslint-plugin";
+import tsParser from "@typescript-eslint/parser";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
-import tsPlugin from "@typescript-eslint/eslint-plugin";
 import importPlugin from "eslint-plugin-import";
-import tsParser from "@typescript-eslint/parser"; // ✅ parser jako obiekt
 
 export default defineConfig([
   ...nextVitals,
 
-  // ignorowane foldery
-  globalIgnores([
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-    "eslint.config.mjs",
-    "next.config.mjs",
-    "postcss.config.mjs",
-  ]),
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
 
   {
+    linterOptions: {
+      reportUnusedDisableDirectives: "error",
+    },
     languageOptions: {
-      parser: tsParser, // ✅ obiekt parsera, nie string
+      parser: tsParser,
       parserOptions: {
-        project: "./tsconfig.json", // wymagane dla rules typu 'consistent-type-imports'
+        projectService: true,
         tsconfigRootDir: process.cwd(),
-        ecmaVersion: 2020,
+        ecmaVersion: 2022,
         sourceType: "module",
       },
     },
@@ -34,14 +28,18 @@ export default defineConfig([
       import: importPlugin,
     },
 
+    settings: {
+      "import/resolver": {
+        typescript: true,
+      },
+    },
+
     rules: {
-      // TS
       "@typescript-eslint/no-unused-vars": [
         "warn",
         { argsIgnorePattern: "^_" },
       ],
 
-      // import/order
       "import/order": [
         "error",
         {
@@ -53,12 +51,19 @@ export default defineConfig([
             "sibling",
             "index",
           ],
+          pathGroups: [
+            {
+              pattern: "@/**",
+              group: "internal",
+              position: "before",
+            },
+          ],
+          pathGroupsExcludedImportTypes: ["builtin"],
           "newlines-between": "always",
           alphabetize: { order: "asc", caseInsensitive: true },
         },
       ],
 
-      // ograniczenie importów dla molecules/field
       "no-restricted-imports": [
         "error",
         {
@@ -86,6 +91,15 @@ export default defineConfig([
           ],
         },
       ],
+    },
+  },
+
+  {
+    files: ["*.mjs"],
+    languageOptions: {
+      parserOptions: {
+        projectService: false,
+      },
     },
   },
   {
