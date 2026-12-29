@@ -16,6 +16,7 @@ import {
 } from "@/components/layout/form/types/form_types";
 
 import { Lead, LeadStatus } from "./domain";
+export type { Lead, LeadStatus } from "./domain";
 import { FieldType } from "./form-fields";
 
 export type {
