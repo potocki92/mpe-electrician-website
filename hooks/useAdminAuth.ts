@@ -86,7 +86,7 @@ export const useAdminAuth = (): UseAdminAuthReturn => {
       setUser(loggedInUser);
     } catch (err) {
       setUser(null);
-      setError("Nieprawidłowe hasło");
+      setError("Nie udało się zalogować. Sprawdź hasło i spróbuj ponownie.");
     } finally {
       setIsLoading(false);
     }
@@ -101,6 +101,7 @@ export const useAdminAuth = (): UseAdminAuthReturn => {
     try {
       await signOutAdmin();
       setUser(null);
+      window.location.replace("/admin/login");
     } catch (err) {
       console.error("Logout failed:", err);
     } finally {

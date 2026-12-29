@@ -1,20 +1,16 @@
 "use client";
 
-import { RefreshCw, Settings, Users } from "lucide-react";
+import { RefreshCw, Settings, Users, ChartNoAxesColumn, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 import { useState, useCallback, useEffect } from "react";
-
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { AdminTabs } from "@/components/admin/AdminTabs";
-import { LeadEditDialog } from "@/components/admin/leads/LeadEditDialog";
 import { LeadList } from "@/components/admin/leads/LeadList";
 import { LoginForm } from "@/components/admin/LoginForm";
 import { ServiceManager } from "@/components/admin/services/ServiceTableManager";
+import { Button } from "@/components/ui/button";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
-import {
-  deleteLead,
-  getLeads,
-  updateLeadStatus,
-} from "@/lib/supabase/admin-queries";
+import { getLeads, updateLeadStatus } from "@/lib/supabase/admin-queries";
 import { getAdminServices } from "@/lib/supabase/services-queries";
 import { AdminTabId, Lead, Service, TabConfig } from "@/types/types";
 
@@ -23,127 +19,81 @@ export default function AdminPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [activeTab, setActiveTab] = useState<AdminTabId>("leads");
-  const [editingLead, setEditingLead] = useState<Lead | null>(null);
-
-  // 1. Definicja refreshData przy użyciu useCallback
+  const [loadingData, setLoadingData] = useState(true);
+  const [dataError, setDataError] = useState("");
   const refreshData = useCallback(async () => {
     if (!user) return;
-    const [l, s] = await Promise.all([getLeads(), getAdminServices()]);
-    setLeads(l || []);
-    setServices(s || []);
+    setLoadingData(true);
+    setDataError("");
+    try {
+      const [l, s] = await Promise.all([getLeads(), getAdminServices()]);
+      setLeads(l || []);
+      setServices(s || []);
+    } catch {
+      setDataError("Nie udało się pobrać danych. Odśwież panel.");
+    } finally {
+      setLoadingData(false);
+    }
   }, [user]);
 
   useEffect(() => {
-    // Jeśli nie ma użytkownika, nic nie rób
-    if (!user) return;
-
-    let isMounted = true; // Flaga zapobiegająca wyciekom pamięci
-
-    async function loadInitialData() {
-      try {
-        const [l, s] = await Promise.all([getLeads(), getAdminServices()]);
-
-        if (isMounted) {
-          setLeads(l || []);
-          setServices(s || []);
-        }
-      } catch (err) {
-        console.error("Błąd ładowania danych:", err);
-      }
+    if (user) void refreshData();
+    else {
+      setLeads([]);
+      setServices([]);
     }
+  }, [user, refreshData]);
 
-    loadInitialData();
-
-    return () => {
-      isMounted = false; // Cleanup
-    };
-  }, [user]);
-
-  const handleDeleteLead = async (id: string) => {
-    if (!confirm("Czy na pewno chcesz usunąć to zgłoszenie?")) return;
-    try {
-      await deleteLead(id);
-      await refreshData(); // Odśwież listę po usunięciu
-    } catch (err) {
-      alert("Nie udało się usunąć zgłoszenia.");
-    }
-  };
-
-  const newLeadsCount = leads.filter(
-    (l) => l.status === "new" || l.status === "pending",
-  ).length;
-
+  const newLeadsCount = leads.filter(l => l.status === "new").length;
   const tabs: TabConfig<AdminTabId>[] = [
-    {
-      id: "leads",
-      label: "Zgłoszenia",
-      icon: Users,
-      count: (
-        <div className="flex items-center gap-2">
-          <span>{leads.length}</span>
-          {newLeadsCount > 0 && (
-            <span className="bg-yellow-500 text-black text-[10px] px-1.5 py-0.5 rounded-full font-bold animate-pulse">
-              {newLeadsCount} NOWE
-            </span>
-          )}
-        </div>
-      ),
-    },
+    { id: "leads", label: "Zgłoszenia", icon: Users, count: leads.length },
     { id: "services", label: "Usługi", icon: Settings, count: services.length },
   ];
-
-  if (isLoading && !user)
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-black">
-        <RefreshCw className="animate-spin text-yellow-500" />
-      </div>
-    );
-
-  if (!user)
-    return <LoginForm onLogin={login} error={error} isLoading={isLoading} />;
+  if (isLoading && !user) return (
+    <div className="min-h-screen flex items-center justify-center bg-black" aria-label="Sprawdzam dostęp">
+      <RefreshCw className="animate-spin text-yellow-500" />
+    </div>
+  );
+  if (!user) return <LoginForm onLogin={login} error={error ?? ""} isLoading={isLoading} />;
 
   return (
-    <div className="min-h-screen bg-zinc-950">
+    <div className="min-h-screen bg-zinc-950 text-foreground">
       <AdminHeader onLogout={logout} />
-
-      <main className="max-w-7xl mx-auto px-4 py-8">
-        <AdminTabs
-          tabs={tabs}
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-        />
-
-        <div className="mt-8">
-          {activeTab === "leads" ? (
-            <LeadList
-              leads={leads}
-              onEdit={async (lead) => {
-                setEditingLead(lead);
-                if (lead.status === "new" || lead.status === "pending") {
-                  await updateLeadStatus(lead.id, "processing");
-                  await refreshData(); // Teraz refreshData zadziała poprawnie
-                }
-              }}
-              onStatusChange={async (id, s) => {
-                await updateLeadStatus(id, s);
-                await refreshData();
-              }}
-              onDelete={handleDeleteLead}
-            />
-          ) : (
-            <ServiceManager services={services} onMutation={refreshData} />
-          )}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+        <div className="flex flex-wrap gap-3 justify-between items-center">
+          <div>
+            <p className="text-xs text-muted-foreground flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 text-emerald-500" /> Konto właściciela</p>
+            <h2 className="text-xl sm:text-2xl font-semibold mt-1">MPE — zarządzanie</h2>
+          </div>
+          <div className="flex gap-2">
+            <Button asChild variant="outline" size="sm"><Link href="/admin/analytics"><ChartNoAxesColumn className="w-4 h-4 mr-1" /> Analityka</Link></Button>
+            <Button variant="outline" size="sm" onClick={refreshData} disabled={loadingData}><RefreshCw className={loadingData ? "w-4 h-4 mr-1 animate-spin" : "w-4 h-4 mr-1"} /> Odśwież</Button>
+          </div>
         </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[
+            { label: "Nowe", value: newLeadsCount, color: "text-yellow-400" },
+            { label: "W kontakcie", value: leads.filter(l => l.status === "contacted").length, color: "text-blue-400" },
+            { label: "Zakończone", value: leads.filter(l => l.status === "completed").length, color: "text-emerald-400" },
+            { label: "Archiwum", value: leads.filter(l => l.status === "archived").length, color: "text-muted-foreground" },
+          ].map(item => (
+            <div key={item.label} className="rounded-xl border border-border bg-card p-4">
+              <p className="text-xs text-muted-foreground">{item.label}</p>
+              <p className={"text-2xl font-semibold mt-1 " + item.color}>{loadingData && !leads.length ? "–" : item.value}</p>
+            </div>
+          ))}
+        </div>
+        <AdminTabs tabs={tabs} activeTab={activeTab} setActiveTab={setActiveTab} />
+        {dataError && <p role="alert" className="rounded-lg border border-red-500/30 p-3 text-red-400 text-sm">{dataError}</p>}
+        {loadingData && !leads.length && !services.length ? <p className="text-muted-foreground py-8 text-center">Pobieranie danych…</p> :
+          activeTab === "leads" ? (
+            <LeadList leads={leads} onStatusChange={async (id, status) => {
+              await updateLeadStatus(id, status);
+              await refreshData();
+            }} />
+          ) : <ServiceManager services={services} onMutation={refreshData} />
+        }
       </main>
-
-      <LeadEditDialog
-        lead={editingLead}
-        onClose={() => setEditingLead(null)}
-        onSave={async () => {
-          await refreshData();
-          setEditingLead(null);
-        }}
-      />
     </div>
   );
 }

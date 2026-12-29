@@ -2,6 +2,7 @@ export type LeadStatus =
   | "new"
   | "pending"
   | "contacted"
+  | "completed"
   | "archived"
   | "rejected";
 
