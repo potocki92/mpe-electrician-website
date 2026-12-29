@@ -1,4 +1,5 @@
 import { createClient } from "./client";
+import { isAdminOwner } from "@/lib/auth/admin-owner";
 
 /**
  * Loguje administratora z użyciem hasła i stałego adresu e-mail z ENV.
@@ -15,6 +16,10 @@ export const signInAdmin = async (password: string) => {
   });
 
   if (error) throw error;
+  if (!isAdminOwner(data.user)) {
+    await supabase.auth.signOut({ scope: "local" });
+    throw new Error("Access denied");
+  }
   return data.user;
 };
 
@@ -23,7 +28,8 @@ export const signInAdmin = async (password: string) => {
  */
 export const signOutAdmin = async () => {
   const supabase = createClient();
-  await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
 };
 
 /**
@@ -32,10 +38,11 @@ export const signOutAdmin = async () => {
 export const getAdminSession = async () => {
   const supabase = createClient();
   const {
-    data: { session },
-  } = await supabase.auth.getSession();
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
 
-  return session;
+  return !error && isAdminOwner(user) ? { user } : null;
 };
 
 /**
@@ -72,7 +79,8 @@ export const updateLeadStatus = async (id: string, status: string) => {
     .from("leads")
     .update({ status })
     .eq("id", id)
-    .select();
+    .select("id")
+    .single();
 
   if (error) throw error;
 };
