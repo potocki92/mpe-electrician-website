@@ -28,7 +28,9 @@ export async function proxy(request: NextRequest) {
     // Authentication provider temporarily unavailable: fail closed.
   }
   const login = request.nextUrl.pathname === "/admin/login";
-  if ((!allowed && !login) || (allowed && login)) {
+  // Recovery is public, but returns no customer data and requires the verified owner session to update the password.
+  const recovery = request.nextUrl.pathname === "/admin/recovery";
+  if (!recovery && ((!allowed && !login) || (allowed && login))) {
     const target = request.nextUrl.clone();
     target.pathname = allowed ? "/admin" : "/admin/login";
     target.search = "";
@@ -41,6 +43,7 @@ export async function proxy(request: NextRequest) {
 
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  response.headers.set("Referrer-Policy", "no-referrer");
   return response;
 }
 

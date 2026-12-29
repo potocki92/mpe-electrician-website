@@ -2,6 +2,7 @@
 
 import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
+import { usePathname } from "next/navigation";
 
 import { useConsent } from "@/context/ConsentContext";
 
@@ -18,7 +19,8 @@ const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 export const ConsentedAnalytics = () => {
   const { hasConsent } = useConsent();
 
-  if (!hasConsent) return null;
+  const pathname = usePathname();
+  if (!hasConsent || pathname === "/admin" || pathname?.startsWith("/admin/")) return null;
 
   return (
     <>
