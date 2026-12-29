@@ -19,6 +19,8 @@ interface BasePayload {
   page?: string;
   device?: "mobile" | "desktop";
   sessionId?: string;
+  /** Stable UUID assigned before enqueueing, reused for retries. */
+  eventId?: string;
 }
 
 /** Payload zdarzenia odsłony strony. */

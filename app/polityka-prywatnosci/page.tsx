@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
+import { ConsentSettings } from "@/components/consent/ConsentSettings";
 export const metadata: Metadata = {
   title: "Polityka prywatności",
   description:
@@ -95,6 +96,7 @@ export default function PrivacyPolicy() {
           </section>
         </div>
 
+        <div className="mt-8"><ConsentSettings /></div>
         <footer className="mt-20 pt-8 border-t border-white/5 text-zinc-600 text-sm italic">
           Ostatnia aktualizacja: {new Date().toLocaleDateString("pl-PL")} r.
         </footer>

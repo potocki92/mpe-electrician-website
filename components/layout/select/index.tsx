@@ -2,20 +2,20 @@
 
 import React, { useEffect, useRef, useState } from "react";
 
-import { SelectBadge } from "@/components/atoms/select/SelectBadge";
-import { Banner } from "@/components/atoms/select/SelectBanner";
+import { SelectBadge } from "./ui/select-badge";
+import { Banner } from "./ui/select-banner";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-import { SelectLabel } from "../../atoms/select/SelectLabel";
+import { SelectLabel } from "./ui/select-label";
 
 import { SelectContext, useSelectContext } from "./context";
-import { SelectItem } from "./SelectItem";
-import { SelectList } from "./SelectList";
-import { SelectTrigger } from "./SelectTrigger";
+import { SelectItem } from "./select-item";
+import { SelectList } from "./select-list";
+import { SelectTrigger } from "./select-trigger";
 
 
 export const Select = ({

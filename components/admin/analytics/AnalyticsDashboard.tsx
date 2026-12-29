@@ -9,7 +9,7 @@ const number=(n:number)=>n.toLocaleString("pl-PL");
 const formatDate=(s:string)=>s.split("-").reverse().join(".");
 const tooltipStyle={background:"#18181b",border:"1px solid #3f3f46",borderRadius:12,color:"#f4f4f5"};
 const tick={fontSize:11,fill:"#a1a1aa"};
-const colors=["bg-yellow-400","bg-sky-400","bg-emerald-400","bg-zinc-500","bg-violet-400"];
+const colors=["bg-yellow-400","bg-orange-400","bg-sky-400","bg-emerald-400","bg-rose-400","bg-zinc-500","bg-violet-400"];
 function Stat({label,value,previous,icon:Icon,detail}:{label:string;value:number;previous?:number;icon:typeof Activity;detail:string}){
   const diff=previous===undefined?null:value-previous;
   const delta=previous!==undefined&&previous>0?Math.round((value-previous)/previous*100):null;
@@ -27,13 +27,13 @@ function Section({title,subtitle,icon:Icon,children}:{title:string;subtitle?:str
 function Rank({data,total}:{data:CountDatum[];total?:number}){
   const max=Math.max(1,...data.map(d=>d.value));
   if(!data.length||!data.some(d=>d.value>0))return <div className="rounded-lg border border-dashed border-border py-8 text-center text-xs text-muted-foreground">Brak danych w tym okresie</div>;
-  return <div className="space-y-4">{data.filter(d=>d.value>0).map((d,i)=><div key={d.label} className="space-y-1.5">
+  return <div className="space-y-4">{data.map((d,i)=>d.value>0&&<div key={d.label} className="space-y-1.5">
     <div className="flex justify-between gap-3 text-sm"><span className="break-words min-w-0">{d.label}</span><span className="shrink-0 tabular-nums font-medium">{number(d.value)}{total&&total>0?<span className="text-xs text-muted-foreground"> · {Math.round(d.value/total*100)}%</span>:null}</span></div>
     <div className="h-1.5 rounded-full bg-muted overflow-hidden"><div className={"h-full rounded-full "+colors[i%colors.length]} style={{width:Math.max(0,Math.min(100,d.value/(total||max)*100))+"%"}}/></div>
   </div>)}</div>;
 }
 
-export function AnalyticsDashboard({summary,rangeDays}:{summary:AnalyticsSummary;rangeDays:number}){
+export function AnalyticsDashboard({summary}:{summary:AnalyticsSummary}){
   const {metrics,previous,period,statusSplit}=summary;
   const completed=statusSplit.find(x=>x.label==="Zakończone")?.value||0;
   const completion=metrics.leads?Math.round(completed/metrics.leads*100):0;
@@ -44,13 +44,15 @@ export function AnalyticsDashboard({summary,rangeDays}:{summary:AnalyticsSummary
   };
   return <div className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><p className="text-sm font-medium">{formatDate(period.start)} – {formatDate(period.end)}</p><p className="text-xs text-muted-foreground mt-1">Porównanie: {formatDate(period.previousStart)} – {formatDate(period.previousEnd)} · czas Polski · bieżący dzień niepełny</p></div>
-      <Button variant="outline" size="sm" onClick={exportCsv}><Download className="h-4 w-4 mr-2"/>Eksport CSV</Button>
+      <div><p className="text-sm font-medium">{formatDate(period.start)} – {formatDate(period.end)}</p><p className="text-xs text-muted-foreground mt-1">Porównanie: {formatDate(period.previousStart)} – {formatDate(period.previousEnd)} · czas Polski · poprzedni okres uwzględnia tę samą część ostatniego dnia</p></div>
+      <Button variant="outline" size="sm" onClick={exportCsv} disabled={summary.truncated}><Download className="h-4 w-4 mr-2"/>Eksport CSV</Button>
     </div>
+    <p className="text-xs text-muted-foreground">Porównanie ruchu może być niejednorodne: starsze odsłony były zliczane tylko raz na podstronę w sesji. Zgłoszenia są nadal liczone z bazy.</p>
+    <p className="text-xs text-muted-foreground">Ostatnia aktualizacja: {new Date(period.refreshedAt).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw",dateStyle:"short",timeStyle:"short"})}</p>
     {summary.truncated&&<p role="alert" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-300">Przekroczono limit odczytu. Wartości są niepełne — wybierz krótszy okres.</p>}
     <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
       <Stat label="Odsłony" value={metrics.pageViews} previous={previous.pageViews} icon={Activity} detail="Zarejestrowane odsłony publicznej strony"/>
-      <Stat label="Sesje" value={metrics.sessions} previous={previous.sessions} icon={Users} detail="Unikalne sesje z odsłoną, nie osoby"/>
+      <Stat label="Sesje" value={metrics.sessions} previous={previous.sessions} icon={Users} detail="Sesje z odsłoną, nie osoby"/>
       <Stat label="Zgłoszenia" value={metrics.leads} previous={previous.leads} icon={Inbox} detail="Rzeczywiste wpisy w bazie, bez kosza"/>
       <Stat label="Zakończone" value={completed} icon={CheckCircle2} detail={metrics.leads?completion+"% zgłoszeń z okresu ma obecnie status zakończony":"Brak zgłoszeń w okresie"}/>
     </div>
@@ -73,13 +75,14 @@ export function AnalyticsDashboard({summary,rangeDays}:{summary:AnalyticsSummary
       <Section title="Nowe zapytania według dnia" subtitle="Dane z bazy zgłoszeń, nie zdarzenia formularza" icon={BarChart3}>
         <div className="h-64 min-w-0"><ResponsiveContainer width="100%" height="100%"><BarChart data={summary.series} margin={{top:8,right:8,left:-20,bottom:0}}><CartesianGrid vertical={false} stroke="#ffffff0e" strokeDasharray="3 3"/><XAxis dataKey="label" tick={tick} minTickGap={18}/><YAxis allowDecimals={false} tick={tick}/><Tooltip contentStyle={tooltipStyle} cursor={{fill:"#ffffff08"}}/><Bar dataKey="leads" name="Zgłoszenia" fill="#22c55e" radius={[4,4,0,0]} maxBarSize={24}/></BarChart></ResponsiveContainer></div>
       </Section>
-      <Section title="Aktywność odwiedzających" subtitle="Niezależne liczniki; nie jest to lejek unikalnych osób." icon={MousePointerClick}><Rank data={summary.actions}/><p className="mt-4 text-xs text-muted-foreground">Ruch zależy od zgody analitycznej i nie musi obejmować wszystkich klientów.</p></Section>
+      <Section title="Aktywność odwiedzających" subtitle="Niezależne liczniki, nie lejek osób." icon={MousePointerClick}><Rank data={summary.actions}/><p className="mt-4 text-xs text-muted-foreground">Ruch zależy od zgody analitycznej. Starsze dane zebrano inną metodą (odsłona raz na stronę w sesji); historyczne próby formularza mogą być niepełne. Zgłoszenia pochodzą bezpośrednio z bazy.</p></Section>
       <Section title="Najczęściej wybierane usługi" subtitle="Liczba zgłoszeń z daną usługą; klient może wybrać kilka." icon={Briefcase}><Rank data={summary.services}/></Section>
       <Section title="Miejscowości klientów" subtitle="Podane przez klientów w formularzu." icon={MapPin}><Rank data={summary.locations}/></Section>
-      <Section title="Urządzenia" subtitle="Udział w odsłonach" icon={Smartphone}><Rank data={summary.deviceSplit} total={metrics.pageViews}/><div className="mt-6 border-t border-border pt-4"><h4 className="text-sm font-medium mb-3">Typ klienta</h4><Rank data={summary.clientTypes} total={metrics.leads}/></div></Section>
+      <Section title="Urządzenia" subtitle="Szerokość ekranu podczas odsłony" icon={Smartphone}><Rank data={summary.deviceSplit} total={metrics.pageViews}/><div className="mt-6 border-t border-border pt-4"><h4 className="text-sm font-medium mb-3">Typ klienta</h4><Rank data={summary.clientTypes} total={metrics.leads}/></div></Section>
       <Section title="Odwiedzane podstrony" icon={BarChart3}><Rank data={summary.topPages}/></Section>
       <Section title="Kraje zarejestrowanych odsłon" icon={Globe2}><Rank data={summary.countries} total={metrics.pageViews}/></Section>
       <Section title="Miasta zarejestrowanych odsłon" subtitle="Nieznane, gdy dane geograficzne nie są dostępne." icon={MapPin}><Rank data={summary.cities} total={metrics.pageViews}/></Section>
     </div>
   </div>;
 }
+

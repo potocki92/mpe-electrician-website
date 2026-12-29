@@ -7,8 +7,8 @@ import { DataListProvider } from "@/components/layout/data-tables/utils/data-lis
 import { generateColumnsFromData } from "@/components/layout/data-tables/utils/generate-columns-from-data";
 import { useDataList } from "@/components/layout/data-tables/utils/use-data-list";
 
-import { BaseDataRow } from "../types/base-types";
-import { DataListProps } from "../types/grid-types";
+import { BaseDataRow } from "../../types/base-types";
+import { DataListProps } from "../../types/grid-types";
 
 /**
  * Mobilny widok listy danych z obsługą rozwijania elementów.

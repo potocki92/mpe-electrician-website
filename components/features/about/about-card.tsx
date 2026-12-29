@@ -1,6 +1,6 @@
 "use client";
 
-import { Card } from "@/components/molecules/ui/card";
+import { Card } from "@/components/layout/card";
 import { cn } from "@/lib/utils";
 
 import { AboutCardProps } from "./types";

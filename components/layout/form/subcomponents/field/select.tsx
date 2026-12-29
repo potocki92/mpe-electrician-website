@@ -3,8 +3,8 @@
 
 import { Controller, useFormContext } from "react-hook-form";
 
-import { Select } from "@/components/molecules/select";
-import { CommonFieldProps } from "@/types/types";
+import { Select } from "@/components/layout/select";
+import { type CommonFieldProps } from "@/types/types";
 
 import { FieldWrapper } from "./wrapper";
 

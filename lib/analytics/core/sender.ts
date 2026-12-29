@@ -31,8 +31,9 @@ export const sendBatch = async (
   events: TrackEventPayload[],
   geo: GeoInfo,
   attempt = 1,
+  shouldSend: () => boolean = () => true,
 ): Promise<void> => {
-  if (!events.length) return;
+  if (!events.length || !shouldSend()) return;
 
   if (!senderFn) {
     createAppError({
@@ -40,7 +41,7 @@ export const sendBatch = async (
       message: "No analytics sender registered",
       userMessage: "Analytics sender not initialized",
     });
-    return;
+    throw new Error("Analytics sender not initialized");
   }
 
   const enriched: TrackEventWithGeo[] = enrichEventsWithGeo(events, geo);
@@ -50,7 +51,7 @@ export const sendBatch = async (
   } catch (err: unknown) {
     if (attempt < MAX_RETRIES) {
       await new Promise((res) => setTimeout(res, RETRY_DELAY));
-      return sendBatch(events, geo, attempt + 1);
+      return sendBatch(events, geo, attempt + 1, shouldSend);
     }
 
     // Wszystkie próby wyczerpane. Logujemy błąd i rzucamy go dalej, aby warstwa

@@ -1,32 +1,22 @@
-import { createAppError } from "@/lib/error/error.utils";
+"use client";
 
 import { TrackEventPayload } from "../core/types";
-
+import { publicPage } from "../core/public-events";
 import { hasAnalyticsConsent } from "./consent.client";
 import { enqueueEvent } from "./queue.client";
 import { getSessionId } from "./session.client";
 import { pushEventToDataLayer } from "./tracking.client";
 
-/**
- * Rejestruje zdarzenie analityczne po stronie klienta i dokleja identyfikator sesji.
- *
- * Zdarzenia są kolejkowane wyłącznie po wyrażeniu zgody RODO (`hasAnalyticsConsent`).
- *
- * @param payload - Dane zdarzenia zgodne z kontraktem TrackEventPayload.
- */
-export const trackEvent = (payload: TrackEventPayload) => {
-  if (!hasAnalyticsConsent()) return;
-
+/** No form content, identifying data, query string or admin page is tracked. */
+export const trackEvent = (payload: TrackEventPayload): boolean => {
+  if (!hasAnalyticsConsent() || typeof window === "undefined") return false;
+  const page = publicPage(window.location.pathname);
+  if (!page) return false;
   try {
-    const sessionId = getSessionId();
-    enqueueEvent({ ...payload, sessionId });
-    pushEventToDataLayer(payload);
-  } catch (err) {
-    createAppError({
-      code: "ANALYTICS_ERROR",
-      message: err instanceof Error ? err.message : "Unknown analytics queue error",
-      userMessage: "Nie udało się dodać eventu do kolejki",
-      meta: { payload },
-    });
-  }
+    const event = { ...payload, page, device: window.matchMedia("(max-width: 767px)").matches ? "mobile" as const : "desktop" as const,
+      sessionId: getSessionId(), eventId: crypto.randomUUID() };
+    if (!enqueueEvent(event)) return false;
+    try { pushEventToDataLayer({ ...payload, page, device: event.device }); } catch { /* Optional third-party analytics must not affect our queue. */ }
+    return true;
+  } catch { return false; }
 };

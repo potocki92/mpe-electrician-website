@@ -5,7 +5,7 @@ import { FieldErrors, FieldValues, UseFormRegister } from "react-hook-form";
 import z, { ZodTypeAny } from "zod";
 
 import type { ContactFormData } from "@/components/features/contact/contact_form/types";
-import { ServiceSelect } from "@/components/organisms/ServiceSelect";
+import { ServiceSelect } from "@/components/layout/form/subcomponents/field/service-select";
 import { FormFieldConfig } from "@/types/form-fields";
 
 import { CalendarField } from "../subcomponents/field/calendar";

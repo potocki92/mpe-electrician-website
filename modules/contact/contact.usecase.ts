@@ -1,6 +1,4 @@
-import { waitUntil } from "@vercel/functions";
 import type { ContactFormValues } from "@/components/features/contact/contact_form/types";
-import { trackServerEvent } from "@/lib/analytics/server/tracking.server";
 import { createAppError } from "@/lib/error/error.utils";
 import { checkFormRateLimit, markFormRateLimit } from "@/lib/supabase/form-rate-limit-queries";
 import { leadsServiceAdmin } from "@/lib/supabase/leads-service-admin";
@@ -49,8 +47,7 @@ export async function handleContactForm(payload: ContactUseCaseInput): Promise<{
   }
   // An auxiliary failure after a successful insert must never report a failed submission.
   await markFormRateLimit(sessionId).catch(() => console.warn("Contact rate-limit marker failed"));
-  try {
-    waitUntil(trackServerEvent("CONTACT_FORM_SENT", { sessionId }).catch(() => undefined));
-  } catch { /* Analytics is independent of the contact workflow. */ }
+  // The actual lead is the source of truth. Optional analytics is tracked only with client consent.
   return { contactId: submissionId, duplicate: false };
 }
+

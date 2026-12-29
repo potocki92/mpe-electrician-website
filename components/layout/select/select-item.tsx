@@ -1,5 +1,5 @@
 "use client";
-import { CheckIcon } from "@/components/atoms/select/CheckIcon";
+import { CheckIcon } from "./ui/check-icon";
 import { cn } from "@/lib/utils";
 
 import { useSelectContext } from "./context";
@@ -21,10 +21,10 @@ export const SelectItem = ({
   const isSelected = selectedIds.includes(id);
 
   return (
-    <div
+    <button type="button" aria-pressed={isSelected}
       onClick={() => onToggle(id)}
       className={cn(
-        "flex items-center justify-between p-3 rounded-lg cursor-pointer transition-all border",
+        "flex items-center justify-between w-full text-left p-3 rounded-lg cursor-pointer transition-all border",
         isSelected
           ? variant === "blue"
             ? "bg-blue-600/20 text-blue-400 border-blue-600/30"
@@ -39,6 +39,6 @@ export const SelectItem = ({
         )}
       </div>
       <CheckIcon active={isSelected} variant={variant} />
-    </div>
+    </button>
   );
 };

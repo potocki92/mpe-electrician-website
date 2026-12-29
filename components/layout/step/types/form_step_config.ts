@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactElement } from "react";
 
 import type { ContactFormData } from "@/components/features/contact/contact_form/types";
 
@@ -18,6 +18,6 @@ export interface StepUi {
 export interface StepConfig {
   step: number;
   fields: (keyof ContactFormData)[];
-  component: () => ReactNode;
+  component: () => ReactElement | null;
   ui: StepUi;
 }

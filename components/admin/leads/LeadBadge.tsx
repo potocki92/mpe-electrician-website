@@ -1,7 +1,7 @@
 "use client"
 import { Calendar } from "lucide-react";
 
-import { formatDate } from "@/lib/utils";
+const formatDate = (value: string) => new Date(value).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw" });
 
 export function LeadBadge({ date }: { date: string }) {
   return (

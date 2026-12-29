@@ -27,16 +27,17 @@ export default function AdminAnalyticsPage() {
   useEffect(() => {
     if (!user) return;
     let active = true;
+    const controller = new AbortController();
 
     (async () => {
       try {
-        const data = await getAnalyticsSummary(rangeDays);
+        const data = await getAnalyticsSummary(rangeDays, controller.signal);
         if (!active) return;
         setSummary(data);
         setLoadError(null);
       } catch (err) {
-        console.error("Błąd ładowania analityki:", err);
-        if (active) setLoadError("Nie udało się pobrać danych analitycznych.");
+        if (!active || controller.signal.aborted) return;
+        if (active) setLoadError("Nie udało się pobrać danych analitycznych. Odśwież panel.");
       } finally {
         if (active) setIsFetching(false);
       }
@@ -44,12 +45,14 @@ export default function AdminAnalyticsPage() {
 
     return () => {
       active = false;
+      controller.abort();
     };
   }, [user, reloadKey, rangeDays]);
 
   // Event handler — może synchronicznie ustawić stan ładowania i wywołać refetch.
   const refresh = () => {
     setIsFetching(true);
+    setLoadError(null);
     setReloadKey((k) => k + 1);
   };
 
@@ -100,7 +103,7 @@ export default function AdminAnalyticsPage() {
         )}
 
         {summary ? (
-          <AnalyticsDashboard summary={summary} rangeDays={rangeDays} />
+          <AnalyticsDashboard summary={summary} />
         ) : (
           !loadError && (
             <div className="flex items-center justify-center py-20">
@@ -112,3 +115,4 @@ export default function AdminAnalyticsPage() {
     </div>
   );
 }
+

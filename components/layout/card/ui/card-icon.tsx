@@ -4,10 +4,10 @@ import Image from "next/image";
 
 import { cn } from "@/lib/utils";
 
-import { CardIconProps } from "./types";
+import { CardIconProps } from "../types";
 
 /**
- * Pure visual card icon atom.
+ * Pure visual card icon component.
  */
 export const CardIcon = ({ src, alt, className }: CardIconProps) => (
   <div className={cn("relative flex items-center", className)}>

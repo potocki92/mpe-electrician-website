@@ -3,7 +3,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { useContactServiceLogic } from "@/hooks/contact";
 import { CommonFieldProps } from "@/types/types";
-import { FieldWrapper } from "../layout/form/subcomponents/field/wrapper";
+import { FieldWrapper } from "./wrapper";
 
 export const ServiceSelect = ({ name, label, hint }: CommonFieldProps) => {
   const { packages, singles, selectedServices, handleSelect } = useContactServiceLogic();
@@ -41,3 +41,4 @@ export const ServiceSelect = ({ name, label, hint }: CommonFieldProps) => {
     </div>
   </FieldWrapper>;
 };
+

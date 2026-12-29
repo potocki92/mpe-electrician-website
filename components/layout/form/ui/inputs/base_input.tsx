@@ -12,11 +12,11 @@ export interface BaseInputProps extends Omit<
 > {
   register?: UseFormRegisterReturn;
   type?: HTMLInputType;
+  inputType?: HTMLInputType;
 }
 
 export const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>(
-  ({ className, register, type = "text", ...props }, ref) => {
-    const { inputType, ...rest } = props as any;
+  ({ className, register, type = "text", inputType, ...rest }, ref) => {
 
     return (
       <input

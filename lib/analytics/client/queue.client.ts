@@ -1,100 +1,61 @@
-import { enrichEventsWithGeo } from "@/lib/analytics/core/enrich";
-import { sendBatch } from "@/lib/analytics/core/sender";
+"use client";
+
+import { enrichEventsWithGeo } from "../core/enrich";
+import { sendBatch } from "../core/sender";
+import type { GeoInfo, TrackEventPayload } from "../core/types";
 import { AnalyticsAPI } from "@/lib/api/types";
-import { createAppError } from "@/lib/error/error.utils";
+import { hasAnalyticsConsent, subscribeConsent } from "./consent.client";
+import { clearAnalyticsSession } from "./session.client";
 
-import { GeoInfo, TrackEventPayload } from "../core/types";
-
-const eventQueue: TrackEventPayload[] = [];
-let isProcessing = false;
-
-const BATCH_INTERVAL = 2000;
+const queue: TrackEventPayload[] = [];
 const MAX_BATCH = 10;
 const MAX_QUEUE = 500;
+const UNKNOWN_GEO: GeoInfo = { country: "unknown", region: "unknown", city: "unknown" };
+let processing = false;
+let generation = 0;
 
-const UNKNOWN_GEO: GeoInfo = {
-  country: "unknown",
-  region: "unknown",
-  city: "unknown",
-};
-
-/**
- * Dodaje zdarzenie analityczne do kolejki w pamięci i inicjuje przetwarzanie.
- *
- * @param payload - Dane zdarzenia do dodania do kolejki.
- */
-export const enqueueEvent = (payload: TrackEventPayload) => {
-  if (eventQueue.length >= MAX_QUEUE) {
-    createAppError({
-      code: "ANALYTICS_ERROR",
-      userMessage: "Kolejka eventów pełna, event odrzucony",
-      meta: { payload },
-      log: true,
-    });
-    return;
-  }
-
-  eventQueue.push(payload);
+/** Re-check consent for every flush and retry, not only when the event is captured. */
+export function enqueueEvent(payload: TrackEventPayload): boolean {
+  if (!hasAnalyticsConsent() || queue.length >= MAX_QUEUE) return false;
+  queue.push(payload);
   void processQueue();
-};
+  return true;
+}
 
-/**
- * Przetwarza kolejkę zdarzeń partiami i wysyła je przez warstwę core.
- *
- * Funkcja pilnuje, aby tylko jedno przetwarzanie działało równolegle.
- * W przypadku błędu zwraca batch na początek kolejki i przerywa bieżący cykl —
- * ponowna próba nastąpi w kolejnym interwale (uniknięcie ciasnej pętli retry).
- */
-const processQueue = async () => {
-  if (isProcessing) return;
-  isProcessing = true;
-
-  while (eventQueue.length > 0) {
-    const batch = eventQueue.splice(0, MAX_BATCH);
-
-    try {
-      await sendBatch(batch, UNKNOWN_GEO);
-    } catch {
-      // sendBatch loguje już szczegóły błędu po wyczerpaniu prób.
-      eventQueue.unshift(...batch);
-      break;
+async function processQueue() {
+  if (processing || !hasAnalyticsConsent()) return;
+  processing = true;
+  const current = generation;
+  const allowed = () => current === generation && hasAnalyticsConsent();
+  try {
+    while (queue.length && allowed()) {
+      const batch = queue.splice(0, MAX_BATCH);
+      try { await sendBatch(batch, UNKNOWN_GEO, 1, allowed); }
+      catch { if (allowed()) queue.unshift(...batch); break; }
     }
+  } finally { processing = false; }
+}
+
+function flushWithBeacon() {
+  if (!hasAnalyticsConsent() || typeof navigator === "undefined" || !navigator.sendBeacon) return;
+  // Bounded batches; beacon has its own browser quota. Keep unaccepted items in memory.
+  while (queue.length) {
+    const batch = queue.slice(0, MAX_BATCH);
+    const blob = new Blob([JSON.stringify(enrichEventsWithGeo(batch, UNKNOWN_GEO))], { type: "application/json" });
+    if (!navigator.sendBeacon(AnalyticsAPI.endpoint, blob)) break;
+    queue.splice(0, batch.length);
   }
-
-  isProcessing = false;
-};
-
-/**
- * Wymusza natychmiastowe wysłanie zalegających zdarzeń przez `navigator.sendBeacon`.
- *
- * Używane przy chowaniu/zamknięciu karty, gdy zwykły `fetch` mógłby nie zdążyć.
- * Zdarzenia są wzbogacane o domyślne geo (serwer i tak nadpisuje geo z nagłówków
- * żądania). Po udanym beaconie kolejka jest czyszczona, aby uniknąć duplikatów.
- */
-const flushWithBeacon = () => {
-  if (eventQueue.length === 0) return;
-  if (typeof navigator === "undefined" || !navigator.sendBeacon) return;
-
-  const enriched = enrichEventsWithGeo(eventQueue, UNKNOWN_GEO);
-  const blob = new Blob([JSON.stringify(enriched)], {
-    type: "application/json",
-  });
-
-  const ok = navigator.sendBeacon(AnalyticsAPI.endpoint, blob);
-  if (ok) {
-    eventQueue.length = 0;
-  }
-};
+}
 
 if (typeof window !== "undefined") {
-  setInterval(() => {
-    if (eventQueue.length > 0) void processQueue();
-  }, BATCH_INTERVAL);
-
-  // Najpewniejszy moment na flush przed odejściem użytkownika.
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") flushWithBeacon();
+  subscribeConsent(() => {
+    if (!hasAnalyticsConsent()) {
+      generation++;
+      queue.length = 0;
+      clearAnalyticsSession();
+    }
   });
-  // Fallback dla przeglądarek/scenariuszy bez visibilitychange (bfcache, mobile).
+  setInterval(() => { if (queue.length) void processQueue(); }, 2000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushWithBeacon(); });
   window.addEventListener("pagehide", flushWithBeacon);
 }

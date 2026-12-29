@@ -1,53 +1,34 @@
 "use client";
 
-const ANALYTICS_SESSION_ID_KEY = "analyticsSessionId";
-const TRACKED_PAGE_VIEWS_KEY = "trackedPageViews";
+const SESSION_KEY = "analyticsSessionId";
+const SESSION_IDLE = 30 * 60 * 1000;
+const LAST_ACTIVITY = "analyticsLastActivity";
+let memoryId: string | null = null;
+let memoryActivity = 0;
 
-/**
- * Pobiera listę stron, dla których page view został już zapisany w bieżącej sesji.
- *
- * @returns Tablica unikalnych identyfikatorów stron.
- */
-const getTrackedPages = (): string[] => {
-  const raw = sessionStorage.getItem(TRACKED_PAGE_VIEWS_KEY);
-
-  if (!raw) return [];
-
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
-  } catch {
-    return [];
-  }
-};
-
-/**
- * Zwraca identyfikator bieżącej sesji analitycznej.
- *
- * Jeśli identyfikator nie istnieje, tworzy nowy i zapisuje go w sessionStorage.
- */
+/** 30 minutes of inactivity starts a new session. Storage-blocked tabs use memory. */
 export const getSessionId = (): string => {
-  let sessionId = sessionStorage.getItem(ANALYTICS_SESSION_ID_KEY);
-  if (!sessionId) {
-    sessionId = crypto.randomUUID();
-    sessionStorage.setItem(ANALYTICS_SESSION_ID_KEY, sessionId);
+  const now = Date.now();
+  try {
+    let id = sessionStorage.getItem(SESSION_KEY);
+    const last = Number(sessionStorage.getItem(LAST_ACTIVITY));
+    if (!id || !last || now - last >= SESSION_IDLE) id = crypto.randomUUID();
+    sessionStorage.setItem(SESSION_KEY, id);
+    sessionStorage.setItem(LAST_ACTIVITY, String(now));
+    return id;
+  } catch {
+    if (!memoryId || now - memoryActivity >= SESSION_IDLE) memoryId = crypto.randomUUID();
+    memoryActivity = now;
+    return memoryId;
   }
-
-  return sessionId;
 };
 
-/**
- * Określa, czy page view dla podanej strony powinien zostać wysłany w tej sesji.
- *
- * @param page - Identyfikator strony (np. ścieżka routingu).
- * @returns `true`, jeśli strona nie była jeszcze trackowana w tej sesji.
- */
-export const shouldTrackPageViewInSession = (page: string): boolean => {
-  const trackedPages = getTrackedPages();
-
-  if (trackedPages.includes(page)) return false;
-
-  sessionStorage.setItem(TRACKED_PAGE_VIEWS_KEY, JSON.stringify([...trackedPages, page]));
-
-  return true;
-};
+export function clearAnalyticsSession() {
+  memoryId = null;
+  memoryActivity = 0;
+  try {
+    sessionStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(LAST_ACTIVITY);
+    sessionStorage.removeItem("trackedPageViews");
+  } catch { /* No accessible storage. */ }
+}

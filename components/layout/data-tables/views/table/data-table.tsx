@@ -11,7 +11,7 @@ import {
 } from "@/components/layout/data-tables/subcomponents/table";
 import { generateColumnsFromData } from "@/components/layout/data-tables/utils/generate-columns-from-data";
 
-import { DataTableProps } from "../types/grid-types";
+import { DataTableProps } from "../../types/grid-types";
 
 /**
  * Desktop table organism.

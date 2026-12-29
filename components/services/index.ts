@@ -1,6 +1,5 @@
 export * from "./ServicesDesktopTable";
 export * from "./ServicesHeader"
-export * from "./ServicesMobileList";
 export * from "./ServicesSummary";
 export * from "./_parts/ServicesTitle";
 export * from "./_parts/ServicesPrice";

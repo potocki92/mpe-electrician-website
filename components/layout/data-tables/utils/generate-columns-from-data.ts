@@ -46,7 +46,11 @@ export const generateColumnsFromData = <T extends BaseDataRow>(sample: T): DataC
   return Object.keys(flat)
     .filter((key) => key !== "id")
     .map((key) => ({
-      key: key as keyof T,
+      key: key as keyof T & string,
+      render: (row: T) => {
+        const value = flattenObject(row)[key];
+        return String(value ?? "-");
+      },
       header: key.toUpperCase(),
     }));
 };
