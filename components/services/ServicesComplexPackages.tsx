@@ -15,12 +15,12 @@ export const ServicesComplexPackages = () => {
       <div className="flex items-center gap-4 mb-12">
         <div className="h-px bg-white/10 grow" />
         <h3 className="text-white/50 uppercase tracking-widest text-[10px] font-black whitespace-nowrap">
-          Instalacje kompleksowe – wycena indywidualna
+          Nowe instalacje i remonty – wycena indywidualna
         </h3>
         <div className="h-px bg-white/10 grow" />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
         {packages.map((pkg) => {
           const serviceFromDb = services.find((s) => s.id === pkg.id);
           const isSelected = serviceFromDb

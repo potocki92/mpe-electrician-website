@@ -3,7 +3,7 @@ import type { Service } from "@/types/types";
 import snapshot from "./catalog.snapshot.json";
 
 // Only public, active service rows belong in this catalog (never leads or auth data).
-export const CATALOG_KEY = "mpe-public-catalog-v1";
+export const CATALOG_KEY = "mpe-public-catalog-v2";
 const units = ["szt.", "mb.", "kpl.", "usługa", "roboczogodzina"] as const;
 const list = z.array(z.string()).nullish().transform((v) => v ?? []);
 const price = z.number().finite().nonnegative();

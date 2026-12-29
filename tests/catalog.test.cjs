@@ -14,12 +14,14 @@ const { bundledCatalog, parseCatalog, readCachedCatalog, writeCachedCatalog, tog
 const single = bundledCatalog.filter(s => s.type === 'single');
 const packages = bundledCatalog.filter(s => s.type === 'complex');
 
-test('snapshot contains only the ten active rows, keeps UUIDs and original prices', () => {
-  assert.equal(bundledCatalog.length, 10);
+test('snapshot contains only active mounting services and keeps UUIDs and original prices', () => {
+  assert.equal(bundledCatalog.length, 9);
   assert.equal(single.length, 7);
-  assert.equal(packages.length, 3);
+  assert.equal(packages.length, 2);
   assert.equal(bundledCatalog.find(s => s.title === 'Układanie przewodów').price_from, 10);
-  assert.equal(new Set(bundledCatalog.map(s => s.id)).size, 10);
+  assert.equal(new Set(bundledCatalog.map(s => s.id)).size, 9);
+  assert.ok(bundledCatalog.some(s => s.title.includes('gniazdek oraz łączników')));
+  assert.ok(bundledCatalog.every(s => !/pomiary elektryczne|przemysł i biura/i.test(s.title)));
 });
 test('an empty live result is valid and does not restore old entries', () => {
   assert.deepEqual(parseCatalog([]), []);

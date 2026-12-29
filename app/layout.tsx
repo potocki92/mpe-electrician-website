@@ -56,7 +56,7 @@ export default function RootLayout({
       },
     ],
     description:
-      "Specjalizacja: instalacje elektryczne w domach i mieszkaniach.",
+      "Montaż i modernizacja instalacji elektrycznych, okablowanie, gniazdka, łączniki i oświetlenie w domach i mieszkaniach.",
   };
 
   return (

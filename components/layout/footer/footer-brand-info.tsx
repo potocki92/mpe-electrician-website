@@ -19,8 +19,8 @@ export const FooterBrandInfo = () => (
   <div className="space-y-6">
     <Brand className="hidden md:flex" />
     <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
-      Profesjonalne usługi elektryczne na Dolnym Śląsku. Gwarantujemy
-      bezpieczeństwo i niemieckie standardy wykonania.
+      Montaż i modernizacja instalacji elektrycznych w domach i mieszkaniach.
+      Bolesławiec, Jelenia Góra i okolice.
     </p>
   </div>
 );

@@ -77,7 +77,7 @@ export const ContactThankYouModal = ({
             Potwierdzenie wysłano na Twój e-mail.
             <br />
             <span className="text-primary font-medium">
-              Mateusz z MPE odezwie się do 24h.
+              Mateusz z MPE skontaktuje się w sprawie zlecenia.
             </span>
           </p>
 

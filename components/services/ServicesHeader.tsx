@@ -9,7 +9,7 @@ export function ServicesHeader() {
         Cennik <span className="text-yellow-500">Usług</span>
       </h2>
       <p className="text-white/40 max-w-xl mx-auto text-sm md:text-base leading-relaxed">
-        Wybierz usługi, które Cię interesują, aby otrzymać darmową wycenę.
+        Wybierz zakres prac, aby zapytać o termin i wycenę.
         Podane ceny są kwotami orientacyjnymi netto.
       </p>
     </div>

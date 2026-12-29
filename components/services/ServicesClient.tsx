@@ -77,7 +77,7 @@ export const ServicesClient = () => {
         <Section.Body>
           {status !== "live" && (
             <div role="status" className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-4 text-sm text-yellow-100 flex flex-wrap items-center justify-between gap-2">
-              <span>{status === "loading" ? "Sprawdzamy aktualność cennika." : "Wyświetlamy ostatnio dostępny cennik. Ceny i dostępność potwierdzimy przy wycenie."}</span>
+              <span>{status === "loading" ? "Sprawdzam aktualność cennika." : "Wyświetlamy ostatnio dostępny cennik. Cenę i dostępność potwierdzę przy wycenie."}</span>
               {status === "fallback" && <button type="button" className="underline" onClick={refresh}>Odśwież</button>}
             </div>
           )}
@@ -87,7 +87,7 @@ export const ServicesClient = () => {
             <div className="flex items-center gap-4 mb-12">
               <div className="h-px bg-white/10 grow" />
               <h3 className="text-white/50 uppercase tracking-widest text-[10px] font-black whitespace-nowrap">
-                Szczegółowy cennik usług jednostkowych
+                Drobne prace i montaż
               </h3>
               <div className="h-px bg-white/10 grow" />
             </div>
@@ -100,6 +100,11 @@ export const ServicesClient = () => {
               <ServicesExpandedDetails description={item.description} />
             )}
           /> : <p className="text-center text-white/60 py-6">Zapytaj o indywidualną wycenę usług.</p>}
+          <p className="mt-8 text-sm leading-relaxed text-white/60 max-w-3xl mx-auto">
+            Oferta dotyczy prac montażowych. Jeśli zakres wymaga pomiarów ochronnych,
+            protokołu lub odbioru instalacji, wykonuje je odrębnie osoba z odpowiednimi
+            kwalifikacjami. Nie oferuję samodzielnych pomiarów odbiorczych.
+          </p>
         </Section.Body>
       </div>
     </Section>
