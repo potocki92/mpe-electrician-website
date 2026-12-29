@@ -48,7 +48,7 @@ export const getLeadColumns = (
     header: "Usługi",
     render: (lead) => (
       <div className="w-max flex flex-col flex-wrap gap-1.5">
-        {lead.service_type.map((s, i) => (
+        {(lead.service_names ?? lead.service_type).map((s, i) => (
           <span
             key={i}
             className="px-2 py-0.5 rounded-md bg-yellow-500/10 border border-yellow-500/20 text-yellow-500 text-[10px] font-bold uppercase tracking-wider"

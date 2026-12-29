@@ -14,6 +14,7 @@ export interface Lead {
   phone: string;
   email: string;
   service_type: string[];
+  service_names?: string[];
   location?: string | null;
   client_type?: ClientTypeEnum;
   timeline?: LeadTimeline | null;

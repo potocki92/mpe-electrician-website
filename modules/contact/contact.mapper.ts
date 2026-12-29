@@ -5,11 +5,11 @@ type MapToLeadParams = {
   formData: ContactFormValues;
   submissionId: string;
   sessionId: string;
-  serviceNames: string[];
+  serviceIds: string[];
   attachmentUrl: string | null;
 };
 
-export function mapContactToLeadInsert({ formData, submissionId, sessionId, serviceNames, attachmentUrl }: MapToLeadParams): LeadInsert {
+export function mapContactToLeadInsert({ formData, submissionId, sessionId, serviceIds, attachmentUrl }: MapToLeadParams): LeadInsert {
   return {
     id: submissionId,
     name: formData.name,
@@ -17,7 +17,7 @@ export function mapContactToLeadInsert({ formData, submissionId, sessionId, serv
     phone: formData.phone,
     location: formData.location,
     client_type: formData.clientType,
-    service_type: serviceNames,
+    service_type: serviceIds,
     // Preserve the actual choice; do not make up a scheduled calendar date.
     preferred_date: formData.preferredDate ? formData.preferredDate.toISOString().slice(0, 10) : null,
     timeline: formData.timeline ?? null,

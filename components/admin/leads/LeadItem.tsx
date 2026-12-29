@@ -52,7 +52,7 @@ export function LeadItem({
             <LeadBadge date={lead.created_at} />
           </div>
           <div className="flex flex-wrap gap-2">
-            {lead.service_type.map((service, i) => (
+            {(lead.service_names ?? lead.service_type).map((service, i) => (
               <span
                 key={i}
                 className="text-[10px] uppercase font-bold px-2 py-0.5 bg-primary/10 text-primary rounded-md border border-primary/20"

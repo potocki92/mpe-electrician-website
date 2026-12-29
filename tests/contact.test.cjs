@@ -41,7 +41,7 @@ test("file limit and mime validation are enforced",()=>{
   assert.equal(ContactFormSchema.safeParse({...base,attachments:new File(["x"],"test.exe",{type:"application/octet-stream"})}).success,false);
   assert.equal(ContactFormSchema.safeParse({...base,attachments:new File([new Uint8Array(4*1024*1024+1)],"test.pdf",{type:"application/pdf"})}).success,false);
 });
-test("preserves actual timeline, location, readable service and idempotent id",()=>{
-  const row=mapContactToLeadInsert({ formData:base, submissionId:a, sessionId:"test-session", serviceNames:["Montaż gniazdka"], attachmentUrl:null });
-  assert.equal(row.id,a); assert.equal(row.timeline,"quote_only"); assert.equal(row.preferred_date,null); assert.equal(row.location,"Bolesławiec"); assert.deepEqual(row.service_type,["Montaż gniazdka"]);
+test("preserves actual timeline, location, service UUID and idempotent id",()=>{
+  const row=mapContactToLeadInsert({ formData:base, submissionId:a, sessionId:"test-session", serviceIds:[b], attachmentUrl:null });
+  assert.equal(row.id,a); assert.equal(row.timeline,"quote_only"); assert.equal(row.preferred_date,null); assert.equal(row.location,"Bolesławiec"); assert.deepEqual(row.service_type,[b]);
 });

@@ -88,7 +88,7 @@ function LeadDetailsCard({ lead }: { lead: Lead; isMobile?: boolean }) {
               </span>
             </div>
             <div className="flex flex-wrap gap-2">
-              {lead.service_type.map((s, i) => (
+              {(lead.service_names ?? lead.service_type).map((s, i) => (
                 <Badge
                   key={i}
                   variant="outline"

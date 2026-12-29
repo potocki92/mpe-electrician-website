@@ -19,8 +19,8 @@ export async function handleContactForm(payload: ContactUseCaseInput): Promise<{
   if (!rate.allowed) {
     throw createAppError({ registryKey: "RATE_LIMIT", userMessage: "Zbyt wiele zgłoszeń. Odczekaj minutę i spróbuj ponownie." });
   }
-  const serviceNames = await leadsServiceAdmin.resolveServiceNames(formData.services);
-  if (!serviceNames) {
+  const serviceIds = await leadsServiceAdmin.resolveActiveServiceIds(formData.services);
+  if (!serviceIds) {
     throw createAppError({ registryKey: "INVALID_INPUT", userMessage: "Wybrana usługa nie jest już dostępna. Wróć do pierwszego kroku i popraw wybór." });
   }
 
@@ -34,7 +34,7 @@ export async function handleContactForm(payload: ContactUseCaseInput): Promise<{
     }
   }
   try {
-    await leadsServiceAdmin.createLead(mapContactToLeadInsert({ formData, submissionId, sessionId, serviceNames, attachmentUrl }));
+    await leadsServiceAdmin.createLead(mapContactToLeadInsert({ formData, submissionId, sessionId, serviceIds, attachmentUrl }));
   } catch (error) {
     // Primary key protects against concurrent requests from the same draft.
     const code = error && typeof error === "object" && "code" in error ? error.code : null;

@@ -50,7 +50,14 @@ export const getLeads = async () => {
 
   if (error) throw error;
 
-  return data;
+  // Database stores UUIDs; resolve titles only for display without changing stored IDs.
+  const { data: services, error: serviceError } = await supabase.from("services").select("id,title");
+  if (serviceError) return data;
+  const titles = new Map<string, string>((services ?? []).map(row => [row.id, row.title]));
+  return (data ?? []).map(lead => ({
+    ...lead,
+    service_names: (lead.service_type ?? []).map((id: string) => titles.get(id) ?? id),
+  }));
 };
 
 /**

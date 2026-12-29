@@ -45,14 +45,14 @@ export const leadsServiceAdmin = {
     if (error) throw error;
     return data?.id ?? null;
   },
-  async resolveServiceNames(ids: string[]): Promise<string[] | null> {
+  async resolveActiveServiceIds(ids: string[]): Promise<string[] | null> {
     if (!ids.length) return [];
     const unique = [...new Set(ids)];
-    const { data, error } = await createAdminClient().from("services").select("id,title").in("id", unique).eq("is_active", true);
+    const { data, error } = await createAdminClient().from("services").select("id").in("id", unique).eq("is_active", true);
     if (error) throw error;
-    const names = new Map((data ?? []).map(row => [row.id, row.title]));
-    if (names.size !== unique.length) return null;
-    return unique.map(id => names.get(id)!);
+    const activeIds = new Set((data ?? []).map(row => row.id));
+    if (activeIds.size !== unique.length) return null;
+    return unique;
   },
   async removeAttachment(url: string | null): Promise<void> {
     if (!url) return;
