@@ -85,7 +85,7 @@ export const updateService = async (id: string, updates: Partial<Service>) => {
  */
 export const deleteService = async (id: string) => {
   const supabase = createClient();
-  const { error } = await supabase.from("services").delete().eq("id", id);
+  const { error } = await supabase.from("services").delete().eq("id", id).select("id").single();
 
   if (error) throw error;
 };
@@ -104,7 +104,8 @@ export const toggleServiceStatus = async (
   const { error } = await supabase
     .from("services")
     .update({ is_active: !currentStatus })
-    .eq("id", id);
+    .eq("id", id).select("id").single();
 
   if (error) throw error;
 };
+
