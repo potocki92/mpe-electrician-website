@@ -1,132 +1,58 @@
 "use client";
-
-import { useState } from "react";
-
+import { useRef, useState } from "react";
 import type { ContactFormValues } from "@/components/features/contact/contact_form/types";
 import { useServiceContext } from "@/context/ServiceContext";
-import { trackEvent } from "@/lib/analytics/client/event.client";
-import { getSessionId } from "@/lib/analytics/client/session.client";
 import { submitContact } from "@/lib/api/api";
-import { SubmitStatus } from "@/types/types";
+import { getSubmissionId, clearSubmissionId } from "@/lib/contact/submission-id";
+import { clearFormDraft, saveFormDraft } from "./useFormDraft";
 
-import { useBreakpoint } from "../useBreakpoint";
+function localDraftStorage(): Storage | null {
+  try { return window.localStorage; } catch { return null; }
+}
 
-import { clearFormDraft } from "./useFormDraft";
-
-const CONTACT_SUBMITTED_KEY = "contactFormSubmittedAt";
-const RESUBMIT_COOLDOWN = 1000 * 60 * 60 * 24; // 24h
-
-/**
- * Sprawdza, czy formularz został wysłany z bieżącej przeglądarki
- * w ciągu ostatnich 24h. Po tym czasie powracający klient może
- * wysłać nowe zapytanie.
- */
-const hasAlreadySubmittedForm = (): boolean => {
-  if (typeof window === "undefined") return false;
-
-  const raw = localStorage.getItem(CONTACT_SUBMITTED_KEY);
-  if (!raw) return false;
-
-  const submittedAt = Number(raw);
-  if (!Number.isFinite(submittedAt)) {
-    localStorage.removeItem(CONTACT_SUBMITTED_KEY);
-    return false;
-  }
-
-  const isWithinCooldown = Date.now() - submittedAt < RESUBMIT_COOLDOWN;
-  if (!isWithinCooldown) localStorage.removeItem(CONTACT_SUBMITTED_KEY);
-
-  return isWithinCooldown;
-};
-
-/**
- * Oznacza formularz jako wysłany w localStorage (znacznik czasu).
- */
-const markFormAsSubmitted = (): void => {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(CONTACT_SUBMITTED_KEY, String(Date.now()));
-};
-
-/**
- * Obsługuje końcowy submit formularza kontaktowego:
- * - zapis leada,
- * - śledzenie analytics,
- * - reset kontekstu usług,
- * - statusy UI.
- */
 export const useContactSubmit = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<SubmitStatus>("idle");
-  const [analyticsError, setAnalyticsError] = useState<string | null>(null);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const inFlight = useRef(false);
+  const submissionId = useRef<string | null>(null);
   const { setServices } = useServiceContext();
 
-  const isDesktop = useBreakpoint("lg");
-  const deviceType = isDesktop ? "desktop" : "mobile";
-
-  /**
-   * Wysyła formularz i zwraca wynik operacji.
-   */
   const onFinalSubmit = async (data: ContactFormValues) => {
-    if (hasAlreadySubmittedForm()) {
-      setSubmitStatus("warning");
-      return {
-        success: false,
-        message:
-          "Wysłałeś już zapytanie — odezwiemy się wkrótce. Pilna sprawa? Zadzwoń lub napisz na WhatsApp.",
-      };
-    }
-
+    if (inFlight.current) return { success: false };
+    inFlight.current = true;
     setIsSubmitting(true);
-    setSubmitStatus("idle");
-    setAnalyticsError(null);
-
+    setErrorMessage(null);
+    const storage = localDraftStorage();
     try {
-      const sessionId = getSessionId();
-      const response = await submitContact(data, sessionId);
-
+      const id = submissionId.current ?? getSubmissionId(storage);
+      submissionId.current = id;
+      saveFormDraft(data);
+      const response = await submitContact({ ...data, submissionId: id });
       if (!response.success) {
-        setSubmitStatus("error");
-        setAnalyticsError(response.error);
-        return { success: false, message: response.error };
+        setErrorMessage(response.error || "Nie udało się wysłać zgłoszenia. Spróbuj ponownie.");
+        return { success: false };
       }
-
-      markFormAsSubmitted();
+      if (!response.data?.success || typeof response.data.contactId !== "string") {
+        setErrorMessage("Nie udało się potwierdzić zapisu. Spróbuj ponownie — nie utworzymy duplikatu.");
+        return { success: false };
+      }
+      clearSubmissionId(storage, id);
+      submissionId.current = null;
       clearFormDraft();
-
-      trackEvent({
-        event: "form_submit",
-        formId: "contact_submit",
-        page: window.location.pathname,
-        device: deviceType,
-        sessionId,
-      });
-
       setServices([]);
-      setSubmitStatus("success");
-
-      return {
-        success: true,
-        leadId: response.data.lead?.id,
-        analyticsError,
-      };
-    } catch (err) {
-      console.error("Form submission error:", err);
-      setSubmitStatus("error");
-      return { success: false, message: "Wystąpił nieoczekiwany błąd." };
+      setIsSuccess(true);
+      return { success: true };
+    } catch {
+      setErrorMessage("Nie udało się potwierdzić wysyłki. Spróbuj ponownie — Twoje dane nie znikną.");
+      return { success: false };
     } finally {
+      inFlight.current = false;
       setIsSubmitting(false);
     }
   };
-
   return {
-    isSubmitting,
-    submitStatus,
-    isSuccess: submitStatus === "success",
-    analyticsError,
-    onFinalSubmit,
-    resetStatus: () => {
-      setSubmitStatus("idle");
-      setAnalyticsError(null);
-    },
+    isSubmitting, isSuccess, errorMessage, onFinalSubmit,
+    resetStatus: () => { setIsSuccess(false); setErrorMessage(null); },
   };
 };

@@ -32,12 +32,34 @@ export const leadsServiceAdmin = {
 
     const { error: uploadError } = await supabase.storage
       .from(BUCKET_NAME)
-      .upload(filePath, file);
+      .upload(filePath, file, { contentType: file.type, upsert: false });
 
-    if (uploadError) return null;
+    if (uploadError) throw uploadError;
 
     const { data } = supabase.storage.from(BUCKET_NAME).getPublicUrl(filePath);
     return data.publicUrl;
+  },
+
+  async getLeadId(id: string): Promise<string | null> {
+    const { data, error } = await createAdminClient().from("leads").select("id").eq("id", id).maybeSingle();
+    if (error) throw error;
+    return data?.id ?? null;
+  },
+  async resolveServiceNames(ids: string[]): Promise<string[] | null> {
+    if (!ids.length) return [];
+    const unique = [...new Set(ids)];
+    const { data, error } = await createAdminClient().from("services").select("id,title").in("id", unique).eq("is_active", true);
+    if (error) throw error;
+    const names = new Map((data ?? []).map(row => [row.id, row.title]));
+    if (names.size !== unique.length) return null;
+    return unique.map(id => names.get(id)!);
+  },
+  async removeAttachment(url: string | null): Promise<void> {
+    if (!url) return;
+    const path = new URL(url).pathname.split("/lead-attachments/")[1];
+    if (path && path.startsWith("public/")) {
+      await createAdminClient().storage.from(BUCKET_NAME).remove([decodeURIComponent(path)]);
+    }
   },
 
   /**

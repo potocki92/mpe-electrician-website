@@ -26,6 +26,8 @@ interface ContactFormLayoutProps {
   portalElement: HTMLElement | null;
   children?: React.ReactNode;
   className?: string;
+  isBusy?: boolean;
+  errorMessage?: string | null;
 }
 
 export const ContactFormLayout = ({
@@ -35,7 +37,9 @@ export const ContactFormLayout = ({
   onSubmit,
   portalElement,
   children,
-  className
+  className,
+  isBusy = false,
+  errorMessage,
 }: ContactFormLayoutProps) => {
   const navigationContent = (
     <div
@@ -43,7 +47,12 @@ export const ContactFormLayout = ({
         portalElement ? "" : "mt-8 pt-4 border-t border-border/40"
       }
     >
-      <StepNavigation />
+      {errorMessage && (
+        <div role="alert" className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
+          {errorMessage}
+        </div>
+      )}
+      <StepNavigation isBusy={isBusy} />
     </div>
   );
 
@@ -63,9 +72,9 @@ export const ContactFormLayout = ({
             <Step.Content className="flex-1">
               <Step.Transition
                 stepKey={stepControls.step}
-                className="min-h-75"
+                className="min-h-48"
               >
-                {renderStep}
+                <fieldset disabled={isBusy} className="min-w-0">{renderStep}</fieldset>
               </Step.Transition>
             </Step.Content>
 

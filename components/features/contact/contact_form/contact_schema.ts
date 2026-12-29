@@ -9,7 +9,7 @@ export const TimelineEnum = z.enum(
   },
 );
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_FILE_SIZE = 4 * 1024 * 1024; // leave room for multipart overhead
 const ACCEPTED_FILE_TYPES = [
   "application/pdf",
   "image/jpeg",
@@ -18,11 +18,12 @@ const ACCEPTED_FILE_TYPES = [
 ];
 
 export const ContactFormSchema = z.object({
+  submissionId: z.string().uuid().optional(),
   clientType: ClientTypeEnum,
 
   packageId: PackageEnum.optional(),
 
-  services: z.array(z.string()).default([]),
+  services: z.array(z.string().uuid()).max(20).default([]),
 
   location: z
     .string()
@@ -57,8 +58,8 @@ export const ContactFormSchema = z.object({
     .optional()
     .nullable()
     .refine(
-      (file) => !file || file.size <= MAX_FILE_SIZE,
-      "Plik jest za duży (max 5MB)",
+      (file) => !file || (file.size > 0 && file.size <= MAX_FILE_SIZE),
+      "Plik jest pusty lub za duży (maks. 4 MB)",
     )
     .refine(
       (file) => !file || ACCEPTED_FILE_TYPES.includes(file.type),
@@ -78,7 +79,8 @@ export const ContactFormSchema = z.object({
     .min(1, "Numer telefonu jest wymagany")
     .min(9, "Numer telefonu jest za krótki")
     .max(20, "Numer telefonu jest za długi")
-    .regex(/^[0-9+\s\-()]{9,}$/, "Niepoprawny numer telefonu"),
+    .regex(/^\+?[0-9\s\-()]+$/, "Niepoprawny numer telefonu")
+    .refine(value => { const length = value.replace(/\D/g, "").length; return length >= 9 && length <= 15; }, "Podaj poprawny numer telefonu (9–15 cyfr)"),
 
   email: z
     .string()
@@ -90,6 +92,10 @@ export const ContactFormSchema = z.object({
   privacyPolicy: z.literal(true, {
     errorMap: () => ({ message: "Musisz zaakceptować politykę prywatności" }),
   }),
+}).superRefine((value, ctx) => {
+  if (!value.services.length && !(value.message?.trim().length)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["message"], message: "Wybierz usługę w pierwszym kroku lub opisz, czego potrzebujesz." });
+  }
 });
 
 export const CONTACT_DEFAULT_VALUES: z.infer<typeof ContactFormSchema> = {

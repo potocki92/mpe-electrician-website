@@ -73,7 +73,7 @@ export const getLeadColumns = (
     render: (lead) => (
       <div className="w-max flex flex-col italic">
         <span className="text-yellow-500 text-xs font-bold">
-          {lead.preferred_date || "Nieokreślony"}
+          {lead.preferred_date || (lead.timeline ? { asap: "Jak najszybciej", this_month: "W tym miesiącu", flexible: "Elastycznie", quote_only: "Tylko wycena" }[lead.timeline] : "Nieokreślony")}
         </span>
       </div>
     ),

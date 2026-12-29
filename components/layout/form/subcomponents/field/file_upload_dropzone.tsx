@@ -1,5 +1,6 @@
 /** subcomponents/field/file_upload_dropzone.tsx - module in form layout architecture. */
 "use client";
+import { useId } from "react";
 import {
   BaseFileDropzone,
   FileHiddenInput,
@@ -14,18 +15,18 @@ interface FileUploadDropzoneProps {
 export const FileUploadDropzone = ({
   onFileSelect,
 }: FileUploadDropzoneProps) => {
-  const inputId = "file-input";
+  const inputId = useId();
 
   return (
     <>
       <FileHiddenInput
         id={inputId}
-        accept="image/*,.pdf"
+        accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf"
         onChange={onFileSelect}
       />
       <BaseFileDropzone htmlFor={inputId}>
         <FileUploadIcon />
-        <FileHint text="Dodaj projekt w PDF lub zdjęcie instalacji (max 5MB)" />
+        <FileHint text="Dodaj projekt w PDF lub zdjęcie instalacji (maks. 4 MB)" />
       </BaseFileDropzone>
     </>
   );

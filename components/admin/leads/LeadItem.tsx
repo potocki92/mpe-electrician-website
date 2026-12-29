@@ -97,6 +97,8 @@ export function LeadItem({
       <div className="space-y-4">
         <LeadContactInfo phone={lead.phone} email={lead.email} />
 
+        {lead.location && <p className="text-sm text-muted-foreground">Miejscowość: {lead.location}</p>}
+        {lead.timeline && !lead.preferred_date && <p className="text-sm text-yellow-500">Termin: {{ asap: "Jak najszybciej", this_month: "W tym miesiącu", flexible: "Elastycznie", quote_only: "Tylko wycena" }[lead.timeline]}</p>}
         {lead.preferred_date && (
           <div className="flex items-center gap-2 text-sm text-yellow-500 font-medium bg-yellow-500/5 p-3 rounded-xl border border-yellow-500/10 w-fit">
             <Calendar className="w-4 h-4" />

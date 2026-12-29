@@ -36,10 +36,10 @@ export const ContactDrawer = ({
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerTrigger asChild>{children}</DrawerTrigger>
 
-      <DrawerContent className="max-h-[95vh] h-[95vh] p-0 gap-0">
+      <DrawerContent className="max-h-[95dvh] h-[95dvh] p-0 gap-0">
         <DrawerHeader className="relative border-b border-white/10 py-5 text-center">
           <DrawerTitle>Kontakt</DrawerTitle>
-          <DrawerDescription>Zostaw dane – oddzwonimy</DrawerDescription>
+          <DrawerDescription>Opisz zlecenie i zostaw kontakt</DrawerDescription>
 
           <DrawerClose className="absolute right-4 top-1/2 -translate-y-1/2 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none z-50">
             <X className="h-6 w-6" />
@@ -48,7 +48,7 @@ export const ContactDrawer = ({
         </DrawerHeader>
 
         {/* Przewijana zawartość */}
-        <div className="flex-1 overflow-y-auto no-scrollbar px-2 sm:px-6 pb-6">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 sm:px-6 pb-8">
           <MultiStepContactForm />
         </div>
       </DrawerContent>
