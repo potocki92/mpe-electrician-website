@@ -24,6 +24,7 @@ export interface Lead {
   file_url: string | null;
   status: LeadStatus;
   created_at: string;
+  deleted_at?: string | null;
 }
 
 export interface LeadInsert {

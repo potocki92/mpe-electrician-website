@@ -14,10 +14,11 @@ import {
   type AnalyticsSummary,
 } from "@/lib/supabase/analytics-queries";
 
-const RANGE_DAYS = 30;
+const RANGES = [7, 30, 90] as const;
 
 export default function AdminAnalyticsPage() {
   const { user, isLoading, error, login, logout } = useAdminAuth();
+  const [rangeDays, setRangeDays] = useState<number>(30);
   const [summary, setSummary] = useState<AnalyticsSummary | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isFetching, setIsFetching] = useState(true);
@@ -29,7 +30,7 @@ export default function AdminAnalyticsPage() {
 
     (async () => {
       try {
-        const data = await getAnalyticsSummary(RANGE_DAYS);
+        const data = await getAnalyticsSummary(rangeDays);
         if (!active) return;
         setSummary(data);
         setLoadError(null);
@@ -44,7 +45,7 @@ export default function AdminAnalyticsPage() {
     return () => {
       active = false;
     };
-  }, [user, reloadKey]);
+  }, [user, reloadKey, rangeDays]);
 
   // Event handler — może synchronicznie ustawić stan ładowania i wywołać refetch.
   const refresh = () => {
@@ -66,9 +67,9 @@ export default function AdminAnalyticsPage() {
     <div className="min-h-screen bg-zinc-950">
       <AdminHeader onLogout={logout} />
 
-      <main className="max-w-7xl mx-auto px-4 py-8">
-        <div className="mb-6 flex items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-foreground">Analityka</h2>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div><h2 className="text-2xl font-semibold text-foreground">Analityka MPE</h2><p className="mt-1 text-sm text-muted-foreground">Ruch, zapytania i obsługa klientów</p></div>
           <div className="flex items-center gap-2">
             <Link href="/admin">
               <Button variant="ghost" size="sm" className="text-white/70">
@@ -89,6 +90,9 @@ export default function AdminAnalyticsPage() {
           </div>
         </div>
 
+        <div className="mb-5 flex gap-2 rounded-xl border border-border bg-card p-1.5 w-fit">
+          {RANGES.map(days => <Button key={days} size="sm" variant={rangeDays===days?"default":"ghost"} onClick={()=>{if(rangeDays!==days){setSummary(null);setLoadError(null);setIsFetching(true);setRangeDays(days);}}}>{days} dni</Button>)}
+        </div>
         {loadError && (
           <p className="mb-4 rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">
             {loadError}
@@ -96,7 +100,7 @@ export default function AdminAnalyticsPage() {
         )}
 
         {summary ? (
-          <AnalyticsDashboard summary={summary} rangeDays={RANGE_DAYS} />
+          <AnalyticsDashboard summary={summary} rangeDays={rangeDays} />
         ) : (
           !loadError && (
             <div className="flex items-center justify-center py-20">
