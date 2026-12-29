@@ -1,105 +1,145 @@
 "use client";
 
-import { useMemo,useState } from "react";
-import { Search, Phone, Mail, CalendarDays, MapPin, Paperclip, ChevronDown, MessageSquare, Trash2, RotateCcw, Inbox, Archive, CheckCircle2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Search, Phone, Mail, CalendarDays, MapPin, Paperclip, ChevronRight, MessageSquare, Trash2, RotateCcw, Inbox, Archive, CheckCircle2, Hourglass, XCircle, UserRound, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AdminDrawer } from "@/components/admin/AdminDrawer";
 import { LeadReplyComposer } from "./LeadReplyComposer";
-import { deleteLead,setLeadTrashed } from "@/lib/supabase/admin-queries";
-import type {Lead} from "@/types/domain";
+import { deleteLead, setLeadTrashed } from "@/lib/supabase/admin-queries";
+import type { Lead } from "@/types/domain";
 
-interface LeadListProps {leads:Lead[];onStatusChange:(id:string,status:string)=>Promise<void>;onMutation:()=>Promise<void>;}
-const statuses=[
-  {value:"new",label:"Nowe",color:"text-yellow-400 bg-yellow-500/10"},
-  {value:"contacted",label:"W kontakcie",color:"text-blue-400 bg-blue-500/10"},
-  {value:"completed",label:"Zakończone",color:"text-emerald-400 bg-emerald-500/10"},
-  {value:"archived",label:"Archiwum",color:"text-muted-foreground bg-muted"},
-];
-const timelines={asap:"Jak najszybciej",this_month:"W tym miesiącu",flexible:"Elastycznie",quote_only:"Tylko wycena"};
-const date=(v:string)=>v?new Date(v).toLocaleDateString("pl-PL",{timeZone:"Europe/Warsaw"}):"—";
-export function LeadList({leads,onStatusChange,onMutation}:LeadListProps){
-  const [query,setQuery]=useState("");
-  const [filter,setFilter]=useState("active");
-  const [sort,setSort]=useState("recent");
-  const [pending,setPending]=useState<string|null>(null);
-  const [replyId,setReplyId]=useState<string|null>(null);
-  const [error,setError]=useState("");
-  const [feedback,setFeedback]=useState("");
-  const counts=useMemo(()=>({active:leads.filter(l=>!l.deleted_at&&l.status!=="archived").length,
-    new:leads.filter(l=>!l.deleted_at&&l.status==="new").length,
-    contacted:leads.filter(l=>!l.deleted_at&&l.status==="contacted").length,
-    completed:leads.filter(l=>!l.deleted_at&&l.status==="completed").length,
-    archived:leads.filter(l=>!l.deleted_at&&l.status==="archived").length,
-    trash:leads.filter(l=>!!l.deleted_at).length}),[leads]);
-  const tabs=[{key:"active",label:"Skrzynka",icon:Inbox},{key:"new",label:"Nowe",icon:MessageSquare},{key:"contacted",label:"W kontakcie",icon:Phone},{key:"completed",label:"Zakończone",icon:CheckCircle2},{key:"archived",label:"Archiwum",icon:Archive},{key:"trash",label:"Kosz",icon:Trash2}] as const;
-  const visible=useMemo(()=>{
-    const search=query.trim().toLocaleLowerCase("pl");
-    return leads.filter(l=>{
-      if(filter==="trash"? !l.deleted_at : l.deleted_at || (filter==="active"?l.status==="archived":l.status!==filter))return false;
-      return !search||[l.name,l.email,l.phone,l.location,l.message,...(l.service_names??l.service_type??[])].some(v=>(v??"").toLocaleLowerCase("pl").includes(search));
-    }).sort((a,b)=>sort==="oldest"?a.created_at.localeCompare(b.created_at):sort==="name"?a.name.localeCompare(b.name,"pl"):b.created_at.localeCompare(a.created_at));
-  },[leads,query,filter,sort]);
-  const mutate=async(id:string,action:()=>Promise<unknown>,message:string)=>{
-    if(pending)return;
-    setPending(id);setError("");setFeedback("");
-    try{await action();await onMutation();setFeedback(message);}
-    catch{setError("Nie udało się zapisać zmiany. Odśwież panel i spróbuj ponownie.");}
-    finally{setPending(null);}
+interface LeadListProps { leads: Lead[]; onStatusChange: (id: string, status: string) => Promise<void>; onMutation: () => Promise<void>; }
+const statuses = [
+  { value: "new", label: "Nowe", color: "text-yellow-300 bg-yellow-500/10", icon: MessageSquare },
+  { value: "pending", label: "Oczekujące", color: "text-orange-300 bg-orange-500/10", icon: Hourglass },
+  { value: "contacted", label: "W kontakcie", color: "text-sky-300 bg-sky-500/10", icon: Phone },
+  { value: "completed", label: "Zakończone", color: "text-emerald-300 bg-emerald-500/10", icon: CheckCircle2 },
+  { value: "rejected", label: "Odrzucone", color: "text-rose-300 bg-rose-500/10", icon: XCircle },
+  { value: "archived", label: "Archiwum", color: "text-muted-foreground bg-muted", icon: Archive },
+] as const;
+const filters = [{ value: "active", label: "Wszystkie", icon: Inbox }, ...statuses, { value: "trash", label: "Kosz", icon: Trash2 }] as const;
+const timelines = { asap: "Jak najszybciej", this_month: "W tym miesiącu", flexible: "Elastycznie", quote_only: "Tylko wycena" };
+const date = (v: string) => v ? new Date(v).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw" }) : "—";
+const dateTime = (v: string) => new Date(v).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw", dateStyle: "medium", timeStyle: "short" });
+const servicesOf = (lead: Lead) => lead.service_names ?? lead.service_type ?? [];
+const matchesFilter = (lead: Lead, filter: string) => filter === "trash" ? !!lead.deleted_at : !lead.deleted_at && (filter === "active" ? lead.status !== "archived" : lead.status === filter);
+function StatusPill({ lead }: { lead: Lead }) {
+  const status = statuses.find(s => s.value === lead.status);
+  return <span className={"inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap " + (lead.deleted_at ? "bg-muted text-muted-foreground" : status?.color ?? "bg-muted text-muted-foreground")}>
+    <span className="size-1.5 rounded-full bg-current" />{lead.deleted_at ? "W koszu" : status?.label ?? lead.status}
+  </span>;
+}
+function Info({ icon: Icon, label, value, href }: { icon: typeof Phone; label: string; value: string; href?: string }) {
+  return <div className="flex min-w-0 items-start gap-3">
+    <div className="grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-background"><Icon className="size-4 text-muted-foreground" /></div>
+    <div className="min-w-0 flex-1"><p className="text-[11px] font-medium text-muted-foreground">{label}</p>
+      {href ? <a href={href} className="block break-all text-sm font-medium hover:text-primary">{value}</a> : <p className="break-words text-sm font-medium">{value}</p>}
+    </div>
+  </div>;
+}
+
+export function LeadList({ leads, onStatusChange, onMutation }: LeadListProps) {
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("active");
+  const [sort, setSort] = useState("recent");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [drawerSession, setDrawerSession] = useState(0);
+  const [view, setView] = useState<"details" | "reply">("details");
+  const [replyStarted, setReplyStarted] = useState(false);
+  const [replyDirty, setReplyDirty] = useState(false);
+  const [replyBusy, setReplyBusy] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const [drawerError, setDrawerError] = useState("");
+  const selected = leads.find(l => l.id === selectedId);
+  const blocked = pending || replyBusy;
+  const counts = useMemo(() => Object.fromEntries(filters.map(f => [f.value, leads.filter(l => matchesFilter(l, f.value)).length])), [leads]);
+  const visible = useMemo(() => {
+    const search = query.trim().toLocaleLowerCase("pl");
+    return leads.filter(l => matchesFilter(l, filter) && (!search || [l.name, l.email, l.phone, l.location, l.message, ...servicesOf(l)].some(v => (v ?? "").toLocaleLowerCase("pl").includes(search))))
+      .sort((a, b) => sort === "oldest" ? a.created_at.localeCompare(b.created_at) : sort === "name" ? a.name.localeCompare(b.name, "pl") : b.created_at.localeCompare(a.created_at));
+  }, [leads, query, filter, sort]);
+  const openLead = (id: string) => {
+    setSelectedId(id); setDrawerSession(n => n + 1); setOpen(true); setView("details"); setReplyStarted(false); setReplyDirty(false); setReplyBusy(false); setDrawerError(""); setFeedback(""); setError("");
   };
+  const reply = () => { setReplyStarted(true); setView("reply"); };
+  const mutate = async (action: () => Promise<unknown>, message: string, close = false) => {
+    if (blocked) return;
+    setPending(true); setDrawerError(""); setError(""); setFeedback("");
+    let saved = false;
+    try { await action(); saved = true; await onMutation(); setFeedback(message); if (close) { setOpen(false); setReplyDirty(false); } }
+    catch { const msg = saved ? "Zmiana została zapisana, ale nie udało się odświeżyć danych. Odśwież panel." : "Nie udało się zapisać zmiany. Spróbuj ponownie."; setDrawerError(msg); setError(msg); if (saved && close) setOpen(false); }
+    finally { setPending(false); }
+  };
+
   return <section className="space-y-4">
-      <div className="rounded-xl border border-border bg-card p-3 flex flex-wrap gap-2">
-        {tabs.map(({key,label,icon:Icon})=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>{setFilter(key);setReplyId(null);}} className={"inline-flex gap-2 items-center rounded-lg px-3 py-2 text-xs sm:text-sm transition-colors "+(filter===key?"bg-primary text-primary-foreground font-medium":"hover:bg-muted text-muted-foreground")}>
-          <Icon className="h-4 w-4"/>{label}<span className={"rounded px-1.5 tabular-nums "+(filter===key?"bg-black/10":"bg-muted")}>{counts[key]}</span>
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div><h2 className="text-xl font-semibold tracking-tight">Skrzynka zgłoszeń</h2><p className="mt-1 text-sm text-muted-foreground">Zapytania z formularza kontaktowego</p></div>
+    </div>
+    <div className="overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="flex gap-1 overflow-x-auto border-b border-border px-3 py-2 sm:px-4" aria-label="Filtr zgłoszeń">
+        {filters.map(({ value, label, icon: Icon }) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)} className={"inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary sm:text-sm " + (filter === value ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+          <Icon className="size-4" />{label}<span className="rounded-md bg-background/70 px-1.5 py-0.5 tabular-nums">{counts[value]}</span>
         </button>)}
       </div>
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1"><Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"/><Input className="pl-9 bg-card" aria-label="Szukaj zgłoszenia" placeholder="Szukaj klienta, usługi, telefonu, wiadomości…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
-        <select aria-label="Sortowanie zgłoszeń" className="bg-card rounded-md border border-border px-3 h-10 text-sm" value={sort} onChange={e=>setSort(e.target.value)}><option value="recent">Od najnowszych</option><option value="oldest">Od najstarszych</option><option value="name">Imię i nazwisko A–Z</option></select>
+      <div className="flex flex-col gap-2 border-b border-border p-3 sm:flex-row sm:p-4">
+        <div className="relative min-w-0 flex-1"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input className="h-11 bg-background pl-9" aria-label="Szukaj zgłoszenia" placeholder="Szukaj klienta, usługi lub wiadomości…" value={query} onChange={e => setQuery(e.target.value)} /></div>
+        <select aria-label="Sortowanie zgłoszeń" className="h-11 rounded-lg border border-border bg-background px-3 text-sm text-foreground" value={sort} onChange={e => setSort(e.target.value)}><option value="recent">Od najnowszych</option><option value="oldest">Od najstarszych</option><option value="name">Imię i nazwisko A–Z</option></select>
       </div>
-      {filter==="trash"&&<p className="rounded-lg border border-border p-3 text-xs text-muted-foreground">Zgłoszenia w koszu nie pojawiają się w skrzynce. Przywrócenie zachowuje poprzedni status i historię. Trwałe usunięcie jest dostępne dla zgłoszeń bez załączników; zgłoszenia z plikami pozostają w koszu, aby nie osierocić plików.</p>}
-      {error&&<p role="alert" className="text-sm text-red-400">{error}</p>}
-      {feedback&&<p role="status" className="text-sm text-emerald-400">{feedback}</p>}
-      <p className="text-xs text-muted-foreground">{visible.length} zgłoszeń</p>
-      {!visible.length&&<div className="rounded-xl bg-card border border-dashed border-border p-10 text-center text-sm text-muted-foreground"><Inbox className="mx-auto mb-2 h-7 w-7 opacity-60"/>Brak zgłoszeń pasujących do filtra.</div>}
-      {visible.map(lead=>{
-        const status=statuses.find(s=>s.value===lead.status)??statuses[0];
-        return <details key={lead.id} className="group rounded-xl bg-card border border-border overflow-hidden">
-          <summary className="cursor-pointer list-none p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
-            <div className="flex items-start gap-3 flex-1 min-w-0">
-              <div aria-hidden className="mt-1 h-9 w-9 flex shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-semibold">{(lead.name||"?").slice(0,1).toUpperCase()}</div>
-              <div className="min-w-0">
-                <div className="flex items-center flex-wrap gap-2"><h3 className="font-semibold break-words">{lead.name}</h3><span className={"px-2 py-1 text-[11px] rounded-md font-medium "+status.color}>{lead.deleted_at?"W koszu":status.label}</span></div>
-                <p className="text-sm text-muted-foreground mt-1 break-words">{(lead.service_names??lead.service_type??[]).join(" · ")||"Brak wybranych usług"}</p>
-                <p className="text-xs text-muted-foreground mt-1">{date(lead.created_at)}{lead.location?" • "+lead.location:""}</p>
-                {lead.message&&<p className="text-xs text-muted-foreground mt-1 line-clamp-1 break-words">{lead.message}</p>}
-              </div>
+      {filter === "trash" && <p className="border-b border-border px-4 py-3 text-xs text-muted-foreground">Kosz zachowuje status i historię. Trwale można usuwać zgłoszenia bez załączników.</p>}
+      {error && <p role="alert" className="px-4 py-3 text-sm text-red-400">{error}</p>}
+      {feedback && <p role="status" className="px-4 py-3 text-sm text-emerald-400">{feedback}</p>}
+      <div className="flex items-center justify-between bg-background/30 px-4 py-2.5 text-xs text-muted-foreground"><span>{visible.length} zgłoszeń</span><span className="hidden sm:inline">Data • Status</span></div>
+      {!visible.length && <div className="grid justify-items-center gap-2 px-4 py-14 text-center"><div className="grid size-12 place-items-center rounded-2xl bg-muted"><Inbox className="size-6 text-muted-foreground" /></div><p className="font-medium">Brak zgłoszeń</p><p className="text-sm text-muted-foreground">{query ? "Spróbuj zmienić wyszukiwanie." : "Nie ma zgłoszeń w tej kategorii."}</p></div>}
+      <ul className="divide-y divide-border">
+        {visible.map(lead => <li key={lead.id}>
+          <button type="button" aria-haspopup="dialog" onClick={() => openLead(lead.id)} className="group grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-white/[0.035] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-primary sm:gap-4 sm:px-5">
+            <span aria-hidden className={"grid size-11 shrink-0 place-items-center rounded-xl text-sm font-semibold " + (lead.status === "new" && !lead.deleted_at ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground")}>{(lead.name || "?").trim().split(/\s+/).slice(0, 2).map(s => s[0]?.toUpperCase()).join("")}</span>
+            <div className="min-w-0 space-y-1">
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold"><span className="break-words">{lead.name}</span>{lead.file_url && <Paperclip aria-label="Załącznik" className="size-3.5 text-muted-foreground" />}<span className="sm:hidden"><StatusPill lead={lead} /></span></p>
+              <p className="truncate text-sm text-muted-foreground">{servicesOf(lead).join(" · ") || "Brak wybranych usług"}</p>
+              <p className="truncate text-xs text-muted-foreground">{lead.message || lead.location || lead.email}</p>
+              <p className="text-[11px] text-muted-foreground sm:hidden">{date(lead.created_at)}{lead.location ? " · " + lead.location : ""}</p>
             </div>
-            <ChevronDown className="w-5 h-5 text-muted-foreground group-open:rotate-180 transition-transform"/>
-          </summary>
-          <div className="border-t border-border p-4 sm:p-5 space-y-5">
-            <div className="grid sm:grid-cols-2 gap-3 text-sm">
-              <a className="flex items-center gap-2 text-foreground hover:text-yellow-400 break-all" href={"tel:"+lead.phone}><Phone className="shrink-0 w-4 h-4 text-muted-foreground"/>{lead.phone}</a>
-              <a className="flex items-center gap-2 text-foreground hover:text-yellow-400 break-all" href={"mailto:"+encodeURIComponent(lead.email)}><Mail className="shrink-0 w-4 h-4 text-muted-foreground"/>{lead.email}</a>
-              {lead.location&&<p className="flex items-center gap-2"><MapPin className="w-4 h-4 text-muted-foreground shrink-0"/>{lead.location}</p>}
-              <p className="flex items-center gap-2"><CalendarDays className="w-4 h-4 text-muted-foreground shrink-0"/>{lead.preferred_date?date(lead.preferred_date):lead.timeline?timelines[lead.timeline]:"Termin nieokreślony"}</p>
-            </div>
-            {lead.message&&<div className="rounded-lg bg-background/50 p-4"><p className="text-xs text-muted-foreground mb-2">Wiadomość klienta</p><p className="text-sm whitespace-pre-wrap break-words leading-6">{lead.message}</p></div>}
-            {lead.file_url&&<Button asChild size="sm" variant="outline"><a href={"/admin/attachments/"+lead.id} target="_blank" rel="noreferrer"><Paperclip className="w-4 h-4 mr-2"/>Otwórz załącznik</a></Button>}
-            {lead.deleted_at?<div className="flex flex-wrap gap-2 pt-3 border-t border-border">
-              <Button size="sm" variant="outline" disabled={pending!==null} onClick={()=>void mutate(lead.id,()=>setLeadTrashed(lead.id,false),"Przywrócono zgłoszenie.")}><RotateCcw className="h-4 w-4 mr-2"/>Przywróć</Button>
-              {!lead.file_url&&<Button size="sm" variant="destructive" disabled={pending!==null} onClick={()=>{if(window.confirm("Trwale usunąć zgłoszenie i przypisaną historię odpowiedzi? Tej operacji nie można cofnąć."))void mutate(lead.id,()=>deleteLead(lead.id),"Trwale usunięto zgłoszenie.");}}><Trash2 className="h-4 w-4 mr-2"/>Usuń trwale</Button>}
-            </div>:<>
-              <div className="flex flex-wrap gap-2 items-center pt-3 border-t border-border">
-                <Button size="sm" onClick={()=>setReplyId(replyId===lead.id?null:lead.id)}><Mail className="h-4 w-4 mr-2"/>{replyId===lead.id?"Zwiń odpowiedzi":"Odpowiedz / historia"}</Button>
-                <label htmlFor={"status-"+lead.id} className="sr-only">Zmień status</label>
-                <select id={"status-"+lead.id} className="rounded-md border border-border h-9 px-3 bg-background text-sm" value={lead.status} disabled={pending!==null} onChange={e=>{const value=e.target.value;void mutate(lead.id,()=>onStatusChange(lead.id,value),"Zmieniono status.");}}>{statuses.map(s=><option key={s.value} value={s.value}>{s.label}</option>)}</select>
-                <Button size="sm" variant="ghost" className="text-red-400" disabled={pending!==null} onClick={()=>{if(window.confirm("Przenieść zgłoszenie do kosza? Będzie można je przywrócić."))void mutate(lead.id,()=>setLeadTrashed(lead.id,true),"Przeniesiono zgłoszenie do kosza.");}}><Trash2 className="h-4 w-4 mr-1"/>Usuń</Button>
-                {pending===lead.id&&<span className="text-xs text-muted-foreground">Zapisywanie…</span>}
-              </div>
-              {replyId===lead.id&&<LeadReplyComposer lead={lead} onMutation={onMutation}/>}
-            </>}
-          </div>
-        </details>;
-      })}
+            <div className="flex items-center gap-4"><div className="hidden min-w-24 flex-col items-end gap-1.5 sm:flex"><StatusPill lead={lead} /><span className="text-xs text-muted-foreground tabular-nums">{date(lead.created_at)}</span></div><ChevronRight className="size-5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" /></div>
+          </button>
+        </li>)}
+      </ul>
+    </div>
+    {selected && <AdminDrawer key={drawerSession} open={open} onClose={() => setOpen(false)} title={selected.name || "Zgłoszenie klienta"}
+      description={`Zgłoszenie • ${dateTime(selected.created_at)}`} busy={blocked} dirty={replyDirty} scrollKey={view}
+      navigation={!selected.deleted_at && <div className="flex rounded-xl border border-border bg-background p-1">
+        <button type="button" aria-pressed={view === "details"} onClick={() => setView("details")} className={"flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg text-sm font-medium " + (view === "details" ? "bg-muted text-foreground" : "text-muted-foreground")}><UserRound className="size-4" /> Szczegóły</button>
+        <button type="button" aria-pressed={view === "reply"} onClick={reply} className={"flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg text-sm font-medium " + (view === "reply" ? "bg-muted text-foreground" : "text-muted-foreground")}><Mail className="size-4" /> Korespondencja</button>
+      </div>}
+      footer={selected.deleted_at ? <Button className="h-12 w-full rounded-xl" disabled={blocked} onClick={() => void mutate(() => setLeadTrashed(selected.id, false), "Przywrócono zgłoszenie.", true)}><RotateCcw /> Przywróć zgłoszenie</Button> :
+        view === "details" ? <Button className="h-12 w-full rounded-xl" disabled={blocked} onClick={reply}><Mail /> Odpowiedz klientowi <ArrowUpRight className="ml-auto" /></Button> : <Button variant="outline" className="h-11 w-full rounded-xl" disabled={blocked} onClick={() => setView("details")}>Wróć do szczegółów</Button>}>
+      {drawerError && <p role="alert" className="mb-4 rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">{drawerError}</p>}
+      {feedback && <p role="status" className="mb-4 text-sm text-emerald-400">{feedback}</p>}
+      <div hidden={view !== "details"} className="space-y-5">
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card p-4"><div><p className="text-xs text-muted-foreground">Status zgłoszenia</p><div className="mt-1.5"><StatusPill lead={selected} /></div></div>{!selected.deleted_at && <select aria-label="Zmień status zgłoszenia" className="h-11 max-w-[52%] rounded-lg border border-border bg-background px-2 text-sm" value={selected.status} disabled={blocked} onChange={e => { const value = e.target.value; void mutate(() => onStatusChange(selected.id, value), "Zmieniono status."); }}>
+          {!statuses.some(s => s.value === selected.status) && <option value={selected.status}>{selected.status}</option>}{statuses.filter(s => s.value === selected.status || !["pending", "rejected"].includes(s.value)).map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
+        </select>}</div>
+        <section className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4"><h3 className="text-sm font-semibold">Dane kontaktowe</h3>
+          <Info icon={Phone} label="Telefon" value={selected.phone || "Nie podano"} href={selected.phone ? "tel:" + selected.phone.replace(/[^\d+]/g, "") : undefined} />
+          <Info icon={Mail} label="E-mail" value={selected.email || "Nie podano"} href={selected.email ? "mailto:" + encodeURIComponent(selected.email) : undefined} />
+          <Info icon={MapPin} label="Miejscowość" value={selected.location || "Nie podano"} />
+          <Info icon={CalendarDays} label="Planowany termin" value={selected.preferred_date ? date(selected.preferred_date) : selected.timeline ? timelines[selected.timeline] : "Nieokreślony"} />
+          {selected.client_type && <Info icon={UserRound} label="Typ klienta" value={selected.client_type === "business" ? "Firma" : "Osoba prywatna"} />}
+        </section>
+        <section className="rounded-xl border border-border bg-card p-4 sm:p-5"><h3 className="mb-3 text-sm font-semibold">Wybrane usługi</h3><div className="flex flex-wrap gap-2">{servicesOf(selected).length ? servicesOf(selected).map((service, i) => <span key={i} className="max-w-full break-words rounded-lg border border-border bg-background px-3 py-2 text-sm">{service}</span>) : <p className="text-sm text-muted-foreground">Nie wybrano usług</p>}</div></section>
+        <section className="rounded-xl border border-border bg-card p-4 sm:p-5"><h3 className="mb-3 text-sm font-semibold">Wiadomość klienta</h3><p className="whitespace-pre-wrap break-words text-sm leading-6">{selected.message || "Brak dodatkowej wiadomości."}</p>
+          {selected.file_url && <Button asChild variant="outline" className="mt-4 h-11 w-full justify-start rounded-lg"><a href={"/admin/attachments/" + selected.id} target="_blank" rel="noreferrer"><Paperclip /> Otwórz załącznik <ArrowUpRight className="ml-auto" /></a></Button>}
+        </section>
+        <div className="border-t border-border pt-3">
+          {selected.deleted_at ? !selected.file_url ? <Button variant="ghost" className="h-11 w-full justify-start text-red-400 hover:bg-red-500/10 hover:text-red-300" disabled={blocked} onClick={() => { if (window.confirm("Trwale usunąć zgłoszenie i historię odpowiedzi? Nie można tego cofnąć.")) void mutate(() => deleteLead(selected.id), "Trwale usunięto zgłoszenie.", true); }}><Trash2 /> Usuń trwale</Button> : <p className="text-xs text-muted-foreground">Zgłoszenie z załącznikiem można przywrócić, ale nie trwale usunąć.</p> : <Button variant="ghost" className="h-11 w-full justify-start text-red-400 hover:bg-red-500/10 hover:text-red-300" disabled={blocked || replyDirty} onClick={() => { if (window.confirm("Przenieść zgłoszenie do kosza? Będzie można je przywrócić.")) void mutate(() => setLeadTrashed(selected.id, true), "Przeniesiono zgłoszenie do kosza.", true); }}><Trash2 /> Przenieś do kosza</Button>}
+          {pending && <p role="status" className="mt-2 text-xs text-muted-foreground">Zapisywanie…</p>}
+        </div>
+      </div>
+      {replyStarted && !selected.deleted_at && <div hidden={view !== "reply"}><LeadReplyComposer key={selected.id} lead={selected} onMutation={onMutation} onDirtyChange={setReplyDirty} onBusyChange={setReplyBusy} /></div>}
+    </AdminDrawer>}
   </section>;
 }

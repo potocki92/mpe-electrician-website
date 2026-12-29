@@ -17,11 +17,13 @@ const templates=[
 const validEmail=(s:string)=>/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(s);
 const time=(s:string)=>new Date(s).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw",dateStyle:"short",timeStyle:"short"});
 
-export function LeadReplyComposer({lead,onMutation}:{lead:Lead;onMutation:()=>Promise<void>}) {
+export function LeadReplyComposer({lead,onMutation,onDirtyChange,onBusyChange}:{lead:Lead;onMutation:()=>Promise<void>;onDirtyChange?:(dirty:boolean)=>void;onBusyChange?:(busy:boolean)=>void}) {
   const [history,setHistory]=useState<LeadReply[]>([]);
   const [draftId,setDraftId]=useState<string|undefined>();
   const [subject,setSubject]=useState(subjectDefault);
   const [body,setBody]=useState("");
+  const [baseline,setBaseline]=useState({subject:subjectDefault,body:""});
+  const dirty=subject!==baseline.subject||body!==baseline.body;
   const [configured,setConfigured]=useState(false);
   const [busy,setBusy]=useState(false);
   const [loading,setLoading]=useState(true);
@@ -36,6 +38,8 @@ export function LeadReplyComposer({lead,onMutation}:{lead:Lead;onMutation:()=>Pr
       .finally(()=>{if(active)setLoading(false);});
     return()=>{active=false;};
   },[lead.id]);
+  useEffect(()=>{onDirtyChange?.(dirty);},[dirty,onDirtyChange]);
+  useEffect(()=>{onBusyChange?.(busy);},[busy,onBusyChange]);
   const canWrite=Boolean(subject.trim() && body.trim() && !/[\r\n]/.test(subject));
   const run=async(action:()=>Promise<void>)=>{
     if(busy)return;
@@ -46,9 +50,9 @@ export function LeadReplyComposer({lead,onMutation}:{lead:Lead;onMutation:()=>Pr
   const save=async()=>{
     if(!canWrite)throw new Error("Wpisz temat i treść wiadomości.");
     const draft=await saveLeadDraft(lead.id,subject,body,draftId);
-    setDraftId(draft.id);await refresh();return draft;
+    setDraftId(draft.id);setSubject(draft.subject);setBody(draft.body);setBaseline({subject:draft.subject,body:draft.body});await refresh();return draft;
   };
-  const reset=()=>{setDraftId(undefined);setSubject(subjectDefault);setBody("");};
+  const reset=()=>{setDraftId(undefined);setSubject(subjectDefault);setBody("");setBaseline({subject:subjectDefault,body:""});};
   const openMail=()=>run(async()=>{
     if(!validEmail(lead.email))throw new Error("Nieprawidłowy adres e-mail klienta.");
     const draft=await save();
@@ -74,19 +78,19 @@ export function LeadReplyComposer({lead,onMutation}:{lead:Lead;onMutation:()=>Pr
     if(!window.confirm("Potwierdzasz, że ta wiadomość została już wysłana z Twojej poczty?"))return;
     void run(async()=>{const result=await markReplyManuallySent(lead.id,draft.id);if(draftId===draft.id)reset();await refresh();await onMutation();setFeedback(result.statusUpdated?"Zapisano potwierdzenie wysłania.":"Zapisano wysłanie, ale status zgłoszenia wymaga ręcznej aktualizacji.");});
   };
-  return <section className="space-y-4 rounded-xl border border-primary/25 bg-background/40 p-3 sm:p-5">
+  return <section className="space-y-5">
     <div className="flex items-start justify-between gap-3">
       <div><h4 className="font-semibold flex items-center gap-2"><Mail className="h-4 w-4 text-primary"/>Odpowiedź do klienta</h4><p className="text-xs text-muted-foreground mt-1 break-all">Do: {lead.email}</p></div>
-      <Button variant="ghost" size="sm" onClick={reset} disabled={busy}><Plus className="h-4 w-4 mr-1"/>Nowy szkic</Button>
+      <Button variant="ghost" size="sm" onClick={()=>{if(!dirty||window.confirm("Porzucić niezapisane zmiany w szkicu?"))reset();}} disabled={busy}><Plus className="h-4 w-4 mr-1"/>Nowy szkic</Button>
     </div>
     {!configured && <div className="flex gap-2 text-xs text-amber-400 bg-amber-400/5 border border-amber-400/20 rounded-lg p-3"><AlertCircle className="h-4 w-4 shrink-0"/>Poczta bezpośrednia wymaga zweryfikowanego nadawcy. Na razie możesz przygotować odpowiedź i wysłać ją z własnego Gmaila lub programu pocztowego.</div>}
     <div className="flex flex-wrap gap-2">{templates.map(t=><Button key={t.label} type="button" size="sm" variant="outline" disabled={busy} onClick={()=>{if(!body.trim()||window.confirm("Zastąpić treść wybranym szablonem?"))setBody(t.body);}}>{t.label}</Button>)}</div>
     <div className="space-y-2"><label className="text-sm font-medium" htmlFor={"subject-"+lead.id}>Temat</label><Input id={"subject-"+lead.id} maxLength={200} disabled={busy} value={subject} onChange={e=>setSubject(e.target.value)}/></div>
     <div className="space-y-2"><label className="text-sm font-medium" htmlFor={"message-"+lead.id}>Wiadomość</label><textarea id={"message-"+lead.id} maxLength={10000} rows={7} disabled={busy} value={body} onChange={e=>setBody(e.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm leading-6 resize-y" placeholder="Napisz odpowiedź…"/></div>
     <div className="flex flex-wrap gap-2">
-      <Button size="sm" variant="outline" disabled={busy||!canWrite} onClick={()=>void run(async()=>{await save();setFeedback("Zapisano szkic.");})}><Save className="h-4 w-4 mr-1"/>Zapisz szkic</Button>
-      <Button size="sm" variant={configured?"outline":"default"} disabled={busy||!canWrite||!validEmail(lead.email)} onClick={openMail}><Mail className="h-4 w-4 mr-1"/>Otwórz pocztę</Button>
-      {configured && <Button size="sm" disabled={busy||!canWrite||!validEmail(lead.email)} onClick={directSend}><Send className="h-4 w-4 mr-1"/>Wyślij e-mail</Button>}
+      <Button size="lg" variant="outline" disabled={busy||!canWrite} onClick={()=>void run(async()=>{await save();setFeedback("Zapisano szkic.");})}><Save className="h-4 w-4 mr-1"/>Zapisz szkic</Button>
+      <Button size="lg" variant={configured?"outline":"default"} disabled={busy||!canWrite||!validEmail(lead.email)} onClick={openMail}><Mail className="h-4 w-4 mr-1"/>Otwórz pocztę</Button>
+      {configured && <Button size="lg" disabled={busy||!canWrite||!validEmail(lead.email)} onClick={directSend}><Send className="h-4 w-4 mr-1"/>Wyślij e-mail</Button>}
       <Button size="sm" variant="ghost" disabled={!canWrite||busy} onClick={()=>void run(async()=>{await navigator.clipboard.writeText(subject+"\n\n"+body);setFeedback("Skopiowano temat i treść.");})}><Copy className="h-4 w-4 mr-1"/>Kopiuj</Button>
     </div>
     {busy&&<p role="status" className="text-xs text-muted-foreground">Zapisywanie…</p>}
@@ -98,7 +102,7 @@ export function LeadReplyComposer({lead,onMutation}:{lead:Lead;onMutation:()=>Pr
         <div className="flex flex-wrap justify-between gap-2"><p className="font-medium text-sm break-words">{item.subject}</p><span className={"rounded px-2 py-1 text-[10px] "+(item.state.startsWith("sent")?"bg-emerald-500/10 text-emerald-400":"bg-muted text-muted-foreground")}>{statusNames[item.state]}</span></div>
         <p className="text-xs text-muted-foreground">{time(item.sent_at||item.created_at)}</p><p className="text-sm whitespace-pre-wrap break-words max-h-48 overflow-auto">{item.body}</p>
         <div className="flex flex-wrap gap-2">
-          {item.state==="draft"&&<><Button variant="outline" size="sm" disabled={busy} onClick={()=>{setDraftId(item.id);setSubject(item.subject);setBody(item.body);}} >Edytuj</Button>
+          {item.state==="draft"&&<><Button variant="outline" size="sm" disabled={busy} onClick={()=>{if(dirty&&!window.confirm("Porzucić niezapisane zmiany w szkicu?"))return;setDraftId(item.id);setSubject(item.subject);setBody(item.body);setBaseline({subject:item.subject,body:item.body});}} >Edytuj</Button>
           <Button variant="ghost" size="sm" disabled={busy} className="text-red-400" onClick={()=>{if(window.confirm("Usunąć ten szkic?"))void run(async()=>{await removeLeadDraft(lead.id,item.id);if(draftId===item.id)reset();await refresh();});}}><Trash2 className="h-4 w-4 mr-1"/>Usuń szkic</Button></>}
           {(item.state==="draft"||item.state==="unknown")&&<Button variant="outline" size="sm" disabled={busy} onClick={()=>manualSent(item)}><Check className="h-4 w-4 mr-1"/>Potwierdź wysłanie</Button>}
         </div>
@@ -106,3 +110,4 @@ export function LeadReplyComposer({lead,onMutation}:{lead:Lead;onMutation:()=>Pr
     </div>
   </section>;
 }
+

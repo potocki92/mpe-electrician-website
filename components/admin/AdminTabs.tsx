@@ -1,36 +1,18 @@
 "use client";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { AdminTabsProps } from "@/types/types";
+import { ChartNoAxesColumn } from "lucide-react";
+import Link from "next/link";
 
-export const AdminTabs = <T extends string>({
-  tabs,
-  activeTab,
-  setActiveTab,
-}: AdminTabsProps<T>) => {
-  return (
-    <div className="flex gap-2 mb-8 border-b border-border pb-4 overflow-x-auto">
-      {tabs.map((tab) => {
-        const Icon = tab.icon;
-        const isActive = activeTab === tab.id;
-
-        return (
-          <Button
-            key={tab.id}
-            variant={isActive ? "default" : "ghost"}
-            onClick={() => setActiveTab(tab.id)}
-            className="cursor-pointer whitespace-nowrap"
-          >
-            <Icon className="w-4 h-4 mr-2" />
-            {tab.label}
-            {tab.count !== undefined && (
-              <Badge variant="secondary" className="ml-2">
-                {tab.count}
-              </Badge>
-            )}
-          </Button>
-        );
-      })}
-    </div>
-  );
+export const AdminTabs = <T extends string>({ tabs, activeTab, setActiveTab }: AdminTabsProps<T>) => {
+  return <nav aria-label="Sekcje panelu" className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-card p-1.5 sm:gap-2">
+    {tabs.map(tab => {
+      const Icon = tab.icon;
+      const active = activeTab === tab.id;
+      return <button type="button" key={tab.id} aria-current={active ? "page" : undefined} onClick={() => setActiveTab(tab.id)} className={"flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary sm:flex-row sm:gap-2 sm:text-sm " + (active ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+        <Icon className="size-4 shrink-0" /><span className="truncate">{tab.label}</span>{tab.count !== undefined && <Badge variant="secondary" className="hidden sm:inline-flex">{tab.count}</Badge>}
+      </button>;
+    })}
+    <Link href="/admin/analytics" className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary sm:flex-row sm:gap-2 sm:text-sm"><ChartNoAxesColumn className="size-4" /> Analityka</Link>
+  </nav>;
 };
