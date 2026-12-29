@@ -79,6 +79,9 @@ export function LoginForm({ error, isLoading, onLogin }: LoginFormProps) {
           </Button>
         </form>
 
+        <div className="text-center mt-4">
+          <Link href="/admin/recovery" className="text-sm font-medium hover:underline">Nie pamiętam hasła</Link>
+        </div>
         <div className="text-center mt-6">
           <Link
             href="/"
