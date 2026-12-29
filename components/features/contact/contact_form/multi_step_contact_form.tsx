@@ -1,7 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useServiceContext } from "@/context/ServiceContext";
 import { useForm } from "react-hook-form";
 
 import { ContactThankYouModal } from "@/components/ContactThankYouModal";
@@ -29,6 +30,10 @@ export const MultiStepContactForm = ({ contactFormClass }: { contactFormClass?: 
   });
 
   useFormDraft(form);
+  const { selectedServices } = useServiceContext();
+  useEffect(() => {
+    form.setValue("services", selectedServices, { shouldValidate: true });
+  }, [form, selectedServices]);
 
   const totalSteps = CONTACT_STEPS.length;
   const isLastStep = step === totalSteps - 1;
@@ -50,7 +55,7 @@ export const MultiStepContactForm = ({ contactFormClass }: { contactFormClass?: 
       return;
     }
 
-    const values = form.getValues();
+    const values = { ...form.getValues(), services: selectedServices };
     const result = await onFinalSubmit(values);
 
     if (result?.success) {
@@ -65,7 +70,7 @@ export const MultiStepContactForm = ({ contactFormClass }: { contactFormClass?: 
 
   const CurrentStepComponent = CONTACT_STEPS_CONFIG[step].component;
   const handleSubmitWrapper = async (data?: ContactFormValues) => {
-    const values = data ?? form.getValues();
+    const values = { ...(data ?? form.getValues()), services: selectedServices };
     return await onFinalSubmit(values);
   };
   return (

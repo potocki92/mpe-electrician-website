@@ -7,18 +7,8 @@ import { useServices } from "@/hooks/service/useServices";
 import { cn } from "@/lib/utils";
 
 export const ServicesComplexPackages = () => {
-  const { setServices, selectedServices } = useServiceContext();
+  const { toggleService, selectedServices } = useServiceContext();
   const { services, packages } = useServices();
-
-  const handleSelectPackage = (id: string) => {
-    const serviceFromDb = services.find((s) => s.id === id);
-    if (!serviceFromDb) return;
-    if (selectedServices.includes(serviceFromDb.id)) {
-      setServices([]);
-    } else {
-      setServices([serviceFromDb.id]);
-    }
-  };
 
   return (
     <div className="my-12">
@@ -39,7 +29,11 @@ export const ServicesComplexPackages = () => {
           return (
             <article
               key={pkg.id}
-              onClick={() => handleSelectPackage(pkg.id)}
+              onClick={() => toggleService(pkg.id)}
+              role="button"
+              tabIndex={0}
+              aria-pressed={isSelected}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleService(pkg.id); } }}
               className={cn(
                 "group relative cursor-pointer p-6 rounded-2xl transition-all duration-500 overflow-hidden",
                 "border backdrop-blur-sm",

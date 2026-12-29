@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 import { SERVICE_CONTENT } from "@/constants/service";
 import { useServiceContext } from "@/context/ServiceContext";
 import { useServices } from "@/hooks/service/useServices";
@@ -16,23 +14,10 @@ import { ServicesPrice } from "./_parts/ServicesPrice";
 import { ServicesSelectButton } from "./_parts/ServicesSelectButton";
 import { ServiceTitle } from "./_parts/ServicesTitle";
 import { ServicesComplexPackages } from "./ServicesComplexPackages";
-import { ServicesDesktopTable } from "./ServicesDesktopTable";
-import { ServicesMobileList } from "./ServicesMobileList";
-import { ServicesSummary } from "./ServicesSummary";
 
 export const ServicesClient = () => {
   const { selectedServices, toggleService } = useServiceContext();
-  const { singles } = useServices();
-  const [isDesktop, setIsDesktop] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    const checkIsDesktop = () => {
-      setIsDesktop(window.innerWidth >= 768);
-    };
-    checkIsDesktop();
-    window.addEventListener("resize", checkIsDesktop);
-    return () => window.removeEventListener("resize", checkIsDesktop);
-  }, []);
+  const { singles, packages, status, refresh } = useServices();
 
   const columns: DataColumn<Service>[] = [
     {
@@ -90,7 +75,13 @@ export const ServicesClient = () => {
           </Section.Description>
         </Section.Header>
         <Section.Body>
-          <ServicesComplexPackages />
+          {status !== "live" && (
+            <div role="status" className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-4 text-sm text-yellow-100 flex flex-wrap items-center justify-between gap-2">
+              <span>{status === "loading" ? "Sprawdzamy aktualność cennika." : "Wyświetlamy ostatnio dostępny cennik. Ceny i dostępność potwierdzimy przy wycenie."}</span>
+              {status === "fallback" && <button type="button" className="underline" onClick={refresh}>Odśwież</button>}
+            </div>
+          )}
+          {packages.length > 0 && <ServicesComplexPackages />}
 
           <div className="my-12">
             <div className="flex items-center gap-4 mb-12">
@@ -102,13 +93,13 @@ export const ServicesClient = () => {
             </div>
             
           </div>
-          <ResponsiveDataGrid
+          {singles.length ? <ResponsiveDataGrid
             data={singles}
             columns={columns}
             renderSubComponent={(item: Service) => (
               <ServicesExpandedDetails description={item.description} />
             )}
-          />
+          /> : <p className="text-center text-white/60 py-6">Zapytaj o indywidualną wycenę usług.</p>}
         </Section.Body>
       </div>
     </Section>

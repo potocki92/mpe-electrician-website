@@ -17,26 +17,15 @@ export const ServiceSelect = ({
   placeholder,
 }: CommonFieldProps) => {
   const { control } = useFormContext();
-  const { packages, singles, allServices, handleSelect } = useContactServiceLogic();
+  const { packages, singles, allServices, selectedServices, handleSelect } = useContactServiceLogic();
 
   return (
     <FieldWrapper name={name} label={label} hint={hint}>
       <Controller
         name={name}
         control={control}
-        render={({ field: { value, onChange } }) => {
-          const selectedServices = Array.isArray(value) ? value : [];
-
-          const onServiceClick = (id: string) => {
-            handleSelect(id);
-            
-            const isSelected = selectedServices.includes(id);
-            const updated = isSelected
-              ? selectedServices.filter((s: string) => s !== id)
-              : [...selectedServices, id];
-            
-            onChange(updated);
-          };
+        render={() => {
+          const onServiceClick = handleSelect;
 
           return (
             <Select value={selectedServices} onChange={onServiceClick}>

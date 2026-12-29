@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useServiceContext } from "@/context/ServiceContext";
 import type { UseFormReturn } from "react-hook-form";
 
 import type { ContactFormValues } from "@/components/features/contact/contact_form/types";
@@ -61,6 +62,7 @@ export const clearFormDraft = (): void => {
  */
 export const useFormDraft = (form: UseFormReturn<ContactFormValues>) => {
   const restored = useRef(false);
+  const { selectedServices, setServices } = useServiceContext();
 
   // Przywrócenie szkicu (raz, przy montażu).
   useEffect(() => {
@@ -70,11 +72,13 @@ export const useFormDraft = (form: UseFormReturn<ContactFormValues>) => {
     const draft = loadDraft();
     if (!draft) return;
 
+    const services = selectedServices.length ? selectedServices : (draft.services ?? []);
+    if (!selectedServices.length && services.length) setServices(services);
     form.reset(
-      { ...form.getValues(), ...draft, attachments: undefined } as ContactFormValues,
+      { ...form.getValues(), ...draft, services, attachments: undefined } as ContactFormValues,
       { keepDefaultValues: true },
     );
-  }, [form]);
+  }, [form, selectedServices, setServices]);
 
   // Zapis zmian z debounce.
   useEffect(() => {

@@ -9,7 +9,9 @@ export const getAdminServices = async () => {
   const { data, error } = await supabase
     .from("services")
     .select("*")
-    .order("created_at", { ascending: true });
+    .order("sort_order", { ascending: true, nullsFirst: false })
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true });
 
   if (error) throw error;
   return data;
@@ -18,13 +20,16 @@ export const getAdminServices = async () => {
 /**
  * Pobiera listę usług aktywnych, widocznych publicznie.
  */
-export const getServices = async () => {
+export const getServices = async (signal?: AbortSignal) => {
   const supabase = createClient();
-  const { data, error } = await supabase
+  const query = supabase
     .from("services")
-    .select("*")
+    .select("id,title,description,is_active,price_from,price_to,unit,sort_order,type,is_featured,icon,features,excludes,replaces")
     .eq("is_active", true)
-    .order("created_at", { ascending: true });
+    .order("sort_order", { ascending: true, nullsFirst: false })
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true });
+  const { data, error } = await (signal ? query.abortSignal(signal) : query);
 
   if (error) throw error;
   return data;
