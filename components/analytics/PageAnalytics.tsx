@@ -31,7 +31,7 @@ export const PageAnalytics = () => {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (typeof window === "undefined" || !pathname) return;
+    if (typeof window === "undefined" || !pathname || pathname === "/admin" || pathname.startsWith("/admin/")) return;
 
     const device: "mobile" | "desktop" = isMobile ? "mobile" : "desktop";
 
