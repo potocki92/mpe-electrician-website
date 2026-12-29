@@ -6,7 +6,7 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 import { DataList } from "../list/data-list";
 import { DataTable } from "../table/data-table";
-import { ResponsiveDataGridProps } from "../types/grid-types";
+import { ResponsiveDataGridProps } from "../../types/grid-types";
 
 /**
  * Responsive data grid organism.

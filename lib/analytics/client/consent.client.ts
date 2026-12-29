@@ -11,6 +11,8 @@
 
 export type ConsentStatus = "granted" | "denied" | "unknown";
 
+let memoryConsent: ConsentStatus = "unknown";
+let useMemory = false;
 const STORAGE_KEY = "analyticsConsent";
 export const CONSENT_EVENT = "analytics-consent-change";
 
@@ -22,11 +24,12 @@ export const CONSENT_EVENT = "analytics-consent-change";
 export const getConsent = (): ConsentStatus => {
   if (typeof window === "undefined") return "unknown";
 
+  if (useMemory) return memoryConsent;
   try {
     const value = window.localStorage.getItem(STORAGE_KEY);
     return value === "granted" || value === "denied" ? value : "unknown";
   } catch {
-    return "unknown";
+    return memoryConsent;
   }
 };
 
@@ -63,10 +66,12 @@ export const getServerConsentSnapshot = (): ConsentStatus => "unknown";
 export const setConsent = (status: Exclude<ConsentStatus, "unknown">): void => {
   if (typeof window === "undefined") return;
 
+  memoryConsent = status;
   try {
     window.localStorage.setItem(STORAGE_KEY, status);
+    useMemory = false;
   } catch {
-    // brak dostępu do storage — kontynuujemy z powiadomieniem w pamięci
+    useMemory = true;
   }
 
   window.dispatchEvent(new CustomEvent<ConsentStatus>(CONSENT_EVENT, { detail: status }));

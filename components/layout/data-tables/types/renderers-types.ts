@@ -6,8 +6,8 @@ import { DataColumn } from "./columns-types";
 export interface TableRowRendererProps<T extends BaseDataRow> {
   row: T;
   columns: DataColumn<T>[];
-  isExpanded: boolean;
-  onToggleExpand: () => void;
+  isExpanded?: boolean;
+  onRowClick?: () => void;
   renderSubComponent?: (row: T) => ReactNode;
 }
 

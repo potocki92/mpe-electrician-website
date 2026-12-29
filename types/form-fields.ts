@@ -10,7 +10,8 @@ export type HTMLInputType =
   | "password"
   | "url"
   | "search"
-  | "hidden";
+  | "hidden"
+  | "date";
 
 export const CONTROLLED_FIELDS = [
   "chips",

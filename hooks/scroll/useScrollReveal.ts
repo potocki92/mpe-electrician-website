@@ -23,7 +23,7 @@ import { useEffect, useRef, useState } from "react";
  * Margin around the root. Can be used to trigger visibility before the element
  * fully enters the viewport.
  *
- * @returns {{ isVisible: boolean; ref: React.RefObject<HTMLElement> }}
+ * @returns {{ isVisible: boolean; ref: React.RefObject<HTMLElement | null> }}
  * - `isVisible`: `true` if element is visible in viewport according to threshold.
  * - `ref`: attach this to the element to observe.
  *
@@ -49,7 +49,7 @@ import { useEffect, useRef, useState } from "react";
 export const useScrollReveal = (
   threshold: number = 0.1,
   rootMargin: string = "0px"
-): { isVisible: boolean; ref: React.RefObject<HTMLElement> } => {
+): { isVisible: boolean; ref: React.RefObject<HTMLElement | null> } => {
   const [isVisible, setIsVisible] = useState(false);
   const ref = useRef<HTMLElement>(null);
 

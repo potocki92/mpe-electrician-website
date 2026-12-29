@@ -21,10 +21,10 @@ export interface DataCellProps extends WithChildren {
 export interface DataTableShellProps extends WithChildren {
   className?: string;
 }
-export interface DataHeaderCellProps extends WithChildren, ThHTMLAttributes<HTMLTableCellElement> {
+export interface DataHeaderCellProps extends WithChildren, Omit<ThHTMLAttributes<HTMLTableCellElement>, "children"> {
   className?: string;
 }
-export interface DataTableRowProps extends WithChildren, HTMLAttributes<HTMLTableRowElement> {
+export interface DataTableRowProps extends WithChildren, Omit<HTMLAttributes<HTMLTableRowElement>, "children"> {
   className?: string;
 }
 export interface DataTableHeadRowProps extends WithChildren {}

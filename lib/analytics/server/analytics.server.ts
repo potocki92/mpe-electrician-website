@@ -32,3 +32,22 @@ export const storeAnalyticsEvents = async (
     throw error;
   }
 };
+
+/** Retries use the original primary key, so already accepted events are not overwritten or duplicated. */
+export async function storePublicAnalyticsEvents(
+  events: readonly import("../core/public-events").PublicEvent[],
+  geo: import("../core/types").GeoInfo,
+): Promise<void> {
+  const rows = events.map(event => ({
+    id: event.eventId ?? crypto.randomUUID(),
+    event_type: event.event,
+    page: event.page,
+    device: event.device,
+    session_id: event.sessionId,
+    country: geo.country,
+    region: geo.region,
+    city: geo.city,
+  }));
+  const { error } = await createAdminClient().from("analytics_events").upsert(rows, { onConflict: "id", ignoreDuplicates: true });
+  if (error) throw error;
+}

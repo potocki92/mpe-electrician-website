@@ -14,7 +14,7 @@ import { RecursiveDataCell } from "./recursive-data-cell";
 export const TableRowRenderer = <T extends { id: string | number }>({
   row,
   columns,
-  isExpanded,
+  isExpanded = false,
   onRowClick,
   renderSubComponent,
 }: TableRowRendererProps<T>) => {

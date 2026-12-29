@@ -2,10 +2,10 @@
 
 import { cn } from "@/lib/utils";
 
-import { CardDescriptionProps } from "./types";
+import { CardDescriptionProps } from "../types";
 
 /**
- * Pure visual card description atom.
+ * Pure visual card description component.
  */
 export const CardDescription = ({
   children,

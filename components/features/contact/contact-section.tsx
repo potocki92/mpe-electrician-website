@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { MultiStepContactForm } from "@/components/features/contact/contact_form";
 import { Section } from "@/components/layout/section";
-import { ContactDrawer } from "@/components/organisms/dialog/ContactDrawer";
+import { ContactDrawer } from "@/components/layout/dialog";
 import { UniversalButton } from "@/components/UniversalButton";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useScrollReveal } from "@/hooks/scroll/useScrollReveal";
@@ -52,3 +52,4 @@ export const ContactSection = () => {
     </Section>
   );
 };
+

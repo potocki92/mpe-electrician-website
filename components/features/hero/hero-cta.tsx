@@ -1,6 +1,6 @@
 "use client";
 
-import { ContactDrawer } from "@/components/organisms/dialog/ContactDrawer";
+import { ContactDrawer } from "@/components/layout/dialog";
 
 import { useHeroCTA } from "./hooks/useHeroCTA";
 import { HeroCtaProps } from "./types";

@@ -9,7 +9,7 @@ export type {
     DataTableHeadProps,
     DataTableHeadRowProps,
     DataTableRowProps,
-    DataTableShellPropa,
+    DataTableShellProps,
 } from "@/components/layout/data-tables/types/base-types";
 
 export interface DataListContainerProps {

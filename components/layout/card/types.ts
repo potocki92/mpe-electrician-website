@@ -5,17 +5,17 @@ export interface BaseCardProps {
   className?: string;
 }
 /**
- * Props for CardTitle atom.
+ * Props for CardTitle component.
  */
 export interface CardTitleProps extends BaseCardProps {}
 
 /**
- * Props for CardDescription atom.
+ * Props for CardDescription component.
  */
 export interface CardDescriptionProps extends BaseCardProps {}
 
 /**
- * Props for CardIcon atom.
+ * Props for CardIcon component.
  */
 export interface CardIconProps {
   src: string;

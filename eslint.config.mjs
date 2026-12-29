@@ -58,46 +58,19 @@ export default defineConfig([
         },
       ],
 
-      // ograniczenie importów dla molecules/field
-      "no-restricted-imports": [
-        "error",
-        {
-          paths: [
-            {
-              name: "@/components/molecules",
-              message:
-                "Importuj komponenty tylko przez barrel exports (index.ts)",
-            },
-            {
-              name: "@/components/molecules/**",
-              message:
-                "Importuj komponenty tylko przez barrel exports (index.ts)",
-            },
-            {
-              name: "@/components/templates",
-              message:
-                "Importuj komponenty tylko przez barrel exports (index.ts)",
-            },
-            {
-              name: "@/components/templates/**",
-              message:
-                "Importuj komponenty tylko przez barrel exports (index.ts)",
-            },
-          ],
-        },
-      ],
+      // Layout zamiast podziału Atomic Design. Nie przywracamy starych ścieżek.
+      "no-restricted-imports": ["error", {
+        patterns: [{
+          group: ["@/components/atoms", "@/components/atoms/**", "@/components/molecules", "@/components/molecules/**", "@/components/organisms", "@/components/organisms/**"],
+          message: "Użyj komponentów z layout lub features.",
+        }],
+      }],
     },
   },
   {
     files: ["components/ui/**/*.{ts,tsx}"],
     rules: {
       "import/order": "off",
-      "no-restricted-imports": "off",
-    },
-  },
-  {
-    files: ["components/atoms/**/*.{ts,tsx}"],
-    rules: {
       "no-restricted-imports": "off",
     },
   },

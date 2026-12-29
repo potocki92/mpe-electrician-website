@@ -2,10 +2,10 @@
 
 import { cn } from "@/lib/utils";
 
-import { CardTitleProps } from "./types";
+import { CardTitleProps } from "../types";
 
 /**
- * Pure visual card title atom.
+ * Pure visual card title component.
  */
 export const CardTitle = ({ children, className }: CardTitleProps) => (
   <h3

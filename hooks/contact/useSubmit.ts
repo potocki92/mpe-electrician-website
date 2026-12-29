@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import type { ContactFormValues } from "@/components/features/contact/contact_form/types";
 import { useServiceContext } from "@/context/ServiceContext";
+import { trackEvent } from "@/lib/analytics/client/event.client";
 import { submitContact } from "@/lib/api/api";
 import { getSubmissionId, clearSubmissionId } from "@/lib/contact/submission-id";
 import { clearFormDraft, saveFormDraft } from "./useFormDraft";
@@ -28,6 +29,7 @@ export const useContactSubmit = () => {
       const id = submissionId.current ?? getSubmissionId(storage);
       submissionId.current = id;
       saveFormDraft(data);
+      trackEvent({ event: "form_submit", formId: "contact" });
       const response = await submitContact({ ...data, submissionId: id });
       if (!response.success) {
         setErrorMessage(response.error || "Nie udało się wysłać zgłoszenia. Spróbuj ponownie.");
@@ -37,6 +39,7 @@ export const useContactSubmit = () => {
         setErrorMessage("Nie udało się potwierdzić zapisu. Spróbuj ponownie — nie utworzymy duplikatu.");
         return { success: false };
       }
+      if (!response.data.duplicate) trackEvent({ event: "contact_form_success", page: "/" });
       clearSubmissionId(storage, id);
       submissionId.current = null;
       clearFormDraft();
@@ -56,3 +59,4 @@ export const useContactSubmit = () => {
     resetStatus: () => { setIsSuccess(false); setErrorMessage(null); },
   };
 };
+

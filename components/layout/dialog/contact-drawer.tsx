@@ -1,7 +1,8 @@
 "use client";
 import { X } from "lucide-react";
-import { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
+import { trackEvent } from "@/lib/analytics/client/event.client";
 import { MultiStepContactForm } from "@/components/features/contact/contact_form";
 import {
   Drawer,
@@ -32,6 +33,11 @@ export const ContactDrawer = ({
   onOpenChange,
   children,
 }: ContactDrawerProps) => {
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (open && !wasOpen.current) trackEvent({ event: "drawer_open", drawerId: "contact" });
+    wasOpen.current = open;
+  }, [open]);
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerTrigger asChild>{children}</DrawerTrigger>
@@ -55,3 +61,4 @@ export const ContactDrawer = ({
     </Drawer>
   );
 };
+
