@@ -45,60 +45,39 @@ export const getAdminSession = async () => {
   return !error && isAdminOwner(user) ? { user } : null;
 };
 
-/**
- * Pobiera listę leadów posortowaną malejąco po dacie utworzenia.
- */
+/** Owner-only data access; RLS also enforces authorization. */
 export const getLeads = async () => {
   const supabase = createClient();
-  const { data, error } = await supabase
-    .from("leads")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) throw error;
-
-  // Database stores UUIDs; resolve titles only for display without changing stored IDs.
-  const { data: services, error: serviceError } = await supabase.from("services").select("id,title");
-  if (serviceError) return data;
-  const titles = new Map<string, string>((services ?? []).map(row => [row.id, row.title]));
-  return (data ?? []).map(lead => ({
-    ...lead,
-    service_names: (lead.service_type ?? []).map((id: string) => titles.get(id) ?? id),
-  }));
-};
-
-/**
- * Aktualizuje status pojedynczego leada.
- *
- * @param id - Identyfikator leada.
- * @param status - Nowa wartość statusu.
- */
-export const updateLeadStatus = async (id: string, status: string) => {
-  const supabase = createClient();
-  const { error } = await supabase
-    .from("leads")
-    .update({ status })
-    .eq("id", id)
-    .select("id")
-    .single();
-
-  if (error) throw error;
-};
-
-/**
- * Usuwa leada z tabeli `leads`.
- *
- * @param id - Identyfikator rekordu do usunięcia.
- * @returns `true` po skutecznym usunięciu.
- */
-export async function deleteLead(id: string) {
-  const supabase = createClient();
-  const { error } = await supabase.from("leads").delete().eq("id", id);
-
-  if (error) {
-    console.error("Błąd podczas usuwania:", error);
-    throw error;
+  const leads: import("@/types/domain").Lead[] = [];
+  for (let offset = 0; ; offset += 500) {
+    const { data, error } = await supabase.from("leads").select("*")
+      .order("created_at", { ascending: false }).order("id").range(offset, offset + 499);
+    if (error) throw error;
+    leads.push(...(data ?? []));
+    if ((data ?? []).length < 500) break;
   }
+  const { data: services, error } = await supabase.from("services").select("id,title");
+  if (error) return leads;
+  const titles = new Map<string,string>((services ?? []).map(row => [row.id, row.title]));
+  return leads.map(lead => ({ ...lead, service_names: (lead.service_type ?? []).map(id => titles.get(id) ?? id) }));
+};
 
+export const updateLeadStatus = async (id: string, status: string) => {
+  const { error } = await createClient().from("leads").update({ status }).eq("id", id)
+    .is("deleted_at", null).select("id").single();
+  if (error) throw error;
+};
+
+export async function setLeadTrashed(id: string, trashed: boolean) {
+  const { error } = await createClient().from("leads").update({ deleted_at: trashed ? new Date().toISOString() : null })
+    .eq("id", id).select("id").single();
+  if (error) throw error;
+}
+
+/** Irreversible only after separate UI confirmation and only if already in trash without an attachment. */
+export async function deleteLead(id: string) {
+  const { error } = await createClient().from("leads").delete()
+    .eq("id", id).not("deleted_at", "is", null).is("file_url", null).select("id").single();
+  if (error) throw error;
   return true;
 }
