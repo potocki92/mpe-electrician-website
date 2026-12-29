@@ -41,7 +41,7 @@ export const ContactSection = () => {
           <div className="mb-16">
             <ContactDrawer open={drawerOpen} onOpenChange={setDrawerOpen}>
               <UniversalButton fullWidth>
-                Zostaw dane – darmowa wycena w 24h
+                Zapytaj o termin i wycenę
               </UniversalButton>
             </ContactDrawer>
           </div>

@@ -4,7 +4,7 @@ interface NavbarProps {
 }
 
 export const NAVBAR_LINKS: NavbarProps[] = [
-  { label: "O firmie", id: "about" },
-  { label: "Cennik", id: "services" },
+  { label: "Jak pracuję", id: "about" },
+  { label: "Usługi i cennik", id: "services" },
   { label: "Kontakt", id: "contact" },
 ];

@@ -5,6 +5,7 @@ import { PageAnalytics } from "@/components/analytics/PageAnalytics";
 import { ConsentedAnalytics } from "@/components/consent/ConsentedAnalytics";
 import { CookieBanner } from "@/components/consent/CookieBanner";
 import { ConsentProvider } from "@/context/ConsentContext";
+import { CatalogProvider } from "@/context/CatalogContext";
 import { ServiceProvider } from "@/context/ServiceContext";
 import { defaultMetadata, siteConfig } from "@/lib/metadata";
 import "./globals.css";
@@ -55,7 +56,7 @@ export default function RootLayout({
       },
     ],
     description:
-      "Specjalizacja: instalacje elektryczne w domach i mieszkaniach.",
+      "Montaż i modernizacja instalacji elektrycznych, okablowanie, gniazdka, łączniki i oświetlenie w domach i mieszkaniach.",
   };
 
   return (
@@ -69,7 +70,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <ConsentProvider>
-          <ServiceProvider>{children}</ServiceProvider>
+          <CatalogProvider><ServiceProvider>{children}</ServiceProvider></CatalogProvider>
           <PageAnalytics />
           <CookieBanner />
           <ConsentedAnalytics />

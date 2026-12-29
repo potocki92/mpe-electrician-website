@@ -1,35 +1,35 @@
 export const ABOUT_CONTENT = {
   header: {
-    badge: "Profesjonalne Usługi Elektryczne",
-    title: "Standard Wykonania i Bezpieczeństwo Instalacji",
-    highlightedWord: "Standard",
+    badge: "Jak pracuję",
+    title: "Konkretny zakres, staranne wykonanie",
+    highlightedWord: "staranne wykonanie",
     description:
-      "Dostarczam kompleksowe rozwiązania elektroinstalacyjne w Bolesławcu i okolicach, łącząc wieloletnie doświadczenie z nowoczesną technologią. Moje realizacje to gwarancja bezawaryjności i pełnej zgodności z normami PN-EN.",
+      "Nazywam się Mateusz. Zajmuję się montażem instalacji elektrycznych w domach i mieszkaniach. Stawiam na rzetelną pracę, jasne ustalenia i zakres dopasowany do Twoich potrzeb.",
   },
   items: [
     {
       iconPath: "/images/dokumentacja.png",
-      title: "Dokumentacja i Odbiory",
+      title: "Ustalamy zakres",
       description:
-        "Przygotowuję pełną dokumentację powykonawczą oraz protokoły pomiarowe niezbędne do ubezpieczenia nieruchomości i odbiorów budowlanych.",
+        "Przed rozpoczęciem omawiamy, co jest do zrobienia, gdzie mają znaleźć się punkty elektryczne i jakie materiały będą potrzebne.",
     },
     {
       iconPath: "/images/terminowosc.png",
-      title: "Gwarancja Terminowości",
+      title: "Uzgodniony termin",
       description:
-        "Szanuję Twój czas. Każdy etap prac realizowany jest zgodnie z ustalonym harmonogramem, przy zachowaniu najwyższej dyscypliny pracy.",
+        "Ustalam termin i kolejność prac z wyprzedzeniem. Przy większych remontach dopasowuję zakres do pozostałych etapów budowy.",
     },
     {
       iconPath: "/images/wycena.png",
-      title: "Transparentna Wycena",
+      title: "Przejrzysta wycena",
       description:
-        "Otrzymasz szczegółowy kosztorys bez ukrytych opłat. Doradzam w doborze optymalnych materiałów, łącząc jakość z efektywnością kosztową.",
+        "Przed pracą ustalamy koszt robocizny i sposób rozliczenia materiałów. Ewentualne dodatkowe prace omawiam z Tobą osobno.",
     },
     {
       iconPath: "/images/estetyka.png",
-      title: "Czysty Montaż",
+      title: "Staranny montaż",
       description:
-        "Prace prowadzimy w systemie bezpyłowym z użyciem profesjonalnych odciągów przemysłowych. Estetyka instalacji jest dla nas równie ważna, co jej sprawność.",
+        "Dbam o estetyczne osadzenie osprzętu, uporządkowanie przewodów oraz porządek w miejscu wykonywania prac.",
     },
   ],
 };

@@ -1,5 +1,8 @@
 "use client";
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from "react";
+
+import { useCatalog } from "./CatalogContext";
+import { toggleCatalogService } from "@/lib/services/catalog";
 
 interface ServiceContextType {
   selectedServices: string[];
@@ -12,13 +15,19 @@ const ServiceContext = createContext<ServiceContextType | undefined>(undefined);
 export const ServiceProvider = ({ children }: { children: ReactNode }) => {
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
 
-  const toggleService = (id: string) => {
-    setSelectedServices((prev) =>
-      prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id],
-    );
-  };
+  const { services, status } = useCatalog();
+  useEffect(() => {
+    if (status !== "live") return;
+    setSelectedServices((current) => {
+      const available = current.filter((id) => services.some((s) => s.id === id));
+      return available.length === current.length ? current : available;
+    });
+  }, [services, status]);
+  const toggleService = useCallback((id: string) => {
+    setSelectedServices((prev) => toggleCatalogService(services, prev, id));
+  }, [services]);
 
-  const setServices = (ids: string[]) => setSelectedServices(ids);
+  const setServices = useCallback((ids: string[]) => setSelectedServices(ids), []);
 
   return (
     <ServiceContext.Provider

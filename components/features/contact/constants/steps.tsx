@@ -15,10 +15,10 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
   {
     id: 1,
     legend: "Wybierz zakres prac — możesz zaznaczyć pakiet lub kilka usług",
-    title: "W czym możemy pomóc?",
+    title: "W czym mogę pomóc?",
     description:
       "Wybierz zakres prac — możesz zaznaczyć pakiet lub kilka usług",
-    ui: { nextLabel: "⏱ Wstępna wycena w 24h" },
+    ui: { nextLabel: "Dalej – szczegóły prac" },
     fields: [
       {
         id: "client-type",
@@ -29,7 +29,7 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
           { label: "Osoba prywatna", value: "private" },
           { label: "Firma", value: "business" },
         ],
-        hint: "Dopasujemy wycenę do rodzaju zlecenia",
+        hint: "Wycena zależy od zakresu prac",
         schema: z.enum(["private", "business"]),
       } as SelectFieldConfig,
       {
@@ -47,7 +47,7 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
         type: "input",
         label: "Gdzie realizujemy zlecenie?",
         placeholder: "Miejscowość lub kod pocztowy",
-        hint: "Działamy lokalnie — sprawdzimy dostępność",
+        hint: "Sprawdzę dostępność w Twojej okolicy",
         autoComplete: "address-level2",
         schema: z.string().min(2, "Podaj miejscowość lub kod pocztowy"),
         icon: MapPin
@@ -81,7 +81,7 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
         inputType: "text",
         label: "Dodatkowe informacje",
         placeholder:
-          " • Dom czy mieszkanie?\n • Nowa instalacja czy modernizacja?\n • Przybliżona liczba punktów",
+          " • Dom czy mieszkanie?\n • Nowa instalacja, remont czy drobna wymiana?\n • Ile lamp, gniazdek lub innych punktów?",
         maxLength: 2000,
         schema: z.string().optional(),
       } as InputFieldConfig<"text">,
@@ -89,8 +89,8 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
         id: "attachments",
         name: "attachments",
         type: "file",
-        label: "Pokaż nam, co jest do zrobienia (opcjonalnie)",
-        hint: "Zdjęcie rozdzielni lub rzut mieszkania przyspieszy wycenę",
+        label: "Pokaż, co jest do zrobienia (opcjonalnie)",
+        hint: "Zdjęcie miejsca pracy lub rzut mieszkania pomoże w wycenie",
         schema: z.instanceof(File).optional(),
       } as FileFieldConfig,
     ],
@@ -99,7 +99,7 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
     id: 3,
     legend: "Dane kontaktowe i zgody",
     title: "Gdzie wysłać wycenę?",
-    description: "Skontaktujemy się maksymalnie w ciągu 24 godzin",
+    description: "Skontaktuję się, aby ustalić szczegóły i termin",
     ui: { submitLabel: "Zamawiam bezpłatną wycenę" },
     fields: [
       {
@@ -120,7 +120,7 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
         inputType: "tel",
         label: "Telefon",
         placeholder: "Numer telefonu",
-        hint: "Oddzwonimy tylko raz",
+        hint: "Numer do kontaktu w sprawie zlecenia",
         autoComplete: "tel",
         inputMode: "tel",
         schema: z.string().min(9, "Numer telefonu jest za krótki"),
@@ -133,7 +133,7 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
         inputType: "email",
         label: "Email",
         placeholder: "Adres email",
-        hint: "Wyślemy tu wycenę",
+        hint: "Adres do kontaktu w sprawie wyceny",
         autoComplete: "email",
         inputMode: "email",
         schema: z.string().email("Niepoprawny format email"),

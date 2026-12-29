@@ -7,30 +7,20 @@ import { useServices } from "@/hooks/service/useServices";
 import { cn } from "@/lib/utils";
 
 export const ServicesComplexPackages = () => {
-  const { setServices, selectedServices } = useServiceContext();
+  const { toggleService, selectedServices } = useServiceContext();
   const { services, packages } = useServices();
-
-  const handleSelectPackage = (id: string) => {
-    const serviceFromDb = services.find((s) => s.id === id);
-    if (!serviceFromDb) return;
-    if (selectedServices.includes(serviceFromDb.id)) {
-      setServices([]);
-    } else {
-      setServices([serviceFromDb.id]);
-    }
-  };
 
   return (
     <div className="my-12">
       <div className="flex items-center gap-4 mb-12">
         <div className="h-px bg-white/10 grow" />
         <h3 className="text-white/50 uppercase tracking-widest text-[10px] font-black whitespace-nowrap">
-          Instalacje kompleksowe – wycena indywidualna
+          Nowe instalacje i remonty – wycena indywidualna
         </h3>
         <div className="h-px bg-white/10 grow" />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
         {packages.map((pkg) => {
           const serviceFromDb = services.find((s) => s.id === pkg.id);
           const isSelected = serviceFromDb
@@ -39,7 +29,11 @@ export const ServicesComplexPackages = () => {
           return (
             <article
               key={pkg.id}
-              onClick={() => handleSelectPackage(pkg.id)}
+              onClick={() => toggleService(pkg.id)}
+              role="button"
+              tabIndex={0}
+              aria-pressed={isSelected}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleService(pkg.id); } }}
               className={cn(
                 "group relative cursor-pointer p-6 rounded-2xl transition-all duration-500 overflow-hidden",
                 "border backdrop-blur-sm",

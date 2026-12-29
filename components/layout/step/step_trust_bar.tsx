@@ -17,7 +17,7 @@ export const StepTrustBar = ({ className }: { className?: string }) => (
         iconColor="text-emerald-500"
       />
       <div className="hidden sm:block w-1 h-1 rounded-full bg-zinc-800" />
-      <StepTrustItem icon={Clock} label="Odp. w 24h" iconColor="text-yellow-500" />
+      <StepTrustItem icon={Clock} label="Uzgodniony termin" iconColor="text-yellow-500" />
       <div className="hidden sm:block w-1 h-1 rounded-full bg-zinc-800" />
       <StepTrustItem icon={PhoneOff} label="Bez spamu" iconColor="text-blue-500" />
     </div>

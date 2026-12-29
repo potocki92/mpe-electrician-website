@@ -40,8 +40,8 @@ const ContactStepWrapper = ({ step }: { step: RawStepConfig }) => {
 };
 export const CONTACT_CONTENT: SectionHeaderContent = {
   badge: "Kontakt",
-  title: "Zaprojektujmy Twoją oszczędną instalację",
-  highlightedWord: "oszczędną instalację",
+  title: "Opowiedz mi, co jest do zrobienia",
+  highlightedWord: "do zrobienia",
   description:
-    "Odpowiedz na kilka pytań, a przygotuję darmową i niezobowiązującą wycenę w 24h.",
+    "Wybierz zakres prac i zostaw kontakt. Ustalimy szczegóły, możliwy termin i wycenę bez zobowiązań.",
 };
