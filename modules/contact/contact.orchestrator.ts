@@ -33,6 +33,7 @@ export async function contactOrchestrator(payload: unknown, sessionId: string) {
 
   return {
     success: true,
-    contactId: result.lead.id,
+    contactId: result.contactId,
+    duplicate: result.duplicate,
   };
 }

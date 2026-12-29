@@ -38,7 +38,7 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
         type: "service-select",
         label: "Zakres prac",
         placeholder: "Wybierz zakres prac",
-        hint: "Możesz wybrać kilka usług jednocześnie (dotyczy pojedynczych)",
+        hint: "Możesz wybrać kilka pojedynczych prac lub jeden pakiet. Jeśli nie wiesz, opisz zlecenie w kolejnym kroku.",
         schema: z.array(z.string()).default([]),
       } as ServiceSelectFieldConfig,
       {
@@ -79,7 +79,7 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
         name: "message",
         type: "textarea",
         inputType: "text",
-        label: "Dodatkowe informacje",
+        label: "Opis zlecenia",
         placeholder:
           " • Dom czy mieszkanie?\n • Nowa instalacja, remont czy drobna wymiana?\n • Ile lamp, gniazdek lub innych punktów?",
         maxLength: 2000,
@@ -90,7 +90,7 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
         name: "attachments",
         type: "file",
         label: "Pokaż, co jest do zrobienia (opcjonalnie)",
-        hint: "Zdjęcie miejsca pracy lub rzut mieszkania pomoże w wycenie",
+        hint: "Zdjęcie lub PDF (JPG, PNG, WEBP, PDF, maks. 4 MB)",
         schema: z.instanceof(File).optional(),
       } as FileFieldConfig,
     ],
@@ -98,8 +98,8 @@ export const REGISTRATION_STEPS: readonly RawStepConfig[] = [
   {
     id: 3,
     legend: "Dane kontaktowe i zgody",
-    title: "Gdzie wysłać wycenę?",
-    description: "Skontaktuję się, aby ustalić szczegóły i termin",
+    title: "Jak mam się z Tobą skontaktować?",
+    description: "Skontaktuję się, aby ustalić szczegóły i termin. Szkic formularza pozostaje w tej przeglądarce do 7 dni i jest usuwany po wysłaniu.",
     ui: { submitLabel: "Zamawiam bezpłatną wycenę" },
     fields: [
       {

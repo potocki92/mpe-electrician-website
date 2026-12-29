@@ -1,96 +1,97 @@
 "use client";
-
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
-import { useServiceContext } from "@/context/ServiceContext";
+import { CheckCircle2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-
-import { ContactThankYouModal } from "@/components/ContactThankYouModal";
+import { useServiceContext } from "@/context/ServiceContext";
 import { useContactSubmit, useFormDraft } from "@/hooks/contact";
-
+import { UniversalButton } from "@/components/UniversalButton";
 import { CONTACT_STEPS_CONFIG } from "../constants/contact";
-
 import { ContactFormLayout } from "./contact_form_layout";
-import {
-  CONTACT_DEFAULT_VALUES,
-  CONTACT_STEPS,
-  ContactFormSchema,
-} from "./contact_schema";
+import { CONTACT_DEFAULT_VALUES, CONTACT_STEPS, ContactFormSchema } from "./contact_schema";
 import type { ContactFormValues } from "./types";
 
 export const MultiStepContactForm = ({ contactFormClass }: { contactFormClass?: string }) => {
   const [step, setStep] = useState(0);
-  const { onFinalSubmit, isSuccess, resetStatus } = useContactSubmit();
-
+  const [busy, setBusy] = useState(false);
+  const navigating = useRef(false);
+  const { onFinalSubmit, isSuccess, errorMessage, resetStatus } = useContactSubmit();
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(ContactFormSchema),
     mode: "onTouched",
     shouldUnregister: false,
     defaultValues: CONTACT_DEFAULT_VALUES,
   });
-
-  useFormDraft(form);
   const { selectedServices } = useServiceContext();
+  useFormDraft(form);
   useEffect(() => {
-    form.setValue("services", selectedServices, { shouldValidate: true });
+    form.setValue("services", selectedServices, { shouldValidate: false });
   }, [form, selectedServices]);
-
   const totalSteps = CONTACT_STEPS.length;
   const isLastStep = step === totalSteps - 1;
-
+  const root = useRef<HTMLDivElement>(null);
+  const scrollToTop = () => requestAnimationFrame(() => root.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  const focusError = (index: number) => {
+    const fields = CONTACT_STEPS[index].fields as readonly (keyof ContactFormValues)[];
+    const first = fields.find(field => form.getFieldState(field).invalid);
+    if (index !== step) setStep(index);
+    requestAnimationFrame(() => {
+      if (first) {
+        form.setFocus(first);
+        const element = root.current?.querySelector<HTMLElement>('[id="' + first + '"], [data-field-name="' + first + '"]');
+        element?.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    });
+  };
   const nextStep = async () => {
-    const fields = CONTACT_STEPS[step]
-      .fields as readonly (keyof ContactFormValues)[];
-    const isValid = await form.trigger(fields);
-    if (!isValid) {
-      // Przewiń/ustaw focus na pierwsze błędne pole (ważne na mobile,
-      // gdzie błąd może być poza widokiem).
-      const firstError = fields.find((field) => form.formState.errors[field]);
-      if (firstError) form.setFocus(firstError);
-      return;
-    }
-
-    if (!isLastStep) {
-      setStep((prev) => prev + 1);
-      return;
-    }
-
-    const values = { ...form.getValues(), services: selectedServices };
-    const result = await onFinalSubmit(values);
-
-    if (result?.success) {
-      form.reset(CONTACT_DEFAULT_VALUES);
-      setStep(0);
-    }
+    if (navigating.current || isSuccess) return;
+    navigating.current = true;
+    setBusy(true);
+    try {
+      form.setValue("services", selectedServices, { shouldValidate: false });
+      if (step === 1 && !selectedServices.length && !form.getValues("message")?.trim()) {
+        form.setError("message", { message: "Wybierz usługę w pierwszym kroku lub opisz, czego potrzebujesz." });
+        focusError(step);
+        return;
+      }
+      const fields = CONTACT_STEPS[step].fields as readonly (keyof ContactFormValues)[];
+      if (!await form.trigger(fields)) { focusError(step); return; }
+      if (!isLastStep) { setStep(step + 1); scrollToTop(); return; }
+      if (!await form.trigger()) {
+        const firstStep = CONTACT_STEPS.findIndex(item =>
+          item.fields.some(field => form.getFieldState(field).invalid));
+        focusError(Math.max(0, firstStep));
+        return;
+      }
+      const result = await onFinalSubmit(form.getValues());
+      if (result.success) { form.reset(CONTACT_DEFAULT_VALUES); setStep(0); scrollToTop(); }
+    } finally { navigating.current = false; setBusy(false); }
   };
-
   const prevStep = () => {
-    if (step > 0) setStep((prev) => prev - 1);
+    if (!navigating.current && step > 0) { setStep(step - 1); scrollToTop(); }
   };
-
-  const CurrentStepComponent = CONTACT_STEPS_CONFIG[step].component;
-  const handleSubmitWrapper = async (data?: ContactFormValues) => {
-    const values = { ...(data ?? form.getValues()), services: selectedServices };
-    return await onFinalSubmit(values);
-  };
+  const CurrentStep = CONTACT_STEPS_CONFIG[step].component;
   return (
-    <>
-      <ContactFormLayout
-        form={form}
-        stepControls={{
-          step,
-          totalSteps,
-          nextStep,
-          prevStep,
-          isLastStep,
-        }}
-        renderStep={<CurrentStepComponent />}
-        onSubmit={handleSubmitWrapper}
-        portalElement={null}
-        className={contactFormClass}
-      />
-
-      <ContactThankYouModal isOpen={isSuccess} onClose={resetStatus} />
-    </>
+    <div ref={root} className="scroll-mt-24">
+      {isSuccess ? (
+        <div role="status" className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center space-y-4">
+          <CheckCircle2 className="mx-auto h-12 w-12 text-green-500" />
+          <h3 className="text-xl font-bold">Dziękuję za zgłoszenie!</h3>
+          <p className="text-sm text-white/70">Twoje zapytanie zostało zapisane. Skontaktuję się z Tobą, aby ustalić szczegóły i termin.</p>
+          <UniversalButton type="button" fullWidth onClick={resetStatus}>Wyślij kolejne zapytanie</UniversalButton>
+        </div>
+      ) : (
+        <ContactFormLayout
+          form={form}
+          stepControls={{ step, totalSteps, nextStep, prevStep, isLastStep }}
+          renderStep={<CurrentStep />}
+          onSubmit={() => { void nextStep(); }}
+          portalElement={null}
+          className={contactFormClass}
+          isBusy={busy}
+          errorMessage={errorMessage}
+        />
+      )}
+    </div>
   );
 };

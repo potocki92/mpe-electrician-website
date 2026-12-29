@@ -48,7 +48,7 @@ export const getLeadColumns = (
     header: "Usługi",
     render: (lead) => (
       <div className="w-max flex flex-col flex-wrap gap-1.5">
-        {lead.service_type.map((s, i) => (
+        {(lead.service_names ?? lead.service_type).map((s, i) => (
           <span
             key={i}
             className="px-2 py-0.5 rounded-md bg-yellow-500/10 border border-yellow-500/20 text-yellow-500 text-[10px] font-bold uppercase tracking-wider"
@@ -73,7 +73,7 @@ export const getLeadColumns = (
     render: (lead) => (
       <div className="w-max flex flex-col italic">
         <span className="text-yellow-500 text-xs font-bold">
-          {lead.preferred_date || "Nieokreślony"}
+          {lead.preferred_date || (lead.timeline ? { asap: "Jak najszybciej", this_month: "W tym miesiącu", flexible: "Elastycznie", quote_only: "Tylko wycena" }[lead.timeline] : "Nieokreślony")}
         </span>
       </div>
     ),

@@ -25,7 +25,7 @@ export namespace ContactAPI {
   /** Payload wysyłany do `/api/contact`. */
   export type Request = ContactFormValues;
   /** Odpowiedź z nowo utworzonym leadem. */
-  export type Response = { lead: { id: string } };
+  export type Response = { success: true; contactId: string; duplicate?: boolean };
   /** Ścieżka endpointu API. */
   export const endpoint = "/api/contact";
 }

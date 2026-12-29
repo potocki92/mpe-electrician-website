@@ -20,6 +20,7 @@ interface FormProps<T extends FieldValues> {
 const FormRoot = <T extends FieldValues>({
   form,
   children,
+  onSubmit,
   className,
 }: FormProps<T>) => {
   return (
@@ -27,7 +28,9 @@ const FormRoot = <T extends FieldValues>({
       <form
         onSubmit={(e) => {
           e.preventDefault();
+          onSubmit(form.getValues());
         }}
+        noValidate
         className={className}
       >
         {children}

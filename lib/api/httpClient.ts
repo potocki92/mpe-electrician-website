@@ -121,7 +121,7 @@ export const httpClient = async <T>(
         "error" in json &&
         typeof (json as { error?: unknown }).error === "string"
           ? (json as { error: string }).error
-          : res.statusText || "Unknown error";
+          : res.status === 413 ? "Załącznik jest za duży. Wybierz plik do 4 MB." : res.status === 429 ? "Za dużo prób. Odczekaj chwilę i spróbuj ponownie." : "Nie udało się wykonać zapytania. Spróbuj ponownie.";
 
       return { success: false, error: errorMessage };
     }
@@ -133,12 +133,12 @@ export const httpClient = async <T>(
     return { success: true, data: json as T };
   } catch (err: unknown) {
     if (err instanceof DOMException && err.name === "AbortError") {
-      return { success: false, error: "Request timed out" };
+      return { success: false, error: "Nie udało się potwierdzić wysyłki w czasie. Spróbuj ponownie." };
     }
 
     return {
       success: false,
-      error: err instanceof Error ? err.message : "Unknown error",
+      error: "Brak połączenia lub błąd sieci. Spróbuj ponownie.",
     };
   } finally {
     clearTimeout(id);
