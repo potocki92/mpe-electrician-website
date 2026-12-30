@@ -1,39 +1,42 @@
 import { NextRequest, NextResponse } from "next/server";
-import { parsePublicEvent } from "@/lib/analytics/core/public-events";
+
 import { storePublicAnalyticsEvents } from "@/lib/analytics/server/analytics.server";
-import { withApiHandler } from "@/lib/api/api-handler";
+import { reserveAnalyticsBudget } from "@/lib/analytics/server/rate-limit";
+import { AnalyticsRequestError, readAnalyticsEvents } from "@/lib/analytics/server/request";
 
 export const runtime = "nodejs";
-const MAX_EVENTS = 100;
-const MAX_BYTES = 64 * 1024;
-const invalid = (status = 400) => NextResponse.json({ success: false, error: "Invalid analytics payload" }, { status });
 
-export const POST = withApiHandler<null>(async (req: NextRequest) => {
-  // Same-site browser requests only; this is still a public endpoint, not authentication.
+const respond = (status: number, error?: string, retryAfter?: number) => NextResponse.json(
+  error ? { success: false, error } : { success: true },
+  { status, headers: { "Cache-Control": "no-store", ...(retryAfter === undefined ? {} : { "Retry-After": String(retryAfter) }) } },
+);
+
+export async function POST(req: NextRequest) {
+  // Browser same-origin check is supplemental, not authentication.
   const source = req.headers.get("sec-fetch-site");
   const origin = req.headers.get("origin");
-  if (source === "cross-site" || (origin && origin !== req.nextUrl.origin)) return invalid(403);
-  if (!req.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return invalid(415);
-  if (Number(req.headers.get("content-length")) > MAX_BYTES) return invalid(413);
-  let payload: unknown;
-  try {
-    const raw = await req.text();
-    if (new TextEncoder().encode(raw).length > MAX_BYTES) return invalid(413);
-    payload = JSON.parse(raw);
-  } catch { return invalid(); }
-  if (!Array.isArray(payload) || payload.length === 0 || payload.length > MAX_EVENTS) return invalid();
-  const events = payload.map(parsePublicEvent).filter((event): event is NonNullable<typeof event> => event !== null);
-  if (!events.length) return invalid();
+  if (source === "cross-site" || (origin && origin !== req.nextUrl.origin)) return respond(403, "Invalid analytics request");
 
-  const geoValue = (header: string) => {
-    const value = req.headers.get(header);
-    if (!value) return "unknown";
-    try { return decodeURIComponent(value).slice(0, 100); } catch { return value.slice(0, 100); }
-  };
-  await storePublicAnalyticsEvents(events, {
-    country: geoValue("x-vercel-ip-country"),
-    region: geoValue("x-vercel-ip-country-region"),
-    city: geoValue("x-vercel-ip-city"),
-  });
-  return NextResponse.json({ success: true });
-});
+  try {
+    const events = await readAnalyticsEvents(req);
+    const retryAfter = await reserveAnalyticsBudget(req.headers, events.length);
+    if (retryAfter > 0) return respond(429, "Too many analytics events", retryAfter);
+
+    const geoValue = (header: string) => {
+      const value = req.headers.get(header);
+      if (!value) return "unknown";
+      try { return decodeURIComponent(value).slice(0, 100); } catch { return value.slice(0, 100); }
+    };
+    await storePublicAnalyticsEvents(events, {
+      country: geoValue("x-vercel-ip-country"),
+      region: geoValue("x-vercel-ip-country-region"),
+      city: geoValue("x-vercel-ip-city"),
+    });
+    return respond(200);
+  } catch (error) {
+    if (error instanceof AnalyticsRequestError) return respond(error.status, "Invalid analytics request");
+    // Fail closed on DB/limiter errors. Analytics is optional and never affects contact submissions.
+    console.warn("Analytics storage or rate limiter unavailable");
+    return respond(503, "Analytics temporarily unavailable", 30);
+  }
+}
