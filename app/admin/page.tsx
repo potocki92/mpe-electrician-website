@@ -2,6 +2,7 @@
 
 import { RefreshCw, Wrench, Inbox, Mail, CheckCircle2, Trash2, Eye, EyeOff, Layers3 } from "lucide-react";
 import { useState, useCallback, useEffect } from "react";
+import { PushSettings } from "@/components/admin/PushSettings";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { AdminTabs } from "@/components/admin/AdminTabs";
 import { LeadList } from "@/components/admin/leads/LeadList";
@@ -70,6 +71,7 @@ export default function AdminPage() {
           </div>
           <Button variant="outline" className="h-10 rounded-xl" onClick={() => void refreshData()} disabled={loadingData}><RefreshCw className={loadingData ? "size-4 animate-spin" : "size-4"} /> Odśwież</Button>
         </div>
+        <PushSettings compact />
         <AdminTabs tabs={tabs} activeTab={activeTab} setActiveTab={setActiveTab} />
         <div className={"grid gap-3 " + (activeTab === "leads" ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3")}>
           {(activeTab === "leads" ? [

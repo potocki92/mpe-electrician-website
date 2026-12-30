@@ -10,6 +10,7 @@ import {PushSettings} from "./PushSettings";
 type AlertRow={id:string;lead_id:string;kind:"lead"|"reminder";note:string;due_at:string;read_at:string|null;done_at:string|null;leads:{name:string}};
 const tabs=["Bieżące","Plan","Historia","Ustawienia"];
 export function Notifications({refresh}:{refresh:()=>void}){
+  const [loaded,setLoaded]=useState(false);
   const [rows,setRows]=useState<AlertRow[]>([]);
   const [open,setOpen]=useState(false);
   const [tab,setTab]=useState(0);
@@ -27,7 +28,7 @@ export function Notifications({refresh}:{refresh:()=>void}){
       list.push(...data as unknown as AlertRow[]);
       if(data.length<250) break;
     }
-    setRows(list);setNow(Date.now());setError("");
+    setLoaded(true);setRows(list);setNow(Date.now());setError("");
   },[]);
   useEffect(()=>{
     const db=createClient();
@@ -49,6 +50,19 @@ export function Notifications({refresh}:{refresh:()=>void}){
       window.removeEventListener("focus",load);window.removeEventListener("mpe-alerts",load);
     };
   },[load,refresh]);
+  useEffect(()=>{
+    async function syncBadge(){
+      const icons=navigator as Navigator & {setAppBadge?:(count:number)=>Promise<void>;clearAppBadge?:()=>Promise<void>};
+      if(!icons.setAppBadge || !icons.clearAppBadge || !("Notification" in window) || Notification.permission!=="granted") return;
+      const count=rows.filter(r=>!r.done_at&&!r.read_at&&Date.parse(r.due_at)<=Date.now()).length;
+      if(count) await icons.setAppBadge(count);
+      else await icons.clearAppBadge();
+    }
+    const update=()=>{void syncBadge().catch(()=>{});};
+    if(loaded && !error) update();
+    window.addEventListener("mpe-push-enabled",update);
+    return ()=>window.removeEventListener("mpe-push-enabled",update);
+  },[rows,loaded,error,now]);
   const due=(r:AlertRow)=>Date.parse(r.due_at)<=now;
   const unread=rows.filter(r=>!r.done_at&&!r.read_at&&due(r));
   const visible=tab===0?rows.filter(r=>due(r)&&!r.done_at&&(r.kind==="reminder"||!r.read_at)):

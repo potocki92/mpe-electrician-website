@@ -1,14 +1,29 @@
+self.addEventListener("install", event => event.waitUntil(self.skipWaiting()));
+self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
+
+async function badge(count) {
+  if (!Number.isSafeInteger(count) || count < 0 || !self.navigator?.setAppBadge) return;
+  if (count === 0) await self.navigator.clearAppBadge();
+  else await self.navigator.setAppBadge(count);
+}
+
 self.addEventListener("push", event => {
   const data = event.data?.json() || {};
   const reminder = data.kind === "reminder";
-  event.waitUntil(self.registration.showNotification(reminder ? "MPE • Przypomnienie" : "MPE • Nowe zgłoszenie", {
-    body: reminder ? "Masz zaplanowane zadanie. Otwórz szczegóły w panelu." : "Otwórz panel, aby zobaczyć zgłoszenie.",
-    icon: "/mpe-icon/192", tag: data.id, data: {lead:data.lead, id:data.id}
-  }));
+  const test = data.kind === "test";
+  const title = test ? "MPE • Test powiadomień" : reminder ? "MPE • Przypomnienie" : "MPE • Nowe zgłoszenie";
+  const body = test ? "Powiadomienia na tym urządzeniu działają."
+    : reminder ? "Masz zaplanowane zadanie. Otwórz szczegóły w panelu." : "Otwórz panel, aby zobaczyć zgłoszenie.";
+  event.waitUntil(Promise.all([
+    self.registration.showNotification(title, {
+      body, icon: "/mpe-icon/192", tag: data.id, data: {lead:data.lead, id:data.id}
+    }),
+    badge(data.unread).catch(()=>{})
+  ]));
 });
 self.addEventListener("notificationclick", event => {
   event.notification.close();
   const {lead,id} = event.notification.data || {};
   const params = new URLSearchParams({lead,alert:id});
-  event.waitUntil(self.clients.openWindow("/admin?"+params));
+  event.waitUntil(self.clients.openWindow(lead ? "/admin?"+params : "/admin"));
 });

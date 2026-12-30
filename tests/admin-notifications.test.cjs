@@ -3,10 +3,10 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 
-function worker(){
+function worker(navigator){
   const handlers={};
   let shown,url;
-  const self={
+  const self={navigator,
     addEventListener:(name,fn)=>{handlers[name]=fn},
     registration:{showNotification:(title,options)=>{shown={title,options}}},
     clients:{openWindow:path=>{url=path}}
@@ -37,4 +37,18 @@ test("app starts inside admin scope with standalone display",()=>{
   assert.equal(data.start_url,"/admin");
   assert.equal(data.scope,"/admin");
   assert.equal(data.display,"standalone");
+});
+
+test("home screen badge matches unread count and clears at zero",()=>{
+  const counts=[];
+  const sw=worker({setAppBadge:n=>counts.push(n),clearAppBadge:()=>counts.push(0)});
+  sw.push({kind:"lead",unread:2});
+  sw.push({kind:"reminder",unread:3});
+  sw.push({kind:"test",unread:0});
+  assert.deepEqual(counts,[2,3,0]);
+  assert.equal(sw.click(),"/admin");
+});
+test("unsupported badge does not prevent notification",()=>{
+  const sw=worker({});
+  assert.match(sw.push({kind:"test",unread:1}).title,/Test/);
 });
