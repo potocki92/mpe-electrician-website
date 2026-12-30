@@ -1,18 +1,8 @@
 "use client";
 
-/**
- * Buduje link WhatsApp z domyślną treścią wiadomości dla CTA kontaktowego.
- */
+import { getDefaultWhatsAppLink, normalizeWhatsAppNumber } from "@/lib/whatsapp/whatsapp";
+
 export const useWhatsAppLink = () => {
-  const number = process.env.NEXT_PUBLIC_CONTACT_TELEPHONE_NUMBER;
-  const message = "Dzień dobry! Chciałbym zapytać o usługi elektryczne MPE.";
-
-  /**
-   * Zwraca gotowy URL do otwarcia rozmowy WhatsApp.
-   */
-  const getLink = (): string => {
-    return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
-  };
-
-  return { getLink };
+  const number = normalizeWhatsAppNumber(process.env.NEXT_PUBLIC_CONTACT_TELEPHONE_NUMBER);
+  return { href: number ? getDefaultWhatsAppLink() : null };
 };

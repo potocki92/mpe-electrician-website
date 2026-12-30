@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { createLeadSearch } from "@/lib/contact/lead-search";
 import { Search, Phone, Mail, CalendarDays, MapPin, Paperclip, ChevronRight, MessageSquare, Trash2, RotateCcw, Inbox, Archive, CheckCircle2, Hourglass, XCircle, UserRound, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,8 +59,9 @@ export function LeadList({ leads, onStatusChange, onMutation }: LeadListProps) {
   const blocked = pending || replyBusy;
   const counts = useMemo(() => Object.fromEntries(filters.map(f => [f.value, leads.filter(l => matchesFilter(l, f.value)).length])), [leads]);
   const visible = useMemo(() => {
-    const search = query.trim().toLocaleLowerCase("pl");
-    return leads.filter(l => matchesFilter(l, filter) && (!search || [l.name, l.email, l.phone, l.location, l.message, ...servicesOf(l)].some(v => (v ?? "").toLocaleLowerCase("pl").includes(search))))
+    const matchesSearch = createLeadSearch(query);
+    return leads.filter(l => matchesFilter(l, filter) &&
+      matchesSearch(l.phone, [l.name, l.email, l.location, l.message, ...servicesOf(l)]))
       .sort((a, b) => sort === "oldest" ? a.created_at.localeCompare(b.created_at) : sort === "name" ? a.name.localeCompare(b.name, "pl") : b.created_at.localeCompare(a.created_at));
   }, [leads, query, filter, sort]);
   const openLead = (id: string) => {

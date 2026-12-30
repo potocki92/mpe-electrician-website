@@ -28,7 +28,7 @@ export const WhatsAppButton = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [isHiddenBySection, setIsHiddenBySection] = useState(false);
   const isMobile = useIsMobile();
-  const { getLink } = useWhatsAppLink();
+  const { href } = useWhatsAppLink();
 
   useEffect(() => {
     const timer = setTimeout(() => setIsVisible(true), 2000);
@@ -47,14 +47,14 @@ export const WhatsAppButton = () => {
     };
   }, []);
 
-  if (isMobile === false) return null;
+  if (!isMobile || !href) return null;
 
   const shouldShow = isVisible && !isHiddenBySection;
 
   return (
     <AnimatePresence>
       {shouldShow && (
-        <motion.button
+        <motion.a
           initial={{ opacity: 0, scale: 0.4, y: 40, rotate: -8 }}
           animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
           exit={{
@@ -66,7 +66,9 @@ export const WhatsAppButton = () => {
           }}
           transition={{ type: "spring", stiffness: 400, damping: 25, mass: 1 }}
           whileTap={{ scale: 0.92, rotate: -2 }}
-          onClick={() => window.open(getLink(), "_blank")}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
           className={cn(
             "fixed bottom-6 right-6 z-50 flex items-center gap-3",
             "bg-[#25D366] text-white px-5 py-3.5 rounded-full shadow-2xl",
@@ -81,7 +83,7 @@ export const WhatsAppButton = () => {
             <WhatsAppIcon />
           </motion.div>
           <WhatsAppLabel />
-        </motion.button>
+        </motion.a>
       )}
     </AnimatePresence>
   );
