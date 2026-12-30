@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Polityka prywatności",
   description:
     "Informacje o przetwarzaniu danych osobowych i zasadach kontaktu w MPE Instalacje Elektryczne.",
+  openGraph:{title:"Polityka prywatności | MPE",url:"/polityka-prywatnosci",locale:"pl_PL",type:"website"},
   alternates: { canonical: "/polityka-prywatnosci" },
 };
 

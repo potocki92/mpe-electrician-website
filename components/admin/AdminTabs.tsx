@@ -1,11 +1,11 @@
 "use client";
 import { Badge } from "@/components/ui/badge";
 import { AdminTabsProps } from "@/types/types";
-import { CalendarDays, ChartNoAxesColumn } from "lucide-react";
+import { Images, CalendarDays, ChartNoAxesColumn } from "lucide-react";
 import Link from "next/link";
 
 export const AdminTabs = <T extends string>({ tabs, activeTab, setActiveTab }: AdminTabsProps<T>) => {
-  return <nav aria-label="Sekcje panelu" className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-xl border border-border bg-card p-1.5 sm:gap-2">
+  return <nav aria-label="Sekcje panelu" className="grid grid-cols-2 sm:grid-cols-5 gap-1 rounded-xl border border-border bg-card p-1.5 sm:gap-2">
     {tabs.map(tab => {
       const Icon = tab.icon;
       const active = activeTab === tab.id;
@@ -14,6 +14,7 @@ export const AdminTabs = <T extends string>({ tabs, activeTab, setActiveTab }: A
       </button>;
     })}
     <Link href="/admin/kalendarz" className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:flex-row sm:gap-2 sm:text-sm"><CalendarDays className="size-4"/> Kalendarz</Link>
-    <Link href="/admin/analytics" className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary sm:flex-row sm:gap-2 sm:text-sm"><ChartNoAxesColumn className="size-4" /> Analityka</Link>
+    <Link href="/admin/realizacje" className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:flex-row sm:gap-2 sm:text-sm"><Images className="size-4"/> Realizacje</Link>
+    <Link href="/admin/analytics" className="col-span-2 sm:col-span-1 flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary sm:flex-row sm:gap-2 sm:text-sm"><ChartNoAxesColumn className="size-4" /> Analityka</Link>
   </nav>;
 };

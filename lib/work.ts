@@ -1,6 +1,6 @@
 export type Job={id:string;lead_id:string;title:string;address:string;starts:string;ends:string;state:"planned"|"done"|"cancelled"};
 export type Item={name:string;unit:string;qty:number;price:number};
-export type Quote={id:string;lead_id:string;created_at:string;customer:string;location:string;items:Item[];note:string;number:number};
+export type Quote={accepted_at?:string|null;item_costs?:(number|null)[]|null;id:string;lead_id:string;created_at:string;customer:string;location:string;items:Item[];note:string;number:number};
 export function decimal(s:string){
   const v=s.trim().replace(",",".");
   return /^\d{1,7}(\.\d{1,2})?$/.test(v)?Math.round(Number(v)*100):NaN;
