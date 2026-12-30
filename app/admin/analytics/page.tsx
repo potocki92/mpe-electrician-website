@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { AdminHeader } from "@/components/admin/AdminHeader";
+import {Business} from "@/components/admin/analytics/Business";
 import { AnalyticsDashboard } from "@/components/admin/analytics/AnalyticsDashboard";
 import { LoginForm } from "@/components/admin/LoginForm";
 import { Button } from "@/components/ui/button";
@@ -102,6 +103,7 @@ export default function AdminAnalyticsPage() {
           </p>
         )}
 
+        <Business key={rangeDays+"-"+reloadKey} days={rangeDays}/>
         {summary ? (
           <AnalyticsDashboard summary={summary} />
         ) : (
@@ -115,4 +117,3 @@ export default function AdminAnalyticsPage() {
     </div>
   );
 }
-

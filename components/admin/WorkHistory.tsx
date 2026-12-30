@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import {QuoteDecision} from "./QuoteDecision";
 import {Button} from "@/components/ui/button";
 import {createClient} from "@/lib/supabase/client";
 import {type Quote, type Job, money, total, related,period,datePL} from "@/lib/work";
@@ -66,6 +67,7 @@ export function WorkHistory({lead,leads,jobs,visit,estimate,select,busy,lock,dir
       <h3 className="font-semibold">{e.title}</h3>
       <p className="max-h-48 overflow-auto whitespace-pre-wrap break-words text-muted-foreground">{e.body}</p>
       {e.quote&&<div className="flex flex-wrap gap-2"><PdfButton quote={e.quote}/><Button disabled={!!note} variant="outline" onClick={()=>estimate(e.quote)}>Nowa wersja</Button></div>}
+      {e.quote&&<QuoteDecision q={e.quote} current={entries.find(x=>x.quote?.accepted_at)?.quote?.number} changed={()=>reload(v=>v+1)} lock={lock}/>}
     </article>)}
   </fieldset>;
 }

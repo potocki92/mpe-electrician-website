@@ -1,54 +1,18 @@
-"use client";
+import { getImageProps } from "next/image";
+import type { HeroImageProps } from "./types";
 
-import Image from "next/image";
+const pixels={sm:640,md:768,lg:1024,xl:1280,"2xl":1536};
 
-import { useBreakpoint } from "@/hooks/useBreakpoint";
-
-import { HeroImageProps } from "./types";
-
-/**
- * Responsive hero image component that switches between
- * mobile and desktop image sources based on Tailwind breakpoints.
- *
- * Uses `useBreakpoint` internally to stay consistent
- * with global Tailwind configuration.
- *
- * ⚠️ Note:
- * This component is client-side because it relies on `matchMedia`.
- * For maximum performance and zero hydration shift,
- * consider using a single optimized image with the `sizes` attribute instead.
- *
- * @component
- *
- * @example
- * <HeroImage
- *   desktopSrc="/images/hero-desktop.webp"
- *   mobileSrc="/images/hero-mobile.webp"
- *   alt="Professional electrician in Jelenia Góra"
- *   priority
- * />
- */
-export const HeroImage = ({
-  desktopSrc,
-  mobileSrc,
-  alt,
-  priority = false,
-  opacityClassName = "opacity-60 md:opacity-70",
-  breakpoint = "md",
-}: HeroImageProps) => {
-
-  const breakpointMatches = useBreakpoint(breakpoint, "up");
-
-  // Wybieramy obraz dopiero po hydratacji
-  const src = breakpointMatches ? desktopSrc : mobileSrc;
-  return (
-    <Image
-      src={src}
-      alt={alt}
-      fill
-      sizes="100vw"
-      className={`object-cover ${opacityClassName}`}
-      priority={priority}
-    />
-  );
+export const HeroImage = ({desktopSrc,mobileSrc,alt,priority=false,opacityClassName="opacity-60 md:opacity-70",breakpoint="md"}:HeroImageProps) => {
+  const common={
+    alt,fill:true,sizes:"100vw",className:"object-cover "+opacityClassName,
+    loading:priority?"eager" as const:"lazy" as const,
+    fetchPriority:priority?"high" as const:"auto" as const
+  };
+  const {props:desktop}=getImageProps({...common,src:desktopSrc});
+  const {props:mobile}=getImageProps({...common,src:mobileSrc});
+  return <picture>
+    <source media={"(min-width: "+pixels[breakpoint]+"px)"} sizes="100vw" srcSet={desktop.srcSet}/>
+    <img {...mobile} alt={alt}/>
+  </picture>;
 };
