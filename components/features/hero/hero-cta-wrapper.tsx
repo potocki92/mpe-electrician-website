@@ -14,7 +14,7 @@ import { HeroCTAWrapperProps } from "./types";
  */
 export const HeroCTAWrapper = ({ className = "" }: HeroCTAWrapperProps) => {
   return (
-    <div id="hero-quote" className={cn("w-full", className)}>
+    <div className={cn("w-full", className)}>
       <HeroCta
         label={HERO_CONTENT.ctaText}
         subLabel={HERO_CONTENT.ctaSubText}
