@@ -1,5 +1,5 @@
 /** Reference aggregation and shared response contract. Production uses get_admin_analytics_summary in Postgres; retain this pure implementation for parity tests. */
-export interface AnalyticsRow { id: string; event_type: string; page: string | null; device: string | null; country: string | null; city: string | null; region: string | null; session_id: string | null; created_at: string; }
+export interface AnalyticsRow { flow_id?: string | null; id: string; event_type: string; page: string | null; device: string | null; country: string | null; city: string | null; region: string | null; session_id: string | null; created_at: string; }
 export interface LeadRow { id: string; created_at: string; status: string | null; deleted_at: string | null; service_type: string[] | null; location: string | null; client_type: string | null; }
 export interface CountDatum { label: string; value: number; }
 interface Totals { pageViews: number; sessions: number; leads: number; totalEvents: number; }
@@ -16,6 +16,7 @@ export interface AnalyticsSummary {
   locations: CountDatum[];
   clientTypes: CountDatum[];
   statusSplit: CountDatum[];
+  contact: {phone:number;whatsapp:number;started:number;active:number;completed:number;scope:number;details:number;contact:number};
   actions: CountDatum[];
   totalTrashed: number;
   truncated: boolean;
@@ -102,7 +103,27 @@ export function buildAnalyticsSummary(
     statusCounts.set(label, (statusCounts.get(label) ?? 0) + 1);
   }
   const count = (event: string) => events.filter(row => row.event_type === event).length;
+  const contact={phone:count("phone_click"),whatsapp:count("whatsapp_click"),started:0,active:0,completed:0,scope:0,details:0,contact:0};
+  const flows=new Map<string,{started:boolean;last:number;completed:boolean;stage:number}>();
+  for(const row of events){
+    const stage=["form_started","form_details","form_contact","form_completed"].indexOf(row.event_type);
+    if(!row.flow_id || stage<0) continue;
+    const flow=flows.get(row.flow_id)??{started:false,last:0,completed:false,stage:0};
+    flow.started ||= stage===0;
+    flow.completed ||= stage===3;
+    flow.stage=Math.max(flow.stage,stage);
+    flow.last=Math.max(flow.last,Date.parse(row.created_at));
+    flows.set(row.flow_id,flow);
+  }
+  for(const flow of flows.values()){
+    if(!flow.started) continue;
+    contact.started++;
+    if(flow.completed) contact.completed++;
+    else if(range.end-flow.last<1800000) contact.active++;
+    else contact[(["scope","details","contact"] as const)[flow.stage]]++;
+  }
   return {
+    contact,
     metrics: totals(events, leads), previous: totals(previousEvents, previousLeads),
     period: { start: range.startDay, end: range.today, previousStart: range.prevStartDay, previousEnd: range.prevLastDay, refreshedAt: new Date(range.end).toISOString() },
     series: [...daily].map(([date, d]) => ({ date, label: date.slice(8, 10) + "." + date.slice(5, 7), views: d.views, leads: d.leads, sessions: d.sessions.size })),

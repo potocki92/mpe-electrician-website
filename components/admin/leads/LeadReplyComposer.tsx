@@ -1,6 +1,6 @@
 "use client";
 
-import { useState,useEffect,useCallback } from "react";
+import { useState,useEffect,useCallback,useRef } from "react";
 import { Mail, Send, Save, Copy, Check, Trash2, Plus, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +25,11 @@ export function LeadReplyComposer({lead,onMutation,onDirtyChange,onBusyChange}:{
   const [baseline,setBaseline]=useState({subject:subjectDefault,body:""});
   const dirty=subject!==baseline.subject||body!==baseline.body;
   const [configured,setConfigured]=useState(false);
-  const [busy,setBusy]=useState(false);
+  const [manual,setBusy]=useState(false);
+  const [saving,setSaving]=useState(false);
+  const writing=useRef(false);
+  const [savedAt,setSavedAt]=useState("");
+  const busy=manual||saving;
   const [loading,setLoading]=useState(true);
   const [feedback,setFeedback]=useState("");
   const [error,setError]=useState("");
@@ -41,9 +45,31 @@ export function LeadReplyComposer({lead,onMutation,onDirtyChange,onBusyChange}:{
   useEffect(()=>{onDirtyChange?.(dirty);},[dirty,onDirtyChange]);
   useEffect(()=>{onBusyChange?.(busy);},[busy,onBusyChange]);
   const canWrite=Boolean(subject.trim() && body.trim() && !/[\r\n]/.test(subject));
+  useEffect(()=>{
+    if(!dirty || !canWrite || manual || loading) return;
+    const persist=async()=>{
+      if(writing.current) return;
+      writing.current=true;
+      setSaving(true);setError("");setFeedback("");
+      try {
+        const draft=await saveLeadDraft(lead.id,subject,body,draftId);
+        setDraftId(draft.id);
+        // Keep typing uninterrupted. Never replace edits made during the request.
+        setBaseline({subject,body});
+        setHistory(rows=>[draft,...rows.filter(row=>row.id!==draft.id)]);
+        setSavedAt(new Date().toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"}));
+      } catch {
+        setError("Nie udało się zapisać szkicu. Twoja treść jest nadal w edytorze. Kliknij „Zapisz szkic”.");
+      } finally {writing.current=false;setSaving(false);}
+    };
+    const timer=window.setTimeout(persist,1200);
+    const hide=()=>{if(document.hidden) void persist();};
+    document.addEventListener("visibilitychange",hide);
+    return ()=>{window.clearTimeout(timer);document.removeEventListener("visibilitychange",hide);};
+  },[dirty,canWrite,manual,loading,lead.id,subject,body,draftId,baseline]);
   const run=async(action:()=>Promise<void>)=>{
-    if(busy)return;
-    setBusy(true);setError("");setFeedback("");
+    if(busy||writing.current)return;
+    setSavedAt("");setBusy(true);setError("");setFeedback("");
     try{await action();}catch(err){setError(err instanceof Error?err.message:"Nie udało się zapisać zmiany.");}
     finally{setBusy(false);}
   };
@@ -52,7 +78,7 @@ export function LeadReplyComposer({lead,onMutation,onDirtyChange,onBusyChange}:{
     const draft=await saveLeadDraft(lead.id,subject,body,draftId);
     setDraftId(draft.id);setSubject(draft.subject);setBody(draft.body);setBaseline({subject:draft.subject,body:draft.body});await refresh();return draft;
   };
-  const reset=()=>{setDraftId(undefined);setSubject(subjectDefault);setBody("");setBaseline({subject:subjectDefault,body:""});};
+  const reset=()=>{setSavedAt("");setDraftId(undefined);setSubject(subjectDefault);setBody("");setBaseline({subject:subjectDefault,body:""});};
   const openMail=()=>run(async()=>{
     if(!validEmail(lead.email))throw new Error("Nieprawidłowy adres e-mail klienta.");
     const draft=await save();
@@ -85,14 +111,16 @@ export function LeadReplyComposer({lead,onMutation,onDirtyChange,onBusyChange}:{
     </div>
     {!configured && <div className="flex gap-2 text-xs text-amber-400 bg-amber-400/5 border border-amber-400/20 rounded-lg p-3"><AlertCircle className="h-4 w-4 shrink-0"/>Poczta bezpośrednia wymaga zweryfikowanego nadawcy. Na razie możesz przygotować odpowiedź i wysłać ją z własnego Gmaila lub programu pocztowego.</div>}
     <div className="flex flex-wrap gap-2">{templates.map(t=><Button key={t.label} type="button" size="sm" variant="outline" disabled={busy} onClick={()=>{if(!body.trim()||window.confirm("Zastąpić treść wybranym szablonem?"))setBody(t.body);}}>{t.label}</Button>)}</div>
-    <div className="space-y-2"><label className="text-sm font-medium" htmlFor={"subject-"+lead.id}>Temat</label><Input id={"subject-"+lead.id} maxLength={200} disabled={busy} value={subject} onChange={e=>setSubject(e.target.value)}/></div>
-    <div className="space-y-2"><label className="text-sm font-medium" htmlFor={"message-"+lead.id}>Wiadomość</label><textarea id={"message-"+lead.id} maxLength={10000} rows={7} disabled={busy} value={body} onChange={e=>setBody(e.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm leading-6 resize-y" placeholder="Napisz odpowiedź…"/></div>
+    <div className="space-y-2"><label className="text-sm font-medium" htmlFor={"subject-"+lead.id}>Temat</label><Input id={"subject-"+lead.id} maxLength={200} disabled={manual} value={subject} onChange={e=>setSubject(e.target.value)}/></div>
+    <div className="space-y-2"><label className="text-sm font-medium" htmlFor={"message-"+lead.id}>Wiadomość</label><textarea id={"message-"+lead.id} maxLength={10000} rows={7} disabled={manual} value={body} onChange={e=>setBody(e.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm leading-6 resize-y" placeholder="Napisz odpowiedź…"/></div>
     <div className="flex flex-wrap gap-2">
       <Button size="lg" variant="outline" disabled={busy||!canWrite} onClick={()=>void run(async()=>{await save();setFeedback("Zapisano szkic.");})}><Save className="h-4 w-4 mr-1"/>Zapisz szkic</Button>
       <Button size="lg" variant={configured?"outline":"default"} disabled={busy||!canWrite||!validEmail(lead.email)} onClick={openMail}><Mail className="h-4 w-4 mr-1"/>Otwórz pocztę</Button>
       {configured && <Button size="lg" disabled={busy||!canWrite||!validEmail(lead.email)} onClick={directSend}><Send className="h-4 w-4 mr-1"/>Wyślij e-mail</Button>}
       <Button size="sm" variant="ghost" disabled={!canWrite||busy} onClick={()=>void run(async()=>{await navigator.clipboard.writeText(subject+"\n\n"+body);setFeedback("Skopiowano temat i treść.");})}><Copy className="h-4 w-4 mr-1"/>Kopiuj</Button>
     </div>
+    {!busy&&!error&&dirty&&canWrite&&<p className="text-xs text-muted-foreground">Szkic zapisze się po krótkiej przerwie w pisaniu.</p>}
+    {!busy&&!dirty&&savedAt&&<p role="status" className="text-xs text-emerald-400">Szkic zapisany automatycznie • {savedAt}</p>}
     {busy&&<p role="status" className="text-xs text-muted-foreground">Zapisywanie…</p>}
     {error&&<p role="alert" className="text-sm text-red-400">{error}</p>}
     {feedback&&<p role="status" className="text-sm text-emerald-400">{feedback}</p>}
@@ -102,7 +130,7 @@ export function LeadReplyComposer({lead,onMutation,onDirtyChange,onBusyChange}:{
         <div className="flex flex-wrap justify-between gap-2"><p className="font-medium text-sm break-words">{item.subject}</p><span className={"rounded px-2 py-1 text-[10px] "+(item.state.startsWith("sent")?"bg-emerald-500/10 text-emerald-400":"bg-muted text-muted-foreground")}>{statusNames[item.state]}</span></div>
         <p className="text-xs text-muted-foreground">{time(item.sent_at||item.created_at)}</p><p className="text-sm whitespace-pre-wrap break-words max-h-48 overflow-auto">{item.body}</p>
         <div className="flex flex-wrap gap-2">
-          {item.state==="draft"&&<><Button variant="outline" size="sm" disabled={busy} onClick={()=>{if(dirty&&!window.confirm("Porzucić niezapisane zmiany w szkicu?"))return;setDraftId(item.id);setSubject(item.subject);setBody(item.body);setBaseline({subject:item.subject,body:item.body});}} >Edytuj</Button>
+          {item.state==="draft"&&<><Button variant="outline" size="sm" disabled={busy} onClick={()=>{if(dirty&&!window.confirm("Porzucić niezapisane zmiany w szkicu?"))return;setSavedAt("");setDraftId(item.id);setSubject(item.subject);setBody(item.body);setBaseline({subject:item.subject,body:item.body});}} >Edytuj</Button>
           <Button variant="ghost" size="sm" disabled={busy} className="text-red-400" onClick={()=>{if(window.confirm("Usunąć ten szkic?"))void run(async()=>{await removeLeadDraft(lead.id,item.id);if(draftId===item.id)reset();await refresh();});}}><Trash2 className="h-4 w-4 mr-1"/>Usuń szkic</Button></>}
           {(item.state==="draft"||item.state==="unknown")&&<Button variant="outline" size="sm" disabled={busy} onClick={()=>manualSent(item)}><Check className="h-4 w-4 mr-1"/>Potwierdź wysłanie</Button>}
         </div>

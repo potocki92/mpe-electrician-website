@@ -10,6 +10,7 @@ export async function apiAnalyticsSender(events: TrackEventWithGeo[]): Promise<v
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(events),
+    keepalive: true,
     credentials: "same-origin",
     signal: AbortSignal.timeout(15_000),
   });

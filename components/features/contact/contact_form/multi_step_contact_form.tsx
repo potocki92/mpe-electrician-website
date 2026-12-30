@@ -1,4 +1,5 @@
 "use client";
+import { contactProgress } from "@/lib/analytics/client/contact-flow";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -50,6 +51,7 @@ export const MultiStepContactForm = ({ contactFormClass, renderSuccess }: Contac
   };
   const nextStep = async () => {
     if (navigating.current || isSuccess) return;
+    contactProgress(step);
     navigating.current = true;
     setBusy(true);
     try {
@@ -61,7 +63,7 @@ export const MultiStepContactForm = ({ contactFormClass, renderSuccess }: Contac
       }
       const fields = CONTACT_STEPS[step].fields as readonly (keyof ContactFormValues)[];
       if (!await form.trigger(fields)) { focusError(step); return; }
-      if (!isLastStep) { setStep(step + 1); scrollToTop(); return; }
+      if (!isLastStep) { contactProgress(step + 1); setStep(step + 1); scrollToTop(); return; }
       if (!await form.trigger()) {
         const firstStep = CONTACT_STEPS.findIndex(item =>
           item.fields.some(field => form.getFieldState(field).invalid));
@@ -69,7 +71,7 @@ export const MultiStepContactForm = ({ contactFormClass, renderSuccess }: Contac
         return;
       }
       const result = await onFinalSubmit(form.getValues());
-      if (result.success) { form.reset(CONTACT_DEFAULT_VALUES); setStep(0); if (!renderSuccess) scrollToTop(); }
+      if (result.success) { contactProgress("done"); form.reset(CONTACT_DEFAULT_VALUES); setStep(0); if (!renderSuccess) scrollToTop(); }
     } finally { navigating.current = false; setBusy(false); }
   };
   const prevStep = () => {
@@ -77,7 +79,11 @@ export const MultiStepContactForm = ({ contactFormClass, renderSuccess }: Contac
   };
   const CurrentStep = CONTACT_STEPS_CONFIG[step].component;
   return (
-    <div ref={root} className="scroll-mt-24">
+    <div ref={root} className="scroll-mt-24"
+      onInputCapture={()=>{if(!isSuccess) contactProgress(step);}}
+      onClickCapture={e=>{
+        if(!isSuccess && e.target instanceof Element && e.target.closest('button,[role="radio"],[role="checkbox"],[role="option"],input[type="radio"],input[type="checkbox"]')) contactProgress(step);
+      }}>
       {isSuccess ? renderSuccess ? renderSuccess(resetStatus) : (
         <div role="status" className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center space-y-4">
           <CheckCircle2 className="mx-auto h-12 w-12 text-green-500" />

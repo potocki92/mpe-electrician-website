@@ -1,5 +1,6 @@
 /** Typy zdarzeń wspieranych po stronie klienta. */
 export type AnalyticsEvent =
+  | "phone_click" | "whatsapp_click" | "form_started" | "form_details" | "form_contact" | "form_completed"
   | "page_view"
   | "cta_click"
   | "drawer_open"
@@ -55,6 +56,8 @@ export interface ServerEventPayload extends BasePayload {
 
 /** Union wszystkich payloadów przyjmowanych przez pipeline trackingowy. */
 export type TrackEventPayload =
+  | (BasePayload & {event:"phone_click" | "whatsapp_click"})
+  | (BasePayload & {event:"form_started" | "form_details" | "form_contact" | "form_completed"; flowId:string})
   | PageViewPayload
   | CtaClickPayload
   | DrawerOpenPayload
