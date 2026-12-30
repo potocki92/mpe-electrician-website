@@ -1,9 +1,18 @@
+export function normalizeWhatsAppNumber(value?: string): string {
+  if (!value || !/^[+\d\s().-]+$/.test(value)) return "";
+  const digits = value.replace(/\D/g, "").replace(/^00/, "");
+  const international = digits.length === 9 && !/^\s*(?:\+|00)/.test(value)
+    ? "48" + digits
+    : digits;
+  return /^[1-9]\d{7,14}$/.test(international) ? international : "";
+}
+
 /**
  * Generates a WhatsApp link for a phone number and message.
  */
 export const getWhatsAppLink = (phoneNumber: string, message: string): string => {
-  if (!phoneNumber) throw new Error("WhatsApp phone number is required");
-  const sanitizedNumber = phoneNumber.replace(/\D/g, "");
+  const sanitizedNumber = normalizeWhatsAppNumber(phoneNumber);
+  if (!sanitizedNumber) throw new Error("Invalid WhatsApp phone number");
   return `https://wa.me/${sanitizedNumber}?text=${encodeURIComponent(message)}`;
 };
 

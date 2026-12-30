@@ -27,12 +27,18 @@ export const NavbarLayout = () => {
   const isScrolled = useScrollPosition(10);
 
   useEffect(() => {
-    document.body.style.overflow = isMobileMenuOpen ? "hidden" : "";
+    if (!isMobileMenuOpen) return;
+    if (!isMobile) {
+      closeMobileMenu();
+      return;
+    }
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
     };
-  }, [isMobileMenuOpen]);
+  }, [isMobileMenuOpen, isMobile, closeMobileMenu]);
 
   useEffect(() => {
     if (!isMobileMenuOpen) return;
