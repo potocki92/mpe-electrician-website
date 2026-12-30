@@ -9,21 +9,7 @@ import { cn } from "@/lib/utils";
 
 import { WhatsAppIcon, WhatsAppLabel } from "./ui";
 
-/**
- * Komponent `WhatsAppButton`.
- *
- * Pływający przycisk kontaktu WhatsApp przeznaczony dla użytkowników mobilnych.
- * Komponent kontroluje własną widoczność na podstawie timera startowego oraz
- * obserwacji sekcji kontaktowej (`#contact`).
- *
- * Funkcje:
- * - wyświetlanie z animowanym wejściem i wyjściem,
- * - warunkowe renderowanie tylko na urządzeniach mobilnych,
- * - automatyczne ukrywanie podczas widoczności sekcji kontaktu,
- * - otwieranie spersonalizowanego linku WhatsApp w nowej karcie.
- *
- * @returns Element JSX reprezentujący mobilny przycisk WhatsApp.
- */
+
 export const WhatsAppButton = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [isHiddenBySection, setIsHiddenBySection] = useState(false);
@@ -33,27 +19,32 @@ export const WhatsAppButton = () => {
   useEffect(() => {
     const timer = setTimeout(() => setIsVisible(true), 2000);
 
-    const observer = new IntersectionObserver(
-      ([entry]) => setIsHiddenBySection(entry.isIntersecting),
-      { threshold: 0.1, rootMargin: "0px 0px -100px 0px" },
-    );
+    // Obie sekcje mogą być widoczne jednocześnie na wysokim ekranie.
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      setIsHiddenBySection(visible.size > 0);
+    });
 
-    const contactSection = document.getElementById("contact");
-    if (contactSection) observer.observe(contactSection);
+    document.querySelectorAll("#contact, #hero-quote").forEach((section) => {
+      observer.observe(section);
+    });
 
     return () => {
       clearTimeout(timer);
-      if (contactSection) observer.unobserve(contactSection);
+      observer.disconnect();
     };
   }, []);
 
-  if (isMobile === false) return null;
+  if (!isMobile || isHiddenBySection) return null;
 
-  const shouldShow = isVisible && !isHiddenBySection;
 
   return (
     <AnimatePresence>
-      {shouldShow && (
+      {isVisible && (
         <motion.button
           initial={{ opacity: 0, scale: 0.4, y: 40, rotate: -8 }}
           animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
@@ -68,7 +59,7 @@ export const WhatsAppButton = () => {
           whileTap={{ scale: 0.92, rotate: -2 }}
           onClick={() => window.open(getLink(), "_blank")}
           className={cn(
-            "fixed bottom-6 right-6 z-50 flex items-center gap-3",
+            "fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-6 z-30 flex items-center gap-3",
             "bg-[#25D366] text-white px-5 py-3.5 rounded-full shadow-2xl",
             "cursor-pointer active:brightness-90",
           )}
