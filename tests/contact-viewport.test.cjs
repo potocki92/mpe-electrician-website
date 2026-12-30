@@ -7,7 +7,7 @@ const vm = require('node:vm');
 function fixture() {
   const viewport = Object.assign(new EventTarget(), { height: 844, offsetTop: 0 });
   const window = Object.assign(new EventTarget(), { visualViewport: viewport, innerHeight: 844, setTimeout: () => 1 });
-  const panel = { style: {}, toggleAttribute(_, active) { this.compact = active; } };
+  const panel = { style: { setProperty(key,value) { this[key]=value; } }, toggleAttribute(_, active) { this.compact = active; } };
   const top = () => parseFloat(panel.style.top) + (panel.compact ? 68 : 116);
   const bottom = () => parseFloat(panel.style.top) + parseFloat(panel.style.height);
   const scroller = Object.assign(new EventTarget(), {
@@ -56,6 +56,18 @@ test('switching fields scrolls in both directions without resizing the keyboard'
     f.scroller.dispatchEvent(new Event('focusin'));
     assert.ok(field.getBoundingClientRect().top >= f.top()+12);
     assert.ok(field.getBoundingClientRect().bottom <= f.bottom()-16);
+  }
+  f.cleanup();
+});
+
+test('confirmation gets the full visible height and pan offset while the form keeps its inset', () => {
+  const f = fixture();
+  for (const [height,offsetTop] of [[351,90],[844,0],[320,0]]) {
+    Object.assign(f.viewport,{height,offsetTop});
+    f.viewport.dispatchEvent(new Event('resize'));
+    assert.equal(f.panel.style['--contact-height'],height+'px');
+    assert.equal(f.panel.style['--contact-top'],offsetTop+'px');
+    assert.equal(parseFloat(f.panel.style.height),height-Math.round(height*0.05));
   }
   f.cleanup();
 });

@@ -11,6 +11,9 @@ export function bindContactViewport(scroller: HTMLDivElement | null) {
     if (height <= 0) return;
     const top = viewport?.offsetTop ?? 0;
     // Keep the bottom edge at the keyboard, including Safari's automatic pan.
+    // Confirmation fills the entire visible area, even during keyboard dismissal.
+    panel.style.setProperty("--contact-height", height + "px");
+    panel.style.setProperty("--contact-top", top + "px");
     const inset = Math.round(height * 0.05);
     panel.style.top = (top + inset) + "px";
     panel.style.bottom = "auto";
