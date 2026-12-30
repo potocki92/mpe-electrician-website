@@ -1,0 +1,22 @@
+{
+  "name": "MPE Admin",
+  "short_name": "MPE Admin",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "id": "/admin",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "/mpe-icon/192",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/mpe-icon/512",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

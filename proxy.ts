@@ -34,6 +34,10 @@ export async function proxy(request: NextRequest) {
     const target = request.nextUrl.clone();
     target.pathname = allowed ? "/admin" : "/admin/login";
     target.search = "";
+    for(const key of ["lead","alert"]){
+      const value=request.nextUrl.searchParams.get(key);
+      if(value && /^[a-f0-9-]{36}$/i.test(value)) target.searchParams.set(key,value);
+    }
     const redirect = NextResponse.redirect(target);
     response.cookies.getAll().forEach(cookie => redirect.cookies.set(cookie));
     redirect.headers.set("Cache-Control", "private, no-store");
