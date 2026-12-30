@@ -85,7 +85,7 @@ export const NavbarLayout = () => {
     <nav
       id="site-navbar"
       className={cn(
-        "fixed top-0 left-0 right-0 z-60 transition-all duration-300",
+        "fixed top-0 left-0 right-0 z-40 transition-all duration-300",
         isScrolled || isMobileMenuOpen
           ? "border-b border-border/50 bg-background/70 shadow-sm backdrop-blur-md"
           : "border-b border-transparent bg-transparent shadow-none",

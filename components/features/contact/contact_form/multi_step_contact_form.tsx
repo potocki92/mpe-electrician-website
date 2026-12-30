@@ -1,7 +1,7 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { useServiceContext } from "@/context/ServiceContext";
 import { useContactSubmit, useFormDraft } from "@/hooks/contact";
@@ -11,7 +11,12 @@ import { ContactFormLayout } from "./contact_form_layout";
 import { CONTACT_DEFAULT_VALUES, CONTACT_STEPS, ContactFormSchema } from "./contact_schema";
 import type { ContactFormValues } from "./types";
 
-export const MultiStepContactForm = ({ contactFormClass }: { contactFormClass?: string }) => {
+interface ContactFormProps {
+  contactFormClass?: string;
+  renderSuccess?: (reset: () => void) => ReactNode;
+}
+
+export const MultiStepContactForm = ({ contactFormClass, renderSuccess }: ContactFormProps) => {
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const navigating = useRef(false);
@@ -64,7 +69,7 @@ export const MultiStepContactForm = ({ contactFormClass }: { contactFormClass?: 
         return;
       }
       const result = await onFinalSubmit(form.getValues());
-      if (result.success) { form.reset(CONTACT_DEFAULT_VALUES); setStep(0); scrollToTop(); }
+      if (result.success) { form.reset(CONTACT_DEFAULT_VALUES); setStep(0); if (!renderSuccess) scrollToTop(); }
     } finally { navigating.current = false; setBusy(false); }
   };
   const prevStep = () => {
@@ -73,7 +78,7 @@ export const MultiStepContactForm = ({ contactFormClass }: { contactFormClass?: 
   const CurrentStep = CONTACT_STEPS_CONFIG[step].component;
   return (
     <div ref={root} className="scroll-mt-24">
-      {isSuccess ? (
+      {isSuccess ? renderSuccess ? renderSuccess(resetStatus) : (
         <div role="status" className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center space-y-4">
           <CheckCircle2 className="mx-auto h-12 w-12 text-green-500" />
           <h3 className="text-xl font-bold">Dziękuję za zgłoszenie!</h3>
@@ -95,3 +100,4 @@ export const MultiStepContactForm = ({ contactFormClass }: { contactFormClass?: 
     </div>
   );
 };
+
