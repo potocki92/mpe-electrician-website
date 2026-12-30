@@ -1,28 +1,19 @@
 "use client";
 
-import { sendAnalytics } from "@/lib/api/api";
-import { createAppError } from "@/lib/error/error.utils";
+import { AnalyticsAPI } from "@/lib/api/types";
+import { AnalyticsDeliveryError, parseRetryAfter } from "../core/delivery-error";
+import type { TrackEventWithGeo } from "../core/types";
 
-import { TrackEventWithGeo } from "../core/types";
-
-/**
- * Wysyła batch zdarzeń analitycznych do endpointu API.
- *
- * @param events - Zdarzenia wzbogacone o dane geograficzne.
- * @throws Error Gdy odpowiedź API zwróci status niepowodzenia.
- */
-export const apiAnalyticsSender = async (
-  events: TrackEventWithGeo[],
-): Promise<void> => {
-  const response = await sendAnalytics(events);
-
-  if (!response.success) {
-    createAppError({
-      code: "ANALYTICS_API_ERROR",
-      message: response.error,
-      meta: { batchSize: events.length },
-    });
-
-    throw new Error(response.error);
-  }
-};
+/** Preserve status and Retry-After; analytics is intentionally independent of the contact API client. */
+export async function apiAnalyticsSender(events: TrackEventWithGeo[]): Promise<void> {
+  const response = await fetch(AnalyticsAPI.endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(events),
+    credentials: "same-origin",
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) throw new AnalyticsDeliveryError(response.status, parseRetryAfter(response.headers.get("Retry-After")));
+  const payload = await response.json();
+  if (payload?.success !== true) throw new AnalyticsDeliveryError(503);
+}

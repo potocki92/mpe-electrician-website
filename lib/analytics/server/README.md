@@ -101,3 +101,14 @@ storeAnalyticsEvents() [analytics.server.ts] -> Supabase
 1. **Pracuj przez rejestr**: nowe zdarzenia serwerowe najpierw dodawaj do `SERVER_EVENT_REGISTRY`.
 2. **Przekazuj user-agent**: gdy to możliwe, uzupełniaj `options.userAgent`, aby poprawić jakość danych o urządzeniu.
 3. **Omijaj bezpośrednie inserty**: nie wywołuj `storeAnalyticsEvents` bezpośrednio z logiki biznesowej; używaj `trackServerEvent` lub `storeAnalyticsBackend`.
+
+### Ochrona publicznego endpointu (migration 004)
+
+- `POST /api/analytics` akceptuje JSON do 16 KiB odczytywany strumieniowo i 1–20 poprawnych zdarzeń.
+- `reserve_analytics_budget` (RPC wyłącznie dla service_role) rezerwuje atomowo budżet przed zapisem. Liczniki są współdzielone przez instancje Vercela; nie polegają na pamięci procesu.
+- Limity stałych okien: 90 żądań/180 zdarzeń na minutę oraz 400 żądań/1000 zdarzeń na godzinę na sieć; 600 żądań/3000 zdarzeń na minutę i 20 000 żądań/50 000 zdarzeń na dzień na całą aplikację. Okna globalne są w UTC.
+- Klucz sieci to HMAC-SHA256 oparty o istniejący serwerowy sekret; IPv6 grupujemy przez /64, IPv4-mapped mapujemy do IPv4. Nagłówek IP zaufany tylko na Vercelu; brak wiarygodnego IP oznacza wspólny kubełek. Nie zapisujemy surowego IP w licznikach ani klucza sieci w zdarzeniach. Wygasłe liczniki są sprzątane przy kolejnym ruchu.
+- Przekroczenie limitu: HTTP 429 + Retry-After. Niedostępna baza/limiter: HTTP 503 + Retry-After, bez zapisu. Klient odkłada ponowienie, nie ponawia trwałych błędów 4xx i respektuje cofnięcie zgody.
+- Bezpośrednie zapisy do analytics_events i RPC z ról anon/authenticated są zablokowane; istniejąca polityka właściciela pozwalająca odczytać statystyki pozostaje.
+- Zastosuj `scripts/004-analytics-rate-limits.sql` przed wdrożeniem kodu. Nie wymaga nowej usługi ani klucza; na środowisku testowym skonfiguruj osobny Supabase przed testami obciążeniowymi.
+- To ograniczanie nadużyć, nie dowód tożsamości odwiedzającego. Rozproszony wolny ruch botów może nadal zafałszować statystyki. Rozważ monitorowanie i stopniowe wdrożenie WAF na ścieżce API; nie używaj reguł obejmujących formularz kontaktowy.

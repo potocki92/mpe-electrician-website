@@ -75,7 +75,7 @@ export default function PrivacyPolicy() {
               3. Cel przetwarzania
             </h2>
             <p>
-              Twoje dane są przetwarzane wyłącznie w celu przygotowania darmowej
+              Dane z formularza są przetwarzane w celu przygotowania darmowej
               wyceny oraz kontaktu telefonicznego lub mailowego w celu omówienia
               szczegółów zlecenia. Nie przesyłamy spamu ani ofert marketingowych
               bez wyraźnej zgody.
@@ -91,6 +91,14 @@ export default function PrivacyPolicy() {
               szyfrowania SSL. Dbamy o to, aby Twoje informacje były
               przechowywane zgodnie z najwyższymi standardami bezpieczeństwa
               RODO.
+            </p>
+            <p className="mt-3">
+              Aby ograniczyć nadużycia w API statystyk, stosujemy pseudonimizowany
+              identyfikator sieci utworzony za pomocą skrótu kryptograficznego
+              adresu IP lub prefiksu IPv6. Liczniki dotyczą krótkich okien
+              czasowych (do godziny), a wygasłe wpisy są usuwane podczas kolejnych
+              żądań. Identyfikator nie jest zapisywany w tabeli zdarzeń
+              analitycznych.
             </p>
           </section>
 
