@@ -1,5 +1,6 @@
 "use client";
-import { Lock, Eye, EyeOff, ArrowLeft } from "lucide-react";
+import { loginWithKey, supported } from "@/lib/auth/passkeys";
+import { ScanFace, Lock, Eye, EyeOff, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
 
@@ -15,12 +16,21 @@ interface LoginFormProps {
 }
 
 export function LoginForm({ error, isLoading, onLogin }: LoginFormProps) {
+  const [available,setAvailable]=useState(false);
+  const [pending,setPending]=useState(false);
+  const [keyError,setKeyError]=useState("");
+  React.useEffect(()=>setAvailable(supported()),[]);
+  async function signIn(){
+    setPending(true);setKeyError("");
+    try{await loginWithKey();}
+    catch{setKeyError("Nie udało się użyć klucza. Zaloguj się hasłem i sprawdź ustawienia dostępu.");setPending(false);}
+  }
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onLogin(password);
+    if(!pending)onLogin(password);
   };
 
   return (
@@ -38,6 +48,12 @@ export function LoginForm({ error, isLoading, onLogin }: LoginFormProps) {
           onSubmit={handleSubmit}
           className="bg-card border border-border rounded-2xl p-6 space-y-4"
         >
+          {available&&<div className="space-y-2 border-b pb-4">
+            <Button type="button" className="h-12 w-full" variant="outline" disabled={pending||isLoading} onClick={signIn}>
+              <ScanFace/>{pending?"Potwierdź na urządzeniu…":"Face ID lub klucz dostępu"}
+            </Button>
+            {keyError&&<p role="alert" className="text-sm text-red-300">{keyError}</p>}
+          </div>}
           <div className="space-y-2">
             <label htmlFor="admin-password" className="text-sm font-medium">Hasło</label>
             <div className="relative">
@@ -72,7 +88,7 @@ export function LoginForm({ error, isLoading, onLogin }: LoginFormProps) {
           <Button
             type="submit"
             className="w-full"
-            disabled={isLoading || !password}
+            disabled={pending || isLoading || !password}
           >
             <Lock className="w-4 h-4 mr-2" />
             {isLoading ? "Logowanie..." : "Zaloguj"}

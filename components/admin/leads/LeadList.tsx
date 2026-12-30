@@ -1,5 +1,8 @@
 "use client";
 
+import {findDuplicates,pair,type Pair} from "@/lib/contact/duplicates";
+import {createClient} from "@/lib/supabase/client";
+import {Copy} from "lucide-react";
 import { Reminder } from "../Reminder";
 import { useEffect, useMemo, useState } from "react";
 import { createLeadSearch } from "@/lib/contact/lead-search";
@@ -20,7 +23,7 @@ const statuses = [
   { value: "rejected", label: "Odrzucone", color: "text-rose-300 bg-rose-500/10", icon: XCircle },
   { value: "archived", label: "Archiwum", color: "text-muted-foreground bg-muted", icon: Archive },
 ] as const;
-const filters = [{ value: "active", label: "Wszystkie", icon: Inbox }, ...statuses, { value: "trash", label: "Kosz", icon: Trash2 }] as const;
+const filters = [{ value: "active", label: "Wszystkie", icon: Inbox }, {value:"duplicates",label:"Podobne",icon:Copy}, ...statuses, { value: "trash", label: "Kosz", icon: Trash2 }] as const;
 const timelines = { asap: "Jak najszybciej", this_month: "W tym miesiącu", flexible: "Elastycznie", quote_only: "Tylko wycena" };
 const date = (v: string) => v ? new Date(v).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw" }) : "—";
 const dateTime = (v: string) => new Date(v).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw", dateStyle: "medium", timeStyle: "short" });
@@ -58,13 +61,43 @@ export function LeadList({ leads, onStatusChange, onMutation }: LeadListProps) {
   const [drawerError, setDrawerError] = useState("");
   const selected = leads.find(l => l.id === selectedId);
   const blocked = pending || replyBusy;
-  const counts = useMemo(() => Object.fromEntries(filters.map(f => [f.value, leads.filter(l => matchesFilter(l, f.value)).length])), [leads]);
+  const [ignored,setIgnored]=useState<Pair[]>([]);
+  useEffect(()=>{
+    let live=true;
+    void (async()=>{
+      const pairs:Pair[]=[];
+      for(let offset=0;;offset+=500){
+        const {data,error}=await createClient().from("mpe_distinct_leads").select("first_id,second_id")
+          .order("first_id").order("second_id").range(offset,offset+499);
+        if(!live)return;
+        if(error){setError("Nie udało się odczytać oznaczeń podobnych zgłoszeń.");return;}
+        pairs.push(...data);
+        if(data.length<500)break;
+      }
+      setIgnored(pairs);
+    })();
+    return ()=>{live=false;};
+  },[]);
+  const related=useMemo(()=>findDuplicates(leads,ignored),[leads,ignored]);
+  const similar=(id:string)=>related.get(id)?.some(m=>!m.dismissed)??false;
+  const counts=Object.fromEntries(filters.map(f=>[f.value,leads.filter(l=>f.value==="duplicates"?similar(l.id):matchesFilter(l,f.value)).length]));
+  async function distinguish(other:string,restore:boolean){
+    if(!selected||blocked)return;
+    const row=pair(selected.id,other);
+    setPending(true);setDrawerError("");
+    try{
+      const table=createClient().from("mpe_distinct_leads");
+      const {error}=await (restore?table.delete().match(row):table.insert(row));
+      if(error&&error.code!=="23505")throw error;
+      setIgnored(old=>restore?old.filter(p=>p.first_id!==row.first_id||p.second_id!==row.second_id):[...old,row]);
+    }catch{setDrawerError("Nie udało się zapisać oznaczenia.");}finally{setPending(false);}
+  }
   const visible = useMemo(() => {
     const matchesSearch = createLeadSearch(query);
-    return leads.filter(l => matchesFilter(l, filter) &&
+    return leads.filter(l => (filter==="duplicates"?related.get(l.id)?.some(m=>!m.dismissed):matchesFilter(l, filter)) &&
       matchesSearch(l.phone, [l.name, l.email, l.location, l.message, ...servicesOf(l)]))
       .sort((a, b) => sort === "oldest" ? a.created_at.localeCompare(b.created_at) : sort === "name" ? a.name.localeCompare(b.name, "pl") : b.created_at.localeCompare(a.created_at));
-  }, [leads, query, filter, sort]);
+  }, [leads, query, filter, sort, related]);
   const openLead = (id: string) => {
     setSelectedId(id); setDrawerSession(n => n + 1); setOpen(true); setView("details"); setReplyStarted(false); setReplyDirty(false); setReplyBusy(false); setDrawerError(""); setFeedback(""); setError("");
   };
@@ -109,7 +142,7 @@ export function LeadList({ leads, onStatusChange, onMutation }: LeadListProps) {
           <button type="button" aria-haspopup="dialog" onClick={() => openLead(lead.id)} className="group grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-white/[0.035] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-primary sm:gap-4 sm:px-5">
             <span aria-hidden className={"grid size-11 shrink-0 place-items-center rounded-xl text-sm font-semibold " + (lead.status === "new" && !lead.deleted_at ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground")}>{(lead.name || "?").trim().split(/\s+/).slice(0, 2).map(s => s[0]?.toUpperCase()).join("")}</span>
             <div className="min-w-0 space-y-1">
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold"><span className="break-words">{lead.name}</span>{lead.file_url && <Paperclip aria-label="Załącznik" className="size-3.5 text-muted-foreground" />}<span className="sm:hidden"><StatusPill lead={lead} /></span></p>
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold"><span className="break-words">{lead.name}</span>{similar(lead.id)&&<span className="rounded-full bg-amber-400/10 px-2 py-1 text-[11px] text-amber-300">Podobne zgłoszenie</span>}{lead.file_url && <Paperclip aria-label="Załącznik" className="size-3.5 text-muted-foreground" />}<span className="sm:hidden"><StatusPill lead={lead} /></span></p>
               <p className="truncate text-sm text-muted-foreground">{servicesOf(lead).join(" · ") || "Brak wybranych usług"}</p>
               <p className="truncate text-xs text-muted-foreground">{lead.message || lead.location || lead.email}</p>
               <p className="text-[11px] text-muted-foreground sm:hidden">{date(lead.created_at)}{lead.location ? " · " + lead.location : ""}</p>
@@ -130,6 +163,17 @@ export function LeadList({ leads, onStatusChange, onMutation }: LeadListProps) {
       {drawerError && <p role="alert" className="mb-4 rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">{drawerError}</p>}
       {feedback && <p role="status" className="mb-4 text-sm text-emerald-400">{feedback}</p>}
       <div hidden={view !== "details"} className="space-y-5">
+        {related.has(selected.id)&&<details open={similar(selected.id)} className="rounded-xl border border-amber-400/30 p-3 text-sm">
+          <summary className="cursor-pointer font-semibold text-amber-300">{similar(selected.id)?"Możliwy duplikat":"Oznaczone jako osobne"}</summary>
+          <p className="my-2 text-xs text-muted-foreground">Ten sam kontakt w ciągu 7 dni lub ten sam kontakt i opis w ciągu 90 dni. Oba zgłoszenia pozostają w bazie.</p>
+          {related.get(selected.id)?.map(m=><div key={m.lead.id} className="space-y-2 border-t py-3">
+            <p className="break-words font-medium">{m.lead.name} · {dateTime(m.lead.created_at)}</p>
+            <p className="text-xs text-muted-foreground">Zgodność • {m.reason}</p>
+            <p className="line-clamp-3 break-words">{m.lead.message||servicesOf(m.lead).join(", ")}</p>
+            <div className="flex flex-wrap gap-2"><Button variant="outline" disabled={blocked||replyDirty} onClick={()=>openLead(m.lead.id)}>Otwórz</Button>
+              <Button variant="ghost" disabled={blocked} onClick={()=>distinguish(m.lead.id,m.dismissed)}>{m.dismissed?"Cofnij oznaczenie":"To osobne sprawy"}</Button></div>
+          </div>)}
+        </details>}
         {!selected.deleted_at && <div className="grid grid-cols-3 gap-2">
           {([["termin","Termin",CalendarDays],["wycena","Wycena",FileText],["historia","Historia",MessageSquare]] as const).map(([v,label,Icon])=>
             <button type="button" disabled={blocked||replyDirty} key={v} onClick={()=>location.assign("/admin/kalendarz?lead="+selected.id+"&view="+v)}
