@@ -44,6 +44,7 @@ export async function storePublicAnalyticsEvents(
     page: event.page,
     device: event.device,
     session_id: event.sessionId,
+    flow_id: event.flowId ?? null,
     country: geo.country,
     region: geo.region,
     city: geo.city,

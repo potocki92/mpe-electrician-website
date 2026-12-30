@@ -81,3 +81,47 @@ test('session renews after inactivity and clears on withdrawal', () => {
     clearAnalyticsSession();assert.notEqual(getSessionId(),after);
   } finally {Date.now=originalDate;if(oldStorage===undefined)delete globalThis.sessionStorage;else globalThis.sessionStorage=oldStorage;}
 });
+
+test("clicks contain no destination or personal fields, form steps require a random flow ID",()=>{
+  const base={page:"/",sessionId:crypto.randomUUID(),device:"mobile"};
+  for(const name of ["phone_click","whatsapp_click"]){
+    assert.deepEqual(parsePublicEvent({...base,event:name,phone:"private",href:"private",flowId:"bad"}),
+      {...base,event:name,eventId:undefined});
+  }
+  assert.equal(parsePublicEvent({...base,event:"form_started",flowId:"some client name"}),null);
+  const flowId=crypto.randomUUID();
+  assert.deepEqual(parsePublicEvent({...base,event:"form_contact",flowId,message:"private"}),
+    {...base,event:"form_contact",flowId,eventId:undefined});
+});
+test("contact report groups attempts independently of session, completion wins and 30 min is abandoned",()=>{
+  const range=analyticsWindow(7,new Date("2026-12-30T12:00:00Z"));
+  const events=[];
+  function add(flow_id,event_type,mins){
+    events.push(event(String(events.length),iso(range.end-mins*60000),{flow_id,event_type}));
+  }
+  for(const id of ["a","b","c","d","e"]) add(id,"form_started",60);
+  add("a","form_started",30);
+  add("b","form_details",32);
+  add("c","form_contact",33);
+  add("c","form_details",31);
+  add("d","form_completed",31);
+  add("e","form_details",29);
+  add(null,"phone_click",1);add(null,"whatsapp_click",2);
+  assert.deepEqual(buildAnalyticsSummary([...events,events.at(-1)],[],new Map(),range).contact,
+    {phone:1,whatsapp:1,started:5,active:1,completed:1,scope:1,details:1,contact:1});
+});
+test("flow tracks only consented actions and starts a fresh attempt after success",()=>{
+  const recorded=[];
+  let consent=false;
+  const {contactProgress}=load("lib/analytics/client/contact-flow.ts",{
+    "./consent.client":{hasAnalyticsConsent:()=>consent},
+    "./event.client":{trackEvent:e=>recorded.push(e)},
+    "./session.client":{getSessionId:()=>"session"}
+  });
+  contactProgress(1);assert.equal(recorded.length,0);
+  consent=true;
+  for(const step of [0,0,1,1,2,1,2,"done",0]) contactProgress(step);
+  assert.deepEqual(recorded.map(e=>e.event),["form_started","form_details","form_contact","form_completed","form_started"]);
+  assert.equal(recorded[0].flowId,recorded[3].flowId);
+  assert.notEqual(recorded[0].flowId,recorded[4].flowId);
+});

@@ -100,6 +100,12 @@ export default function PrivacyPolicy() {
               żądań. Identyfikator nie jest zapisywany w tabeli zdarzeń
               analitycznych.
             </p>
+            <p className="mt-3">
+              Po wyrażeniu zgody na analitykę zliczamy kliknięcia telefonu i WhatsAppa
+              oraz sprawdzamy, na którym etapie kończy się wypełnianie formularza.
+              Losowy identyfikator próby przechowujemy w pamięci sesji przeglądarki.
+              Do tych statystyk nie przekazujemy treści pól ani danych kontaktowych.
+            </p>
           </section>
 
           <section>

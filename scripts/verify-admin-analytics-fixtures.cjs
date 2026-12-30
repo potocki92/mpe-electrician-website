@@ -42,16 +42,17 @@ for(const city of ['Łódź','Żary','Świdnica','Wrocław','Zgorzelec','ą','A'
 const names=new Map(services.map(s=>[s.id,s.title]));
 const expected=cases.map(c=>({...c,summary:buildAnalyticsSummary(events,leads,names,analyticsWindow(c.days,new Date(c.cutoff)))}));
 const literal=value=>"'"+JSON.stringify(value).replaceAll("'","''")+"'::jsonb";
-let fn=fs.readFileSync(path.resolve(__dirname,'005-admin-analytics-summary.sql'),'utf8').split('-- Explicit grants in the same migration.')[0]
+let fn=fs.readFileSync(path.resolve(__dirname,'007-contact-analytics.sql'),'utf8').split('-- Explicit grants in the same migration.')[0]
+  .replace(/^.*?create or replace function/s, "create or replace function")
   .replaceAll('public.get_admin_analytics_summary','pg_temp.analytics_summary_fixture')
   .replaceAll('public.analytics_events','pg_temp.analytics_events_fixture')
   .replaceAll('public.leads','pg_temp.leads_fixture').replaceAll('public.services','pg_temp.services_fixture');
 console.log(`begin;
 select set_config('request.jwt.claim.sub','18bd25fc-b014-4849-a321-9a4000376418',true);
-create temp table analytics_events_fixture(id text primary key,event_type text,page text,device text,country text,city text,region text,session_id text,created_at timestamptz) on commit drop;
+create temp table analytics_events_fixture(id text primary key,event_type text,page text,device text,country text,city text,region text,session_id text,created_at timestamptz,flow_id uuid) on commit drop;
 create temp table leads_fixture(id text primary key,created_at timestamptz,status text,deleted_at timestamptz,service_type uuid[],location text,client_type text) on commit drop;
 create temp table services_fixture(id uuid primary key,title text) on commit drop;
-insert into analytics_events_fixture select * from jsonb_to_recordset(${literal(events)}) as x(id text,event_type text,page text,device text,country text,city text,region text,session_id text,created_at timestamptz);
+insert into analytics_events_fixture select * from jsonb_to_recordset(${literal(events)}) as x(id text,event_type text,page text,device text,country text,city text,region text,session_id text,created_at timestamptz,flow_id uuid);
 insert into leads_fixture select * from jsonb_to_recordset(${literal(leads)}) as x(id text,created_at timestamptz,status text,deleted_at timestamptz,service_type uuid[],location text,client_type text);
 insert into services_fixture select * from jsonb_to_recordset(${literal(services)}) as x(id uuid,title text);
 ${fn}

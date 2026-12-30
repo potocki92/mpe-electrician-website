@@ -7,6 +7,12 @@ import { TrackEventPayload } from "../core/types";
 
 /** Mapowanie wewnętrznych typów zdarzeń na nazwy zdarzeń w GTM/GA4. */
 const GA_EVENT_NAMES: Record<TrackEventPayload["event"], string> = {
+  phone_click: "phone_click",
+  whatsapp_click: "whatsapp_click",
+  form_started: "contact_started",
+  form_details: "contact_details",
+  form_contact: "contact_last_step",
+  form_completed: "contact_completed",
   page_view: "page_view",
   cta_click: "select_content",
   drawer_open: "drawer_open",
@@ -28,6 +34,7 @@ export const pushEventToDataLayer = (payload: TrackEventPayload): void => {
   if (typeof window === "undefined" || !hasAnalyticsConsent() || !window.dataLayer) return;
 
   const { event, ...params } = payload;
+  if ("flowId" in params) Reflect.deleteProperty(params,"flowId");
   window.dataLayer.push({ event: GA_EVENT_NAMES[event] ?? event, ...params });
 };
 

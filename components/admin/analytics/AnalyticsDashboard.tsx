@@ -1,7 +1,7 @@
 "use client";
 
 import { AreaChart,Area,BarChart,Bar,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis,Legend } from "recharts";
-import { Activity, Users, Inbox, CheckCircle2, ArrowUpRight, ArrowDownRight, Minus, Download, BarChart3, MapPin, Smartphone, Globe2, Briefcase, MousePointerClick } from "lucide-react";
+import { Phone, MessageCircle, ClipboardList, Activity, Users, Inbox, CheckCircle2, ArrowUpRight, ArrowDownRight, Minus, Download, BarChart3, MapPin, Smartphone, Globe2, Briefcase, MousePointerClick } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type {AnalyticsSummary,CountDatum} from "@/lib/supabase/analytics-queries";
 
@@ -34,7 +34,9 @@ function Rank({data,total}:{data:CountDatum[];total?:number}){
 }
 
 export function AnalyticsDashboard({summary}:{summary:AnalyticsSummary}){
-  const {metrics,previous,period,statusSplit}=summary;
+  const {metrics,previous,period,statusSplit,contact}=summary;
+  const abandoned=contact.scope+contact.details+contact.contact;
+  const settled=abandoned+contact.completed;
   const completed=statusSplit.find(x=>x.label==="Zakończone")?.value||0;
   const completion=metrics.leads?Math.round(completed/metrics.leads*100):0;
   const exportCsv=()=>{
@@ -74,6 +76,23 @@ export function AnalyticsDashboard({summary}:{summary:AnalyticsSummary}){
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <Section title="Nowe zapytania według dnia" subtitle="Dane z bazy zgłoszeń, nie zdarzenia formularza" icon={BarChart3}>
         <div className="h-64 min-w-0"><ResponsiveContainer width="100%" height="100%"><BarChart data={summary.series} margin={{top:8,right:8,left:-20,bottom:0}}><CartesianGrid vertical={false} stroke="#ffffff0e" strokeDasharray="3 3"/><XAxis dataKey="label" tick={tick} minTickGap={18}/><YAxis allowDecimals={false} tick={tick}/><Tooltip contentStyle={tooltipStyle} cursor={{fill:"#ffffff08"}}/><Bar dataKey="leads" name="Zgłoszenia" fill="#22c55e" radius={[4,4,0,0]} maxBarSize={24}/></BarChart></ResponsiveContainer></div>
+      </Section>
+      <Section title="Kontakt bez formularza" subtitle="Kliknięcia po wyrażeniu zgody na analitykę" icon={Phone}>
+        <div className="grid grid-cols-2 gap-3">
+          <Stat label="Telefon" icon={Phone} value={contact.phone} detail="Kliknięcia numeru"/>
+          <Stat label="WhatsApp" icon={MessageCircle} value={contact.whatsapp} detail="Kliknięcia czatu"/>
+        </div>
+        <p className="mt-4 text-xs text-muted-foreground">Kliknięcie nie potwierdza połączenia ani wysłania wiadomości. Kolejne kliknięcia liczymy osobno.</p>
+      </Section>
+      <Section title="Formularz wyceny" subtitle="Próby rozpoczęte w wybranym okresie za zgodą na analitykę" icon={ClipboardList}>
+        <div className="grid grid-cols-2 gap-2">
+          {([["Rozpoczęte",contact.started],["W toku",contact.active],["Wysłane",contact.completed],["Porzucone",abandoned]] as const).map(([label,value])=>
+            <div key={label} className="rounded-xl bg-muted/50 p-3"><p className="text-xs text-muted-foreground">{label}</p><p className="text-xl font-semibold tabular-nums">{number(value)}</p></div>)}
+        </div>
+        <p className="my-4 text-sm">Odsetek porzuceń <strong className="text-primary">{settled?Math.round(abandoned/settled*100)+"%":"—"}</strong> · bez prób w toku</p>
+        <h4 className="mb-3 text-sm font-medium">Najdalszy krok w porzuconych próbach</h4>
+        <Rank data={[{label:"1. Zakres prac",value:contact.scope},{label:"2. Szczegóły zlecenia",value:contact.details},{label:"3. Dane kontaktowe",value:contact.contact}]} total={abandoned}/>
+        <p className="mt-4 text-xs text-muted-foreground">Po 30 minutach bez aktywności próbę bez potwierdzenia wysłania uznajemy za porzuconą. Pomiar obejmuje tylko zdarzenia od wdrożenia.</p>
       </Section>
       <Section title="Aktywność odwiedzających" subtitle="Niezależne liczniki, nie lejek osób." icon={MousePointerClick}><Rank data={summary.actions}/><p className="mt-4 text-xs text-muted-foreground">Ruch zależy od zgody analitycznej. Starsze dane zebrano inną metodą (odsłona raz na stronę w sesji); historyczne próby formularza mogą być niepełne. Zgłoszenia pochodzą bezpośrednio z bazy.</p></Section>
       <Section title="Najczęściej wybierane usługi" subtitle="Liczba zgłoszeń z daną usługą; klient może wybrać kilka." icon={Briefcase}><Rank data={summary.services}/></Section>

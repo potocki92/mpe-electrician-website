@@ -18,5 +18,16 @@ export const PageAnalytics = () => {
     if (lastPath.current === page) return;
     if (trackEvent({ event: "page_view", page })) lastPath.current = page;
   }, [pathname, hasConsent]);
+  useEffect(() => {
+    if (!hasConsent || !publicPage(pathname)) return;
+    const click = (e: MouseEvent) => {
+      const link = e.target instanceof Element ? e.target.closest("a") : null;
+      if (!(link instanceof HTMLAnchorElement)) return;
+      if (link.protocol === "tel:") trackEvent({event:"phone_click"});
+      else if (link.protocol === "https:" && link.hostname === "wa.me") trackEvent({event:"whatsapp_click"});
+    };
+    document.addEventListener("click", click, true);
+    return () => document.removeEventListener("click", click, true);
+  }, [pathname, hasConsent]);
   return null;
 };

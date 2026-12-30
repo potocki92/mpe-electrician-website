@@ -27,6 +27,7 @@ export function clearAnalyticsSession() {
   memoryId = null;
   memoryActivity = 0;
   try {
+    sessionStorage.removeItem("mpeContactFlow");
     sessionStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(LAST_ACTIVITY);
     sessionStorage.removeItem("trackedPageViews");

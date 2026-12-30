@@ -14,7 +14,8 @@ const isRank = (value: unknown) => Array.isArray(value) && value.length <= 10 &&
 /** Reject an incomplete/malformed RPC result rather than displaying false zero counts. */
 export function isAnalyticsSummary(value: unknown, days: number): value is AnalyticsSummary {
   if (!isRecord(value) || !isTotals(value.metrics) || !isTotals(value.previous) || !isRecord(value.period)) return false;
-  const { period } = value;
+  const { period, contact } = value;
+  if (!isRecord(contact) || !["phone","whatsapp","started","active","completed","scope","details","contact"].every(k=>isCount(contact[k]))) return false;
   if (![period.start, period.end, period.previousStart, period.previousEnd].every(isDate) ||
     typeof period.refreshedAt !== "string" || !Number.isFinite(Date.parse(period.refreshedAt))) return false;
   if (!Array.isArray(value.series) || value.series.length !== days || !value.series.every(row =>
