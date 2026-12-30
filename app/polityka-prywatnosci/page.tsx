@@ -10,6 +10,8 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPolicy() {
+  const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
+
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-300 py-20 px-6">
       <div className="max-w-3xl mx-auto">
@@ -34,9 +36,21 @@ export default function PrivacyPolicy() {
             <p>
               Niniejsza Polityka Prywatności określa zasady przetwarzania i
               ochrony danych osobowych przekazywanych przez Użytkowników w
-              związku z korzystaniem z formularza wyceny. Administratorem danych
-              jest Twoja Nazwa Firmy z siedzibą w Twoim Mieście.
+              związku z korzystaniem z formularza wyceny.
             </p>
+            <div className="mt-4 rounded-xl border border-white/10 bg-white/5 p-5 sm:p-6">
+              <p className="text-sm font-medium text-zinc-400">Administrator danych osobowych</p>
+              <p className="mt-2 font-semibold text-white">MPE- INSTALACJE ELEKTRYCZNE Mateusz Potocki</p>
+              <address className="mt-2 not-italic text-zinc-300">
+                <p>ul. Cicha 5/4</p>
+                <p>59-700 Bolesławiec</p>
+              </address>
+              <dl className="mt-3 space-y-1 text-sm">
+                <div className="flex gap-2"><dt className="text-zinc-400">NIP:</dt><dd>6121889056</dd></div>
+                <div className="flex gap-2"><dt className="text-zinc-400">REGON:</dt><dd>540677492</dd></div>
+              </dl>
+              {contactEmail && <p className="mt-3 break-all text-sm">E-mail: <a className="text-yellow-500 underline" href={`mailto:${contactEmail}`}>{contactEmail}</a></p>}
+            </div>
           </section>
 
           <section>
@@ -87,18 +101,16 @@ export default function PrivacyPolicy() {
             <p>
               Masz prawo do wglądu w swoje dane, ich poprawiania, żądania
               ograniczenia przetwarzania lub całkowitego usunięcia danych z
-              naszej bazy. W tym celu skontaktuj się z nami pod adresem:{" "}
-              <span className="text-yellow-500 underline cursor-pointer">
-                kontakt@twojadomena.pl
-              </span>
-              .
+              naszej bazy. W tym celu skontaktuj się z administratorem danych
+              pod adresem korespondencyjnym wskazanym w punkcie 1
+              {contactEmail && <> lub pocztą elektroniczną: <a className="break-all text-yellow-500 underline" href={`mailto:${contactEmail}`}>{contactEmail}</a></>}.
             </p>
           </section>
         </div>
 
         <div className="mt-8"><ConsentSettings /></div>
         <footer className="mt-20 pt-8 border-t border-white/5 text-zinc-600 text-sm italic">
-          Ostatnia aktualizacja: {new Date().toLocaleDateString("pl-PL")} r.
+          Ostatnia aktualizacja: <time dateTime="2026-12-30">30.12.2026</time> r.
         </footer>
       </div>
     </div>
