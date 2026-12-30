@@ -61,7 +61,7 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
-      <AdminHeader onLogout={logout} />
+      <AdminHeader refresh={refreshData} onLogout={logout} />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -99,4 +99,3 @@ export default function AdminPage() {
     </div>
   );
 }
-

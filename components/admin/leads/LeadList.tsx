@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Reminder } from "../Reminder";
+import { useEffect, useMemo, useState } from "react";
 import { createLeadSearch } from "@/lib/contact/lead-search";
 import { Search, Phone, Mail, CalendarDays, MapPin, Paperclip, ChevronRight, MessageSquare, Trash2, RotateCcw, Inbox, Archive, CheckCircle2, Hourglass, XCircle, UserRound, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -67,6 +68,13 @@ export function LeadList({ leads, onStatusChange, onMutation }: LeadListProps) {
   const openLead = (id: string) => {
     setSelectedId(id); setDrawerSession(n => n + 1); setOpen(true); setView("details"); setReplyStarted(false); setReplyDirty(false); setReplyBusy(false); setDrawerError(""); setFeedback(""); setError("");
   };
+  useEffect(() => {
+    const params=new URLSearchParams(location.search);
+    const id=params.get("lead");
+    if(!id || !leads.some(l=>l.id===id)) return;
+    openLead(id);
+    history.replaceState(history.state,"","/admin");
+  },[leads]);
   const reply = () => { setReplyStarted(true); setView("reply"); };
   const mutate = async (action: () => Promise<unknown>, message: string, close = false) => {
     if (blocked) return;
@@ -122,6 +130,7 @@ export function LeadList({ leads, onStatusChange, onMutation }: LeadListProps) {
       {drawerError && <p role="alert" className="mb-4 rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">{drawerError}</p>}
       {feedback && <p role="status" className="mb-4 text-sm text-emerald-400">{feedback}</p>}
       <div hidden={view !== "details"} className="space-y-5">
+        {!selected.deleted_at && <Reminder key={selected.id} lead={selected.id}/>}
         <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card p-4"><div><p className="text-xs text-muted-foreground">Status zgłoszenia</p><div className="mt-1.5"><StatusPill lead={selected} /></div></div>{!selected.deleted_at && <select aria-label="Zmień status zgłoszenia" className="h-11 max-w-[52%] rounded-lg border border-border bg-background px-2 text-sm" value={selected.status} disabled={blocked} onChange={e => { const value = e.target.value; void mutate(() => onStatusChange(selected.id, value), "Zmieniono status."); }}>
           {!statuses.some(s => s.value === selected.status) && <option value={selected.status}>{selected.status}</option>}{statuses.filter(s => s.value === selected.status || !["pending", "rejected"].includes(s.value)).map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
         </select>}</div>
