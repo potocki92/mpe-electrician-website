@@ -112,3 +112,11 @@ storeAnalyticsEvents() [analytics.server.ts] -> Supabase
 - Bezpośrednie zapisy do analytics_events i RPC z ról anon/authenticated są zablokowane; istniejąca polityka właściciela pozwalająca odczytać statystyki pozostaje.
 - Zastosuj `scripts/004-analytics-rate-limits.sql` przed wdrożeniem kodu. Nie wymaga nowej usługi ani klucza; na środowisku testowym skonfiguruj osobny Supabase przed testami obciążeniowymi.
 - To ograniczanie nadużyć, nie dowód tożsamości odwiedzającego. Rozproszony wolny ruch botów może nadal zafałszować statystyki. Rozważ monitorowanie i stopniowe wdrożenie WAF na ścieżce API; nie używaj reguł obejmujących formularz kontaktowy.
+
+### Agregacja dla panelu admina (migration 005)
+
+- `get_admin_analytics_summary(p_days, p_as_of)` zwraca jeden JSON zgodny z `AnalyticsSummary`. Obsługuje 7, 30 i 90 dni; domyślny cutoff to czas serwera, strefa raportowania Europe/Warsaw.
+- Funkcja jest `SECURITY INVOKER` ze stałym `search_path`, jawnym sprawdzeniem UUID właściciela (zgodnym z RLS) i grantem EXECUTE tylko dla roli authenticated. Anon oraz inni zalogowani nie otrzymują wyników.
+- Liczy dokładne unikalne sesje, zdarzenia, zgłoszenia i rankingi z całego okresu, bez limitu pobierania 20 000 wierszy. Istniejące indeksy created_at wspierają ograniczenie zakresu; lista top 10 dla każdego rankingu pozostaje taka sama. Dni bez zdarzeń są uzupełniane zerami w SQL.
+- Odczyt nie zwraca identyfikatorów sesji ani rekordów klientów. Nie zmieniamy sposobu zapisu, danych historycznych czy polityk RLS. Brak cache: odświeżenie pokazuje aktualny stan, w tym zmianę statusu/kosza.
+- `lib/analytics/core/summary.ts` pozostaje referencją do testów porównawczych. Zastosuj `scripts/005-admin-analytics-summary.sql` przed wdrożeniem kodu. Przy znaczącej skali rozważ plany EXPLAIN i materializację agregatów, zachowując dokładną kardynalność sesji.

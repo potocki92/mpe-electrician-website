@@ -1,4 +1,4 @@
-/** Pure analytics aggregation. UTC storage, Europe/Warsaw reporting. No access to customer names. */
+/** Reference aggregation and shared response contract. Production uses get_admin_analytics_summary in Postgres; retain this pure implementation for parity tests. */
 export interface AnalyticsRow { id: string; event_type: string; page: string | null; device: string | null; country: string | null; city: string | null; region: string | null; session_id: string | null; created_at: string; }
 export interface LeadRow { id: string; created_at: string; status: string | null; deleted_at: string | null; service_type: string[] | null; location: string | null; client_type: string | null; }
 export interface CountDatum { label: string; value: number; }
