@@ -85,7 +85,11 @@ function Navigation({ small, toggle }: { small: boolean; toggle: () => void }) {
 export function AdminShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [small, setSmall] = useState(false);
-  if (path === "/admin/login" || path === "/admin/recovery")
+  if (
+    path === "/admin/plan" ||
+    path === "/admin/login" ||
+    path === "/admin/recovery"
+  )
     return <>{children}</>;
   return (
     <div
