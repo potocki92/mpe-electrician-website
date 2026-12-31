@@ -11,19 +11,20 @@ self.addEventListener("push", event => {
   const data = event.data?.json() || {};
   const reminder = data.kind === "reminder";
   const test = data.kind === "test";
-  const title = test ? "MPE • Test powiadomień" : reminder ? "MPE • Przypomnienie" : "MPE • Nowe zgłoszenie";
-  const body = test ? "Powiadomienia na tym urządzeniu działają."
+  const payment = data.kind === "payment";
+  const title = payment ? "MPE • Termin płatności minął" : test ? "MPE • Test powiadomień" : reminder ? "MPE • Przypomnienie" : "MPE • Nowe zgłoszenie";
+  const body = payment ? "Sprawdź rozliczenie w panelu." : test ? "Powiadomienia na tym urządzeniu działają."
     : reminder ? "Masz zaplanowane zadanie. Otwórz szczegóły w panelu." : "Otwórz panel, aby zobaczyć zgłoszenie.";
   event.waitUntil(Promise.all([
     self.registration.showNotification(title, {
-      body, icon: "/mpe-icon/192", tag: data.id, data: {lead:data.lead, id:data.id}
+      body, icon: "/mpe-icon/192", tag: data.id, data: {payment,lead:data.lead, id:data.id}
     }),
     badge(data.unread).catch(()=>{})
   ]));
 });
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-  const {lead,id} = event.notification.data || {};
+  const {payment,lead,id} = event.notification.data || {};
   const params = new URLSearchParams({lead,alert:id});
-  event.waitUntil(self.clients.openWindow(lead ? "/admin?"+params : "/admin"));
+  event.waitUntil(self.clients.openWindow(payment ? "/admin/finanse?alert="+encodeURIComponent(id) : lead ? "/admin?"+params : "/admin"));
 });

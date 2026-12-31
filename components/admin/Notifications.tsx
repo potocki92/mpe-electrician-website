@@ -7,7 +7,7 @@ import {AdminDrawer} from "./AdminDrawer";
 import {Reminder} from "./Reminder";
 import {PushSettings} from "./PushSettings";
 
-type AlertRow={id:string;lead_id:string;kind:"lead"|"reminder";note:string;due_at:string;read_at:string|null;done_at:string|null;leads:{name:string}};
+type AlertRow={id:string;lead_id:string;order_id:string|null;kind:"lead"|"reminder"|"payment";note:string;due_at:string;read_at:string|null;done_at:string|null;leads:{name:string}};
 const tabs=["Bieżące","Plan","Historia","Ustawienia"];
 export function Notifications({refresh}:{refresh:()=>void}){
   const [loaded,setLoaded]=useState(false);
@@ -22,10 +22,10 @@ export function Notifications({refresh}:{refresh:()=>void}){
     const list:AlertRow[]=[];
     for(let start=0;;start+=250){
       const {data,error}=await db.from("mpe_alerts")
-        .select("id,lead_id,kind,note,due_at,read_at,done_at,leads!inner(name,deleted_at)")
+        .select("id,lead_id,order_id,kind,note,due_at,read_at,done_at,leads(name,deleted_at)")
         .is("leads.deleted_at",null).order("due_at",{ascending:false}).order("id").range(start,start+249);
       if(error){setError("Nie udało się odświeżyć powiadomień.");return;}
-      list.push(...data as unknown as AlertRow[]);
+      list.push(...(data as unknown as AlertRow[]).filter(r=>r.kind==="payment"||r.leads));
       if(data.length<250) break;
     }
     setLoaded(true);setRows(list);setNow(Date.now());setError("");
@@ -34,7 +34,10 @@ export function Notifications({refresh}:{refresh:()=>void}){
     const db=createClient();
     const id=new URLSearchParams(location.search).get("alert");
     if(id && /^[a-f0-9-]{36}$/i.test(id)){
-      void db.from("mpe_alerts").update({read_at:new Date().toISOString()}).eq("id",id).lte("due_at",new Date().toISOString()).then(()=>load());
+      void db.from("mpe_alerts").update({read_at:new Date().toISOString()}).eq("id",id).lte("due_at",new Date().toISOString()).select("order_id").maybeSingle().then(({data})=>{
+        if(data?.order_id)location.replace("/admin/finanse?order="+data.order_id);
+        else void load();
+      });
     }
     const channel=db.channel("mpe-alert-center").on("postgres_changes",{schema:"public",table:"mpe_alerts",event:"*"},event=>{
       void load();
@@ -73,7 +76,7 @@ export function Notifications({refresh}:{refresh:()=>void}){
     const {error}=await createClient().from("mpe_alerts").update(done?{done_at:time,read_at:time}:{read_at:time}).eq("id",row.id).select("id").single();
     setBusy(false);
     if(error){setError("Nie udało się zapisać zmiany.");return;}
-    if(go) location.assign("/admin?lead="+row.lead_id);
+    if(go) location.assign(row.order_id?"/admin/finanse?order="+row.order_id:"/admin?lead="+row.lead_id);
     else await load();
   }
   return <>
@@ -89,11 +92,11 @@ export function Notifications({refresh}:{refresh:()=>void}){
       {tab===3?<PushSettings/>:<div className="space-y-3">
         {!visible.length && !error && <p className="py-10 text-center text-sm text-muted-foreground">{["Wszystko na bieżąco","Brak zaplanowanych przypomnień","Historia jest pusta"][tab]}</p>}
         {visible.map(r=><article key={r.id} className="space-y-3 rounded-2xl border bg-card p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold text-primary"><Clock3 size={15}/>{r.kind==="lead"?"Nowe zgłoszenie":r.done_at?"Wykonano":due(r)?"Termin minął":"Przypomnienie"}
+          <div className="flex items-center gap-2 text-xs font-semibold text-primary"><Clock3 size={15}/>{r.kind==="payment"?(r.done_at?"Zamknięte przypomnienie":"Zaległa płatność"):r.kind==="lead"?"Nowe zgłoszenie":r.done_at?"Wykonano":due(r)?"Termin minął":"Przypomnienie"}
             <time className="ml-auto font-normal text-muted-foreground">{new Date(r.due_at).toLocaleString("pl-PL",{dateStyle:"short",timeStyle:"short"})}</time>
           </div>
           <button className="flex min-h-10 w-full items-center justify-between text-left font-semibold" disabled={busy} onClick={()=>due(r)?mark(r,false,true):location.assign("/admin?lead="+r.lead_id)}>
-            <span className="break-all">{r.leads.name}</span><ChevronRight className="shrink-0"/>
+            <span className="break-all">{r.kind==="payment"?"Otwórz rozliczenie":r.leads?.name}</span><ChevronRight className="shrink-0"/>
           </button>
           {r.note && <p className="whitespace-pre-wrap break-words text-sm">{r.note}</p>}
           {!r.read_at && due(r) && <Button variant="ghost" disabled={busy} onClick={()=>mark(r)}><Check/>Oznacz jako przeczytane</Button>}

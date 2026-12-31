@@ -52,3 +52,10 @@ test("unsupported badge does not prevent notification",()=>{
   const sw=worker({});
   assert.match(sw.push({kind:"test",unread:1}).title,/Test/);
 });
+test("payment alert hides amounts and opens a private settlement",()=>{
+  const sw=worker();
+  const item=sw.push({kind:"payment",id:"a-b",amount:12345,name:"Test Name"});
+  assert.match(item.title,/płatności/);
+  assert.doesNotMatch(JSON.stringify(item),/12345|Test Name/);
+  assert.equal(sw.click(),"/admin/finanse?alert=a-b");
+});
