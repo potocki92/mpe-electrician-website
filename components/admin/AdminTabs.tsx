@@ -1,23 +1,103 @@
 "use client";
-import { Badge } from "@/components/ui/badge";
-import { AdminTabsProps } from "@/types/types";
-import { Calculator, Wallet, ShieldCheck, Images, CalendarDays, ChartNoAxesColumn } from "lucide-react";
-import Link from "next/link";
 
-export const AdminTabs = <T extends string>({ tabs, activeTab, setActiveTab }: AdminTabsProps<T>) => {
-  return <nav aria-label="Sekcje panelu" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8 gap-1 rounded-xl border border-border bg-card p-1.5 sm:gap-2">
-    {tabs.map(tab => {
-      const Icon = tab.icon;
-      const active = activeTab === tab.id;
-      return <button type="button" key={tab.id} aria-current={active ? "page" : undefined} onClick={() => setActiveTab(tab.id)} className={"flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary sm:flex-row sm:gap-2 sm:text-sm " + (active ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
-        <Icon className="size-4 shrink-0" /><span className="truncate">{tab.label}</span>{tab.count !== undefined && <Badge variant="secondary" className="hidden sm:inline-flex">{tab.count}</Badge>}
-      </button>;
-    })}
-    <Link href="/admin/kalendarz" className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:flex-row sm:gap-2 sm:text-sm"><CalendarDays className="size-4"/> Kalendarz</Link>
-    <Link href="/admin/realizacje" className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:flex-row sm:gap-2 sm:text-sm"><Images className="size-4"/> Realizacje</Link>
-    <Link href="/admin/analytics" className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary sm:flex-row sm:gap-2 sm:text-sm"><ChartNoAxesColumn className="size-4" /> Analityka</Link>
-    <Link href="/admin/kalkulator" className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:flex-row sm:gap-2 sm:text-sm"><Calculator className="size-4"/> Kalkulator</Link>
-    <Link href="/admin/finanse" className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:flex-row sm:gap-2 sm:text-sm"><Wallet className="size-4"/> Finanse</Link>
-    <Link href="/admin/dostep" className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:flex-row sm:gap-2 sm:text-sm"><ShieldCheck className="size-4"/> Dostęp i historia</Link>
-  </nav>;
-};
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useState, Suspense, type ReactNode } from "react";
+import {
+  LayoutDashboard,
+  Users,
+  FolderKanban,
+  CalendarDays,
+  Ellipsis,
+  PanelLeft,
+} from "lucide-react";
+import { BrandLogo } from "@/components/layout/brand/ui";
+
+const tabs = [
+  ["Pulpit", "/admin", LayoutDashboard],
+  ["Klienci", "/admin?view=clients", Users],
+  ["Projekty", "/admin?view=projects", FolderKanban],
+  ["Kalendarz", "/admin/kalendarz", CalendarDays],
+  ["Więcej", "/admin?view=more", Ellipsis],
+] as const;
+
+function Navigation({ small, toggle }: { small: boolean; toggle: () => void }) {
+  const path = usePathname();
+  const params = useSearchParams();
+  const view = params.get("view");
+  const active =
+    path === "/admin/kalendarz"
+      ? 3
+      : path !== "/admin"
+        ? 4
+        : params.has("lead") || view === "clients" || view === "leads"
+          ? 1
+          : view === "projects"
+            ? 2
+            : view
+              ? 4
+              : 0;
+  return (
+    <nav
+      aria-label="Menu MPE"
+      className={
+        "fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-background/95 p-1 pb-[max(4px,env(safe-area-inset-bottom))] backdrop-blur-lg lg:inset-y-0 lg:right-auto lg:flex lg:flex-col lg:gap-2 lg:border-r lg:border-t-0 lg:p-3 " +
+        (small ? "lg:w-20" : "lg:w-56")
+      }
+    >
+      <div className="mb-5 hidden h-12 items-center justify-between lg:flex">
+        {!small && (
+          <Link href="/admin" className="flex items-center gap-2 font-semibold">
+            <BrandLogo className="size-9 [&_img]:size-9" />
+            MPE
+          </Link>
+        )}
+        <button
+          onClick={toggle}
+          aria-label={small ? "Rozwiń menu" : "Zwiń menu"}
+          className="grid size-11 place-items-center rounded-xl hover:bg-muted"
+        >
+          <PanelLeft size={18} />
+        </button>
+      </div>
+      {tabs.map(([name, href, Icon], i) => (
+        <Link
+          key={name}
+          href={href}
+          title={name}
+          aria-current={i === active ? "page" : undefined}
+          className={
+            "flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium lg:min-h-12 lg:flex-row lg:gap-3 lg:text-sm " +
+            (small ? "" : "lg:justify-start lg:px-4 ") +
+            (i === active
+              ? "bg-primary/10 text-primary"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground")
+          }
+        >
+          <Icon size={20} />
+          <span className={small ? "lg:sr-only" : ""}>{name}</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+export function AdminShell({ children }: { children: ReactNode }) {
+  const path = usePathname();
+  const [small, setSmall] = useState(false);
+  if (path === "/admin/login" || path === "/admin/recovery")
+    return <>{children}</>;
+  return (
+    <div
+      className={
+        "bg-background pb-[calc(72px+env(safe-area-inset-bottom))] lg:pb-0 " +
+        (small ? "lg:pl-20" : "lg:pl-56")
+      }
+    >
+      <Suspense fallback={null}>
+        <Navigation small={small} toggle={() => setSmall(!small)} />
+      </Suspense>
+      {children}
+    </div>
+  );
+}
