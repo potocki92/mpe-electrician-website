@@ -1,11 +1,36 @@
 .overlay {
   position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
   pointer-events: none;
   z-index: 15;
-  mix-blend-mode: screen;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to top, #fffce5, #ffcb49 18px, #ffb00099 95px, #ffb00036 260px);
+  box-shadow: 0 0 7px #ffae0036;
+}
+
+.overlay::before,
+.overlay::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+}
+
+.overlay::before {
+  width: 18px;
+  height: min(170px, 100%);
+  background: linear-gradient(to top, #ffab0070, transparent);
+  filter: blur(6px);
+}
+
+.overlay::after {
+  bottom: -2px;
+  width: 4px;
+  height: 6px;
+  background: #fffce0;
+  box-shadow: 0 0 4px 1px #ffda69, 0 0 12px 4px #ffae00a8, 0 0 30px 9px #ff950052;
 }
 
 @media print, (prefers-reduced-motion: reduce) {
