@@ -14,7 +14,7 @@ export const ServicesComplexPackages = () => {
     <div className="my-12">
       <div className="flex items-center gap-4 mb-12">
         <div className="h-px bg-white/10 grow" />
-        <h3 data-light="label" className="text-center text-white/50 uppercase tracking-widest text-[10px] font-black text-balance">
+        <h3 className="text-center text-white/50 uppercase tracking-widest text-[10px] font-black text-balance">
           Nowe instalacje i remonty – wycena indywidualna
         </h3>
         <div className="h-px bg-white/10 grow" />
@@ -27,7 +27,7 @@ export const ServicesComplexPackages = () => {
             ? selectedServices.includes(serviceFromDb.id)
             : false;
           return (
-            <article data-light="card"
+            <article
               key={pkg.id}
               onClick={() => toggleService(pkg.id)}
               role="button"

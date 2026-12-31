@@ -15,7 +15,7 @@ export const AboutCard = ({
   const animationDelay = `${index * 200}ms`;
 
   return (
-    <article data-light="card"
+    <article
       style={{ transitionDelay: animationDelay }}
       className={cn(
         "group transition-all duration-700",

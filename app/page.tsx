@@ -1,4 +1,3 @@
-import { ScrollLight } from "@/components/features/about/ScrollLight";
 import dynamic from "next/dynamic";
 
 import { Suspense } from "react";
@@ -48,11 +47,10 @@ export default function Home() {
       <Navbar />
       <main className="min-h-screen">
         <HeroSection />
-        <ScrollLight />
         <About />
         <Services />
         <Suspense fallback={null}>{renderPortfolio()}</Suspense>
-        <section data-light="faq" className="mx-auto max-w-5xl px-6 py-10" aria-labelledby="local-work">
+        <section className="mx-auto max-w-5xl px-6 py-10" aria-labelledby="local-work">
           <h2 id="local-work" className="mb-5 text-2xl font-bold">Elektryk w Bolesławcu, Jeleniej Górze i okolicach</h2>
           <details className="border-y py-4">
             <summary className="cursor-pointer font-semibold">Czy mogę zlecić wymianę jednego gniazdka lub montaż lampy?</summary>
