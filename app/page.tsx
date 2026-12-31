@@ -24,6 +24,15 @@ const WhatsAppButton = dynamic(() =>
 export default function Home() {
   const jsonLd={
     "@context":"https://schema.org",
+    "@graph":[{
+      "@type":"WebSite",
+      "@id":siteConfig.url+"/#website",
+      name:siteConfig.name,
+      alternateName:"MPE",
+      url:siteConfig.url+"/",
+      inLanguage:"pl-PL",
+      publisher:{"@id":siteConfig.url+"/#electrician"}
+    },{
     "@type":"Electrician",
     "@id":siteConfig.url+"/#electrician",
     name:siteConfig.name,
@@ -40,6 +49,7 @@ export default function Home() {
       itemListElement:["Układanie przewodów","Montaż gniazd i łączników","Montaż oświetlenia","Modernizacja instalacji elektrycznych"].map(name=>({
         "@type":"Offer",itemOffered:{"@type":"Service",name}
       }))}
+    }]
   };
   return (
     <>
