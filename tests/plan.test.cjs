@@ -78,3 +78,35 @@ test("Writes retain project identity and increment revision", () => {
   assert.equal(row.revision, 8);
   assert.equal(row.floors, floors);
 });
+
+test("DIN layout enforces rail edges and collisions, permits moving an existing device", () => {
+  const d = { id: "a", row: 0, start: 2, width: 2 };
+  const c = { rows: 2, cols: 12, devices: [d] };
+  assert.equal(plan.fits(c, { ...d, start: 3 }), true);
+  for (const [row, start, ok] of [
+    [0, 0, true],
+    [0, 1, false],
+    [0, 3, false],
+    [0, 4, true],
+    [1, 2, true],
+    [1, 11, false],
+    [2, 1, false],
+    [0, -1, false],
+  ])
+    assert.equal(plan.fits(c, { ...d, id: "b", row, start }), ok);
+});
+test("project cabinet survives removing first floor, without mutating undo state", () => {
+  const c = { rows: 3, cols: 18, devices: [] };
+  const next = plan.removeFloor([{ ...floors[0], cabinet: c }, floors[1]], "g");
+  assert.equal(next[0].cabinet, c);
+  assert.equal(floors[1].cabinet, undefined);
+});
+test("counts routes separately and excludes notes/photos", () => {
+  const m = { ...route, room: "Pokój", note: "private" };
+  const pt = { ...m, path: [m.path[0]] };
+  const info = plan.inventory({ name: "Parter", marks: [m, pt, pt] });
+  assert.deepEqual(info.items, [
+    ["trasa", "Gniazdo 230 V", "Pokój", "Q02", 1],
+    ["punkt", "Gniazdo 230 V", "Pokój", "Q02", 2],
+  ]);
+});

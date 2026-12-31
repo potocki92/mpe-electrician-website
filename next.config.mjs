@@ -1,3 +1,9 @@
+import { copyFileSync, mkdirSync } from "node:fs"
+import { createRequire } from "node:module"
+const resolvePackage = createRequire(import.meta.url).resolve
+mkdirSync("public", { recursive: true })
+copyFileSync(resolvePackage("pdfjs-dist/legacy/build/pdf.worker.min.mjs"), "public/plan-worker-5.4.624.mjs")
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async redirects() {
@@ -16,3 +22,4 @@ const nextConfig = {
 }
 
 export default nextConfig
+

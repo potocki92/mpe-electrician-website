@@ -17,6 +17,7 @@ export type Kind = keyof typeof symbols;
 export const kinds = Object.keys(symbols) as Kind[];
 export type XY = { x: number; y: number };
 export type Mark = {
+  ai?: boolean;
   id: string;
   kind: Kind;
   path: XY[];
@@ -28,6 +29,7 @@ export type Mark = {
   wire: string;
 };
 export type Floor = {
+  cabinet?: Cabinet;
   id: string;
   name: string;
   image?: string;
@@ -78,5 +80,55 @@ export function planWrite(project: string, revision: number, floors: Floor[]) {
     revision: revision + 1,
     floors,
     updated_at: new Date().toISOString(),
+  };
+}
+
+export type Device = {
+  id: string;
+  type: string;
+  name: string;
+  circuit: string;
+  row: number;
+  start: number;
+  width: number;
+};
+export type Cabinet = { rows: number; cols: number; devices: Device[] };
+export function fits(c: Cabinet, d: Device) {
+  return (
+    [d.row, d.start, d.width].every(Number.isInteger) &&
+    d.row >= 0 &&
+    d.row < c.rows &&
+    d.start >= 0 &&
+    d.width >= 1 &&
+    d.start + d.width <= c.cols &&
+    !c.devices.some(
+      (a) =>
+        a.id !== d.id &&
+        a.row === d.row &&
+        a.start < d.start + d.width &&
+        d.start < a.start + a.width,
+    )
+  );
+}
+export function removeFloor(floors: Floor[], id: string) {
+  const rest = floors.filter((f) => f.id !== id);
+  if (floors[0]?.id === id && rest.length && floors[0].cabinet)
+    rest[0] = { ...rest[0], cabinet: floors[0].cabinet };
+  return rest;
+}
+export function inventory(f: Floor) {
+  const counts = new Map<string, number>();
+  for (const m of f.marks) {
+    const key = JSON.stringify([
+      m.path.length > 1 ? "trasa" : "punkt",
+      symbols[m.kind][0],
+      m.room,
+      m.circuit,
+    ]);
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return {
+    floor: f.name,
+    items: Array.from(counts, ([key, count]) => [...JSON.parse(key), count]),
   };
 }

@@ -29,6 +29,10 @@ import {
   type Kind,
   type XY,
 } from "@/lib/plan";
+import { CabinetView } from "./Cabinet";
+import { Assistant } from "./Assistant";
+import { renderPage } from "./pdf";
+import { removeFloor } from "@/lib/plan";
 import { Board } from "./Board";
 import { PrivateImage, picture } from "./media";
 
@@ -50,6 +54,9 @@ export function Editor({ project, initial }: Props) {
   const [revision, version] = useState(initial.revision);
   const [current, select] = useState(floors[0]?.id);
   const floor = floors.find((f) => f.id === current) || floors[0];
+  const [extra, openExtra] = useState<"din" | "ai">();
+  const [pdf, isPDF] = useState(false);
+  const [showAI, toggleAI] = useState(true);
   const [mode, tool] = useState<Mode>("pan");
   const [zoom, scale] = useState(1);
   const [hidden, hide] = useState<Kind[]>([]);
@@ -68,10 +75,16 @@ export function Editor({ project, initial }: Props) {
   const persisted = useRef(assets(initial.floors));
   const circuits = [
     ...new Set(
-      floors.flatMap((f) => f.marks.map((m) => m.circuit)).filter(Boolean),
+      floors
+        .flatMap((f) => f.marks.map((m) => m.circuit))
+        .concat(floors[0]?.cabinet?.devices.map((d) => d.circuit) || [])
+        .filter(Boolean),
     ),
   ].sort();
-  const marks = floor?.marks.filter((m) => visible(m, hidden, filter)) || [];
+  const marks =
+    floor?.marks.filter(
+      (m) => (showAI || !m.ai) && visible(m, hidden, filter),
+    ) || [];
   const savedFloors = useRef(initial.floors);
   const changed = savedFloors.current !== floors;
   const warn = useRef((e: BeforeUnloadEvent) => {
@@ -93,6 +106,7 @@ export function Editor({ project, initial }: Props) {
   }
   function close() {
     show(undefined);
+    isPDF(false);
     change(false);
     edit(undefined);
     fail("");
@@ -115,6 +129,7 @@ export function Editor({ project, initial }: Props) {
     });
   }
   function reset() {
+    toggleAI(true);
     tool("pan");
     focus("");
     hide([]);
@@ -158,7 +173,10 @@ export function Editor({ project, initial }: Props) {
         if (!name) throw Error("Podaj nazwę kondygnacji.");
         if (panel === "new" && floors.length >= 50)
           throw Error("Limit 50 kondygnacji.");
-        const image = await attach(form.get("image") as File);
+        const input = form.get("image") as File;
+        const image = await attach(
+          pdf ? await renderPage(input, Number(read("page"))) : input,
+        );
         const old = panel === "floor" ? floor : undefined;
         if (
           image &&
@@ -169,6 +187,7 @@ export function Editor({ project, initial }: Props) {
         )
           return;
         const next = {
+          ...old,
           id: old?.id || crypto.randomUUID(),
           name,
           image: image?.id || old?.image,
@@ -363,7 +382,9 @@ export function Editor({ project, initial }: Props) {
               <Plus />
             </Button>
             <Button
-              variant={filter || hidden.length ? "default" : "outline"}
+              variant={
+                !showAI || filter || hidden.length ? "default" : "outline"
+              }
               disabled={busy || !!path.length}
               onClick={() => show("layers")}
             >
@@ -371,6 +392,60 @@ export function Editor({ project, initial }: Props) {
               Warstwy
             </Button>
           </div>
+          <div className="flex items-center justify-center gap-2 pb-1 pt-1">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy || !!path.length}
+              onClick={() => openExtra("din")}
+            >
+              Rozdzielnica
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy || !!path.length}
+              onClick={() => openExtra("ai")}
+            >
+              Asystent AI
+            </Button>
+          </div>
+          {extra === "din" && (
+            <CabinetView
+              floors={floors}
+              close={() => openExtra(undefined)}
+              apply={(cabinet) => {
+                commit([{ ...floors[0], cabinet }, ...floors.slice(1)]);
+                openExtra(undefined);
+              }}
+              jump={(id, c) => {
+                reset();
+                select(id);
+                focus(c);
+                openExtra(undefined);
+              }}
+            />
+          )}
+          {extra === "ai" && (
+            <Assistant
+              project={project}
+              floors={floors}
+              floor={floor}
+              file={floor.image ? files.current.get(floor.image) : undefined}
+              close={() => openExtra(undefined)}
+              apply={(add) => {
+                commit(
+                  floors.map((f) =>
+                    f.id === floor.id
+                      ? { ...f, marks: [...f.marks, ...add] }
+                      : f,
+                  ),
+                );
+                reset();
+                openExtra(undefined);
+              }}
+            />
+          )}
           <div className="relative flex min-h-0 flex-1 flex-col" inert={busy}>
             <Board
               key={floor.id}
@@ -524,12 +599,22 @@ export function Editor({ project, initial }: Props) {
               <Button
                 variant="outline"
                 onClick={() => {
+                  toggleAI(true);
                   hide([]);
                   focus("");
                 }}
               >
                 Pokaż wszystko
               </Button>
+              <label className="flex gap-3">
+                <input
+                  type="checkbox"
+                  className="size-5"
+                  checked={showAI}
+                  onChange={(e) => toggleAI(e.target.checked)}
+                />
+                Punkty z AI
+              </label>
               {kinds.map((k) => (
                 <label
                   key={k}
@@ -705,15 +790,37 @@ export function Editor({ project, initial }: Props) {
                     />
                   </label>
                   <label>
-                    {panel === "floor" ? "Zmień podkład" : "Rzut budynku"} ·
-                    JPG, PNG lub WebP do 12 MB
+                    {panel === "floor" ? "Zmień podkład" : "Rzut budynku"} · PDF
+                    do 32 MB lub JPG, PNG, WebP do 12 MB
                     <input
                       className={field}
                       type="file"
                       name="image"
-                      accept={accept}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        isPDF(
+                          f?.type === "application/pdf" ||
+                            !!f?.name.toLowerCase().endsWith(".pdf"),
+                        );
+                      }}
+                      accept={accept + ",application/pdf,.pdf"}
                     />
                   </label>
+                  {pdf && (
+                    <label className="block">
+                      Numer strony PDF
+                      <input
+                        name="page"
+                        type="number"
+                        defaultValue="1"
+                        min="1"
+                        required
+                        className={field}
+                      />
+                      Zapiszemy tylko obraz wybranej strony. Kolejną dodaj jako
+                      osobną kondygnację.
+                    </label>
+                  )}
                   {panel === "new" && (
                     <p className="text-muted-foreground">
                       Bez pliku utworzysz pusty plan z siatką.
@@ -726,9 +833,13 @@ export function Editor({ project, initial }: Props) {
                       variant="destructive"
                       onClick={() => {
                         if (
-                          confirm("Usunąć kondygnację z punktami i trasami?")
+                          confirm(
+                            floors.length === 1 && floor.cabinet
+                              ? "Usunąć ostatnią kondygnację razem z rozdzielnicą?"
+                              : "Usunąć kondygnację z punktami i trasami?",
+                          )
                         ) {
-                          commit(floors.filter((f) => f.id !== floor.id));
+                          commit(removeFloor(floors, floor.id));
                           reset();
                           close();
                         }
