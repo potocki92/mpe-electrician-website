@@ -3,7 +3,6 @@
 import { Section } from "@/components/layout/section";
 import { useScrollReveal } from "@/hooks/scroll/useScrollReveal";
 
-import { ScrollLight } from "./ScrollLight";
 import { AboutCard } from "./about-card";
 import { ABOUT_CONTENT } from "./constants/about";
 
@@ -13,9 +12,7 @@ export const AboutSection = () => {
   return (
     <Section ref={ref} id="about">
       <Section.Header>
-        <ScrollLight>
-          <Section.Badge>{ABOUT_CONTENT.header.badge}</Section.Badge>
-        </ScrollLight>
+        <Section.Badge>{ABOUT_CONTENT.header.badge}</Section.Badge>
         <Section.Title highlightedWord={ABOUT_CONTENT.header.highlightedWord}>
           {ABOUT_CONTENT.header.title}
         </Section.Title>
@@ -37,3 +34,4 @@ export const AboutSection = () => {
     </Section>
   );
 };
+

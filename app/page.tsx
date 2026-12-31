@@ -1,3 +1,4 @@
+import { ScrollLight } from "@/components/features/about/ScrollLight";
 import dynamic from "next/dynamic";
 
 import { Suspense } from "react";
@@ -47,6 +48,7 @@ export default function Home() {
       <Navbar />
       <main className="min-h-screen">
         <HeroSection />
+        <ScrollLight />
         <About />
         <Services />
         <Suspense fallback={null}>{renderPortfolio()}</Suspense>
@@ -68,3 +70,4 @@ export default function Home() {
     </>
   );
 }
+
