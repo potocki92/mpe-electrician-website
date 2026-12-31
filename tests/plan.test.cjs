@@ -1,0 +1,80 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const ts = require("typescript");
+function load(path, work) {
+  const filename = require.resolve(path);
+  const out = ts.transpileModule(fs.readFileSync(filename, "utf8"), {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+    },
+  }).outputText;
+  const exports = {};
+  new Function("exports", "require", out)(exports, () => work);
+  return exports;
+}
+const plan = load("../lib/plan.ts");
+const route = {
+  id: "1",
+  kind: "socket",
+  circuit: "Q02",
+  photo: "a",
+  path: [
+    { x: 0, y: 0 },
+    { x: 0.5, y: 0.25 },
+    { x: 1, y: 1 },
+  ],
+};
+const floors = [
+  { id: "g", marks: [route], image: "b" },
+  { id: "u", marks: [] },
+];
+test("Zoomed and scrolled board retains relative positions", () => {
+  for (const z of [1, 1.5, 6, 12]) {
+    assert.deepEqual(
+      plan.locate(-25 + 200 * z, -15 + 50 * z, {
+        left: -25,
+        top: -15,
+        width: 400 * z,
+        height: 200 * z,
+      }),
+      route.path[1],
+    );
+  }
+  assert.deepEqual(
+    plan.locate(600, -20, { left: 0, top: 0, width: 400, height: 200 }),
+    { x: 1, y: 0 },
+  );
+});
+test("Moving a bend preserves route endpoints, undo state and the other floor", () => {
+  const m = plan.moveVertex(route, 1, { x: 0.2, y: 0.6 });
+  const out = plan.updateMark(floors, "g", m);
+  assert.equal(out[1], floors[1]);
+  assert.equal(out[0].marks.length, 1);
+  assert.equal(m.path[0], route.path[0]);
+  assert.equal(m.path[2], route.path[2]);
+  assert.equal(route.path[1].x, 0.5);
+  assert.equal(out[0].marks[0].path[1].x, 0.2);
+});
+test("Layers and circuit filters combine", () => {
+  assert.ok(plan.visible(route, [], "Q02"));
+  assert.ok(!plan.visible(route, ["socket"], "Q02"));
+  assert.ok(!plan.visible(route, [], "Q01"));
+});
+test("Plan images are scoped to projects and retained until unreferenced", () => {
+  const key = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.jpg";
+  assert.notEqual(plan.planKey("a", key), plan.planKey("b", key));
+  assert.throws(() => plan.planKey("a", "../" + key));
+  assert.deepEqual(
+    [...plan.assets(plan.updateMark(floors, "g", route, true))],
+    ["b"],
+  );
+  assert.deepEqual([...plan.assets(floors)], ["b", "a"]);
+});
+test("Writes retain project identity and increment revision", () => {
+  const row = plan.planWrite("p", 7, floors);
+  assert.equal(row.project_id, "p");
+  assert.equal(row.revision, 8);
+  assert.equal(row.floors, floors);
+});

@@ -236,6 +236,13 @@ export function Records({ data, leads, refresh }: Props) {
             <p className="mt-4 whitespace-pre-wrap text-sm text-muted-foreground">
               {project ? project.notes : owner?.notes}
             </p>
+            {project && (
+              <Button asChild className="mt-5 h-12 w-full rounded-xl sm:w-auto">
+                <Link href={"/admin/plan?project=" + project.id}>
+                  Plan instalacji →
+                </Link>
+              </Button>
+            )}
             {linked && (
               <>
                 <Link
