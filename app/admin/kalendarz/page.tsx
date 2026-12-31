@@ -12,6 +12,7 @@ import {getLeads} from "@/lib/supabase/admin-queries";
 import {createClient} from "@/lib/supabase/client";
 import {createLeadSearch} from "@/lib/contact/lead-search";
 import {type Job,type Quote,onDay,monthGrid,warsaw,datePL,period} from "@/lib/work";
+import {states,type Task} from "@/lib/logistics";
 import type {Lead} from "@/types/domain";
 
 type Panel={lead:Lead;view:"termin"|"wycena"|"historia";job?:Job;source?:Quote};
@@ -20,6 +21,7 @@ export default function Calendar(){
   const {user,logout,isLoading}=useAdminAuth();
   const [leads,setLeads]=useState<Lead[]>([]);
   const [jobs,setJobs]=useState<Job[]>([]);
+  const [tasks,setTasks]=useState<(Task&{mpe_projects:{title:string}|null})[]>([]);
   const [day,setDay]=useState(()=>warsaw());
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
@@ -43,7 +45,15 @@ export default function Calendar(){
         visits.push(...data);
         if(data.length<500)break;
       }
+      const stages:typeof tasks=[];
+      for(let start=0;;start+=500){
+        const {data,error}=await createClient().from("mpe_schedule").select("*,mpe_projects(title)").neq("state","cancelled").order("starts").order("id").range(start,start+499);
+        if(error)throw error;
+        stages.push(...data as unknown as typeof tasks);
+        if(data.length<500)break;
+      }
       if(cancelled)return;
+      setTasks(stages);
       setLeads(clients);setJobs(visits);
       const params=new URLSearchParams(location.search);
       const lead=clients.find(l=>l.id===params.get("lead"));
@@ -66,6 +76,7 @@ export default function Calendar(){
   const month=day.slice(0,7);
   const shift=(n:number)=>setDay(new Date(Date.UTC(+month.slice(0,4),+month.slice(5)-1+n,1)).toISOString().slice(0,10));
   const today=warsaw();
+  const scheduled=tasks.filter(t=>onDay(t,day));
   const selected=jobs.filter(j=>onDay(j,day));
   const upcoming=jobs.filter(j=>j.starts.slice(0,10)>today&&j.state==="planned"&&!onDay(j,day)).slice(0,5);
   const match=createLeadSearch(search);
@@ -97,6 +108,7 @@ export default function Calendar(){
       <Link href="/admin" className="text-sm text-muted-foreground">← Zgłoszenia</Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Kalendarz realizacji</h1>
+        <Button variant="outline" asChild><Link href="/admin/realizacja?tab=schedule">Harmonogram prac</Link></Button>
         <Button disabled={loading} onClick={()=>{setSearch("");setChoose(true);}}>+ Dodaj termin</Button>
       </div>
       {error&&<p role="alert" className="text-red-300">{error} <button onClick={()=>reload(v=>v+1)}>Ponów</button></p>}
@@ -111,7 +123,7 @@ export default function Calendar(){
           <div className="grid grid-cols-7 gap-1">
             {["Pn","Wt","Śr","Cz","Pt","So","Nd"].map(d=><span className="pb-2 text-center text-xs text-muted-foreground" key={d}>{d}</span>)}
             {monthGrid(month).map(d=>{
-              const count=jobs.filter(j=>onDay(j,d)).length;
+              const count=jobs.filter(j=>onDay(j,d)).length+tasks.filter(t=>onDay(t,d)).length;
               return <button key={d} aria-label={datePL(d)+", liczba terminów "+count} aria-pressed={day===d} onClick={()=>{setDay(d);setFeedback("");}}
                 className={"flex min-h-12 flex-col items-center justify-center rounded-lg text-sm sm:min-h-16 "+(day===d?"bg-primary font-bold text-black":d===today?"border border-primary":"hover:bg-muted "+(d.startsWith(month)?"":"text-muted-foreground"))}>
                 {Number(d.slice(8))}<span className={"h-2 w-2 rounded-full "+(count?(day===d?"bg-black":"bg-primary"):"")}/>
@@ -122,7 +134,12 @@ export default function Calendar(){
         </section>
         <section className="space-y-3">
           <div className="flex items-center justify-between"><h2 className="flex gap-2 font-semibold"><CalendarDays size={20}/>{datePL(day)}</h2><Button variant="ghost" onClick={()=>reload(v=>v+1)}>Odśwież</Button></div>
-          {loading?<p>Ładowanie…</p>:!error&&!selected.length&&<p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Brak terminów na ten dzień.</p>}
+          {loading?<p>Ładowanie…</p>:!error&&!selected.length&&!scheduled.length&&<p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Brak terminów na ten dzień.</p>}
+          {scheduled.map(t=><Link className="block rounded-2xl border bg-card p-4" key={t.id} href={"/admin/realizacja?tab=schedule&project="+t.project_id}>
+            <span className="text-sm text-primary">{period(t)}</span>
+            <p className="font-semibold">{t.title} · {states[t.state]}</p>
+            <p className="text-sm text-muted-foreground">{t.mpe_projects?.title} · Harmonogram →</p>
+          </Link>)}
           {selected.map(card)}
           {upcoming.length>0&&<h2 className="pt-4 font-semibold">Kolejne terminy</h2>}
           {upcoming.map(card)}

@@ -13,8 +13,8 @@ export function total(items:Item[]){return items.reduce((sum,i)=>sum+line(i),0);
 export const money=(n:number)=>(n/100).toLocaleString("pl-PL",{minimumFractionDigits:2,maximumFractionDigits:2})+" zł";
 export const datePL=(s:string)=>s.slice(0,10).split("-").reverse().join(".");
 export const warsaw=(d=new Date())=>d.toLocaleDateString("sv-SE",{timeZone:"Europe/Warsaw"});
-export const period=(j:Job)=>datePL(j.starts)+" "+j.starts.slice(11,16)+" – "+(j.ends.slice(0,10)===j.starts.slice(0,10)?"":datePL(j.ends)+" ")+j.ends.slice(11,16);
-export const onDay=(j:Job,day:string)=>j.state!=="cancelled" && j.starts.slice(0,10)<=day && j.ends.slice(0,16)>day+"T00:00";
+export const period=(j:Pick<Job,"starts"|"ends">)=>datePL(j.starts)+" "+j.starts.slice(11,16)+" – "+(j.ends.slice(0,10)===j.starts.slice(0,10)?"":datePL(j.ends)+" ")+j.ends.slice(11,16);
+export const onDay=(j:Pick<Job,"starts"|"ends">&{state:string},day:string)=>j.state!=="cancelled" && j.starts.slice(0,10)<=day && j.ends.slice(0,16)>day+"T00:00";
 export function monthGrid(month:string){
   const d=new Date(month+"-01T12:00:00Z");
   d.setUTCDate(1-(d.getUTCDay()+6)%7);
@@ -26,3 +26,4 @@ export function related(a:{phone:string;email:string},b:{phone:string;email:stri
   return (phone(a.phone).length>=9 && phone(a.phone)===phone(b.phone)) ||
     (email(a.email).includes("@") && email(a.email)===email(b.email));
 }
+

@@ -243,6 +243,12 @@ export function Records({ data, leads, refresh }: Props) {
                 </Link>
               </Button>
             )}
+            {project && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button asChild variant="outline"><Link href={"/admin/realizacja?project="+project.id}>Magazyn i zakupy</Link></Button>
+                <Button asChild variant="outline"><Link href={"/admin/realizacja?tab=schedule&project="+project.id}>Harmonogram</Link></Button>
+              </div>
+            )}
             {linked && (
               <>
                 <Link

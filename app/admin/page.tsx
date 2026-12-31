@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import {
   RefreshCw,
   Calculator,
+  Package,
   Images,
   ChartNoAxesColumn,
   ShieldCheck,
@@ -48,6 +49,8 @@ async function rows<T>(table: string, fields = "*") {
 }
 const tools = [
   ["Finanse", "/admin/finanse", Wallet],
+  ["Magazyn i zakupy", "/admin/realizacja", Package],
+  ["Harmonogram", "/admin/realizacja?tab=schedule", CalendarDays],
   ["Kalkulator", "/admin/kalkulator", Calculator],
   ["Usługi i cennik", "/admin?view=services", Wrench],
   ["Realizacje na stronie", "/admin/realizacje", Images],
