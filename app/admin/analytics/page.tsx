@@ -1,5 +1,6 @@
 "use client";
 
+import {SearchConsole} from "@/components/admin/SearchConsole";
 import { RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -103,6 +104,7 @@ export default function AdminAnalyticsPage() {
           </p>
         )}
 
+        <SearchConsole days={rangeDays}/>
         <Business key={rangeDays+"-"+reloadKey} days={rangeDays}/>
         {summary ? (
           <AnalyticsDashboard summary={summary} />

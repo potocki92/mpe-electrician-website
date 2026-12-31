@@ -1,4 +1,5 @@
 "use client";
+import {WorkClock} from "@/components/admin/WorkClock";
 import {
   useState,
   useEffect,
@@ -526,6 +527,7 @@ export default function Finance() {
                 operacji. Bez przeliczania walut.
               </p>
             </section>
+            <WorkClock orders={orders} entries={entries} period={period} currency={currency}/>
             <section className={card + " space-y-4"}>
               <h2 className="text-xl font-semibold">
                 Płatności <span className={muted}>· wszystkie terminy</span>
