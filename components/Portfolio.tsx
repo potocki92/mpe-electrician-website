@@ -11,7 +11,7 @@ export async function renderPortfolio(){
     if(!response.ok)return null;
     const projects:Project[]=(await response.json()).filter((p:Project)=>p.published&&p.photos?.length);
     if(!projects.length)return null;
-    return <section id="realizacje" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-16 sm:px-8">
+    return <section data-light="portfolio" id="realizacje" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-16 sm:px-8">
       <p className="mb-2 text-sm font-bold uppercase tracking-widest text-primary">Realizacje</p>
       <h2 className="mb-7 text-3xl font-bold sm:text-4xl">Moje prace elektryczne</h2>
       <PortfolioGrid projects={projects}/>
