@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#111419" />
+    <title>Budowa offline · MPE</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #111419;
+        color: #f6f7fa;
+        font: 16px/1.45 system-ui;
+        margin: auto;
+        max-width: 660px;
+        padding: 18px 16px 70px;
+      }
+      header,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      header {
+        font-weight: 750;
+        letter-spacing: 1px;
+        color: #ffd04b;
+      }
+      h1 {
+        font-size: 26px;
+        margin: 17px 0 5px;
+      }
+      p {
+        font-size: 14px;
+        color: #b9c3cf;
+      }
+      input,
+      select,
+      button,
+      a {
+        font: inherit;
+        color: inherit;
+        background: #21262e;
+        border: 1px solid #404850;
+        border-radius: 12px;
+        padding: 12px;
+        min-width: 0;
+        width: 100%;
+        margin: 4px 0;
+      }
+      button,
+      a {
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 650;
+      }
+      a {
+        display: block;
+        text-decoration: none;
+        text-align: center;
+        background: #ffca39;
+        color: #17191c;
+      }
+      progress {
+        accent-color: #ffc62e;
+        width: 100%;
+      }
+      article {
+        padding: 16px 0;
+        border-top: 1px solid #343943;
+        overflow-wrap: anywhere;
+      }
+      article div {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 6px;
+        margin-top: 8px;
+      }
+      small {
+        display: block;
+        color: #bbc4cf;
+        margin-bottom: 5px;
+      }
+      button[aria-pressed="true"] {
+        background: #ffd04b;
+        color: #16191c;
+      }
+      button:nth-child(3)[aria-pressed="true"] {
+        background: #87e8ae;
+      }
+      button:nth-child(4)[aria-pressed="true"] {
+        background: #ff9999;
+      }
+      #error {
+        color: #ff9999;
+      }
+      #net {
+        font-size: 12px;
+      }
+      #summary {
+        color: white;
+      }
+      #pending {
+        color: #ffdc80;
+      }
+    </style>
+  </head>
+  <body>
+    <header>MPE / BUDOWA <span id="net"></span></header>
+    <h1>Lista robót</h1>
+    <p role="alert" id="error"></p>
+    <select aria-label="Projekt" id="project"></select>
+    <main hidden id="work">
+      <p id="summary"></p>
+      <progress id="done"></progress>
+      <p id="pending" role="status"></p>
+      <a id="sync">Otwórz synchronizację w panelu</a>
+      <p>
+        Statusy zapisują się na tym urządzeniu. Po odzyskaniu zasięgu prześlij
+        je w panelu. Nie czyść danych przeglądarki przed synchronizacją.
+      </p>
+      <input
+        id="search"
+        type="search"
+        placeholder="Pomieszczenie, obwód lub typ"
+        aria-label="Szukaj"
+      />
+      <div class="row">
+        <select id="floor" aria-label="Piętro"></select
+        ><select id="stage" aria-label="Status"></select>
+      </div>
+      <p id="count"></p>
+      <section id="rows"></section>
+      <button id="remove">Usuń lokalną kopię</button>
+    </main>
+    <script src="/roboty/lista.js"></script>
+  </body>
+</html>

@@ -29,6 +29,7 @@ import {
   type Kind,
   type XY,
 } from "@/lib/plan";
+import { Offline } from "./Offline";
 import { Share } from "./Share";
 import { Costs, Worksite } from "./Worksite";
 import { stage, stages, progress, type Stage } from "@/lib/plan";
@@ -58,8 +59,11 @@ export function Editor({ project, initial }: Props) {
   const [current, select] = useState(floors[0]?.id);
   const floor = floors.find((f) => f.id === current) || floors[0];
   const [extra, openExtra] = useState<
-    "din" | "ai" | "site" | "cost" | "share"
+    "din" | "ai" | "site" | "cost" | "share" | "offline"
   >();
+  useEffect(() => {
+    if (location.hash === "#offline") openExtra("offline");
+  }, []);
   const [pdf, isPDF] = useState(false);
   const [showAI, toggleAI] = useState(true);
   const [mode, tool] = useState<Mode>("pan");
@@ -217,6 +221,29 @@ export function Editor({ project, initial }: Props) {
     } finally {
       lock(false);
     }
+  }
+  async function syncOffline(next: Floor[]) {
+    if (changed || busy) throw Error("Najpierw zapisz plan.");
+    const { data, error } = await createClient()
+      .from("mpe_installation_plans")
+      .update(planWrite(project, revision, next))
+      .eq("project_id", project)
+      .eq("revision", revision)
+      .select("revision")
+      .maybeSingle();
+    if (error)
+      throw Error(
+        "Nie potwierdzono zapisu. Sprawdź połączenie i odśwież plan. Zmiany lokalne pozostają na urządzeniu.",
+      );
+    if (!data)
+      throw Error(
+        "Plan zmienił się na innym urządzeniu. Odśwież stronę i sprawdź różnice. Zachowano lokalną listę.",
+      );
+    savedFloors.current = next;
+    history.current = [];
+    set(next);
+    version(data.revision);
+    return data.revision as number;
   }
   async function save() {
     if (busy || !changed) return;
@@ -405,6 +432,7 @@ export function Editor({ project, initial }: Props) {
             {(
               [
                 ["site", "Budowa"],
+                ["offline", "Offline"],
                 ["cost", "Wycena"],
                 ["share", "Klient"],
               ] as const
@@ -606,6 +634,16 @@ export function Editor({ project, initial }: Props) {
             )}
           </div>
         </>
+      )}
+      {extra === "offline" && (
+        <Offline
+          floors={floors}
+          project={project}
+          revision={revision}
+          changed={changed}
+          close={() => openExtra(undefined)}
+          sync={syncOffline}
+        />
       )}
       {panel && (
         <AdminDrawer

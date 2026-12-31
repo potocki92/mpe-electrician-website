@@ -140,3 +140,43 @@ test("quote separates points, measured cables and DIN items; missing lengths blo
   );
   assert.equal(plan.estimate([f], {}).incomplete, 3);
 });
+const offline = load("../lib/offline.ts", plan);
+test("offline packs exclude personal fields and retain individual changes", () => {
+  const f = [
+    {
+      name: "Parter",
+      image: "secret",
+      marks: [{ ...route, wire: "YDY", note: "secret", photo: "secret" }],
+    },
+  ];
+  const p = offline.prepare("p", "B", 1, f);
+  assert.ok(!JSON.stringify(p).includes("secret"));
+  p.tasks[0].events = [
+    { at: "2026-12-01T10:00:00Z", state: "W trakcie" },
+    { at: "2026-12-01T11:00:00Z", state: "Wykonane" },
+  ];
+  const saved = offline.merge(p, f, {});
+  assert.equal(saved[0].marks[0].history.length, 2);
+  assert.equal(saved[0].marks[0].note, "secret");
+  assert.equal(offline.merge(p, saved, {})[0].marks[0].history.length, 2);
+  assert.equal(f[0].marks[0].history, undefined);
+});
+test("offline sync requires a choice for conflicting statuses and missing tasks", () => {
+  const f = [{ name: "Parter", marks: [{ ...route, wire: "YDY" }] }];
+  const p = offline.prepare("p", "B", 1, f);
+  p.tasks[0].events = [{ at: new Date().toISOString(), state: "Wykonane" }];
+  const other = [
+    { ...f[0], marks: [plan.progress(f[0].marks[0], "Do poprawy")] },
+  ];
+  assert.throws(() => offline.merge(p, other, {}));
+  assert.throws(() => offline.merge(p, [], { 1: "local" }));
+  assert.deepEqual(offline.merge(p, [], { 1: "server" }), []);
+  assert.equal(
+    plan.stage(offline.merge(p, other, { 1: "server" })[0].marks[0]),
+    "Do poprawy",
+  );
+  assert.equal(
+    plan.stage(offline.merge(p, other, { 1: "local" })[0].marks[0]),
+    "Wykonane",
+  );
+});
