@@ -1,5 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
+import {OnlineOffer,type Offer} from "./OnlineOffer";
+import {SiteAlbum} from "./SiteAlbum";
 import {QuoteDecision} from "./QuoteDecision";
 import {Button} from "@/components/ui/button";
 import {createClient} from "@/lib/supabase/client";
@@ -13,6 +15,7 @@ export function WorkHistory({lead,leads,jobs,visit,estimate,select,busy,lock,dir
   lead:Lead;leads:Lead[];jobs:Job[];visit:(j?:Job)=>void;estimate:(q?:Quote)=>void;select:(l:Lead)=>void;
   busy:boolean;lock:(v:boolean)=>void;dirty:(v:boolean)=>void
 }){
+  const [offers,setOffers]=useState<Offer[]>([]);
   const [note,setNote]=useState("");
   const [entries,setEntries]=useState<Entry[]>([]);
   const [error,setError]=useState("");
@@ -38,6 +41,9 @@ export function WorkHistory({lead,leads,jobs,visit,estimate,select,busy,lock,dir
           if(data.length<250) break;
         }
       }));
+      const {data:links,error:linkError}=await db.from("mpe_offers").select("quote_id,state,expires_at,closed_at").eq("lead_id",lead.id).order("created_at",{ascending:false});
+      if(!cancelled)setOffers(links||[]);
+      if(linkError&&!cancelled)setError("Nie można pobrać stanu linków.");
       if(!cancelled)setEntries(stream.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)));
     }
     void read().catch(()=>{if(!cancelled)setError("Nie udało się odczytać całej historii.");}).finally(()=>{if(!cancelled)setLoading(false);});
@@ -54,6 +60,7 @@ export function WorkHistory({lead,leads,jobs,visit,estimate,select,busy,lock,dir
   const others=leads.filter(l=>l.id!==lead.id&&related(lead,l));
   return <fieldset disabled={busy} className="min-w-0 space-y-4 text-sm">
     <div className="grid grid-cols-2 gap-2"><Button disabled={!!note} onClick={()=>visit()}>+ Termin</Button><Button disabled={!!note} variant="outline" onClick={()=>estimate()}>+ Wycena</Button></div>
+    <SiteAlbum lead={lead.id} lock={lock}/>
     {jobs.filter(j=>j.lead_id===lead.id&&j.state==="planned").map(j=>
       <button key={j.id} disabled={!!note} className="block w-full rounded-xl border border-primary/40 p-3 text-left" onClick={()=>visit(j)}>{j.title}<br/>{period(j)}</button>)}
     <label className="block">Notatka wewnętrzna<textarea value={note} maxLength={2000} className={input} placeholder="Np. ustalenia po rozmowie" onChange={e=>{setNote(e.target.value);dirty(!!e.target.value);}}/></label>
@@ -67,6 +74,7 @@ export function WorkHistory({lead,leads,jobs,visit,estimate,select,busy,lock,dir
       <h3 className="font-semibold">{e.title}</h3>
       <p className="max-h-48 overflow-auto whitespace-pre-wrap break-words text-muted-foreground">{e.body}</p>
       {e.quote&&<div className="flex flex-wrap gap-2"><PdfButton quote={e.quote}/><Button disabled={!!note} variant="outline" onClick={()=>estimate(e.quote)}>Nowa wersja</Button></div>}
+      {e.quote&&<OnlineOffer id={e.quote.id} offer={offers.find(o=>o.quote_id===e.id)} eligible={!entries.some(x=>x.quote?.accepted_at||Number(x.quote?.number)>Number(e.quote?.number))} lock={lock} reload={()=>reload(v=>v+1)}/>}
       {e.quote&&<QuoteDecision q={e.quote} current={entries.find(x=>x.quote?.accepted_at)?.quote?.number} changed={()=>reload(v=>v+1)} lock={lock}/>}
     </article>)}
   </fieldset>;
