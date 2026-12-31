@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { siteConfig } from "@/lib/metadata";
 import Script from "next/script";
 import { Button } from "@/components/ui/button";
 import { searchReport, inspect } from "@/lib/search-console";
@@ -48,7 +49,7 @@ export function SearchConsole({ days }: { days: number }) {
     fail("");
     display(undefined);
     show("");
-    void searchReport(token, location.origin, days)
+    void searchReport(token, siteConfig.url, days)
       .then((r) => {
         if (live) display(r);
       })
@@ -109,7 +110,7 @@ export function SearchConsole({ days }: { days: number }) {
     const current = version.current;
     show("Sprawdzam…");
     try {
-      const r = await inspect(token, report.site, location.origin + "/");
+      const r = await inspect(token, report.site, siteConfig.url + "/");
       if (current === version.current)
         show(
           (r?.coverageState ||

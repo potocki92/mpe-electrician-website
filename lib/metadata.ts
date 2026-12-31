@@ -1,10 +1,10 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 
 export const siteConfig = {
   name: "MPE Instalacje Elektryczne",
   description:
     "Montaż i modernizacja instalacji elektrycznych, układanie przewodów, gniazdka, włączniki i oświetlenie. Bolesławiec, Jelenia Góra i okolice.",
-  url: new URL(process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://v0-electrician-website-design-flame.vercel.app").origin,
+  url: new URL(process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://mpeinstalacje.pl").origin,
 };
 
 export const defaultMetadata: Metadata = {
@@ -49,5 +49,6 @@ export const defaultMetadata: Metadata = {
     images: ["/images/brand.png"],
   },
   robots: { index: true, follow: true },
+  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION.trim() } : undefined,
   category: "Usługi elektryczne",
 };
