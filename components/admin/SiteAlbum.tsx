@@ -88,7 +88,7 @@ export function SiteAlbum({lead,lock}:{lead:string;lock:(b:boolean)=>void}){
  return <details onToggle={e=>show(e.currentTarget.open)} className="space-y-3 rounded-xl border bg-card p-3">
  <summary className="cursor-pointer font-semibold">Dokumentacja zdjęciowa · {rows.length}</summary>
  <p className="text-xs text-muted-foreground">Prywatny album zgłoszenia. Zdjęcia nie trafią do portfolio ani wyceny.</p>
- <div className="grid grid-cols-3 gap-1">{(Object.keys(stages) as Stage[]).map(k=><Button key={k} className="px-1 text-xs" variant={k===stage?"default":"outline"} onClick={()=>{set(k);notify("")}}>{stages[k]} ({rows.filter(r=>r.stage===k).length})}</Button>)}</div>
+ <div className="grid grid-cols-3 gap-1">{(Object.keys(stages) as Stage[]).map(k=><Button key={k} className="px-1 text-xs" variant={k===stage?"default":"outline"} onClick={()=>{set(k);notify("")}}>{stages[k]} ({rows.filter(r=>r.stage===k).length})</Button>)}</div>
  <input className={input} placeholder="Opis dodawanych zdjęć (opcjonalnie)" aria-label="Opis zdjęć" maxLength={180} value={caption} onChange={e=>describe(e.target.value)}/>
  <input type="file" accept="image/*" multiple hidden ref={file} onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value="";void upload(files)}}/>
  <Button className="h-11 w-full" onClick={()=>file.current?.click()}><Camera/>Dodaj zdjęcia · {stages[stage]}</Button>
