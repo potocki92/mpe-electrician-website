@@ -110,3 +110,33 @@ test("counts routes separately and excludes notes/photos", () => {
     ["punkt", "Gniazdo 230 V", "Pokój", "Q02", 2],
   ]);
 });
+test("work status history is immutable and repeat taps are ignored", () => {
+  const done = plan.progress(route, "Wykonane");
+  assert.equal(plan.stage(route), "Zaplanowane");
+  assert.equal(plan.progress(done, "Wykonane"), done);
+  assert.equal(plan.progress(done, "Do poprawy").history.length, 2);
+});
+test("quote separates points, measured cables and DIN items; missing lengths block totals", () => {
+  const m = { ...route, wire: "YDY", meters: 3.25 };
+  const f = {
+    marks: [m, { ...m, path: [m.path[0]] }],
+    cabinet: { devices: [{ type: "MCB" }] },
+  };
+  const rows = plan.quantities([f]);
+  assert.deepEqual(
+    rows.map((x) => x.qty),
+    [325, 100, 100],
+  );
+  const rates = Object.fromEntries(
+    rows.map((r) => [r.key, { labor: 200, material: 400 }]),
+  );
+  const total = plan.estimate([f], rates);
+  assert.equal(total.materials, 2100);
+  assert.equal(total.labor, 1050);
+  assert.equal(total.incomplete, 0);
+  assert.equal(
+    plan.estimate([{ marks: [{ ...m, meters: undefined }] }], rates).incomplete,
+    1,
+  );
+  assert.equal(plan.estimate([f], {}).incomplete, 3);
+});

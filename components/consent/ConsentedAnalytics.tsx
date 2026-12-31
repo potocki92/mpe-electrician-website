@@ -20,7 +20,7 @@ export const ConsentedAnalytics = () => {
   const { hasConsent } = useConsent();
 
   const pathname = usePathname();
-  if (!hasConsent || pathname === "/wycena" || pathname === "/admin" || pathname?.startsWith("/admin/")) return null;
+  if (!hasConsent || pathname === "/inwestycja" || pathname === "/wycena" || pathname === "/admin" || pathname?.startsWith("/admin/")) return null;
 
   return (
     <>
@@ -51,3 +51,4 @@ export const ConsentedAnalytics = () => {
     </>
   );
 };
+

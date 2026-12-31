@@ -17,6 +17,8 @@ export type Kind = keyof typeof symbols;
 export const kinds = Object.keys(symbols) as Kind[];
 export type XY = { x: number; y: number };
 export type Mark = {
+  history?: { at: string; state: Stage }[];
+  meters?: number;
   ai?: boolean;
   id: string;
   kind: Kind;
@@ -29,6 +31,7 @@ export type Mark = {
   wire: string;
 };
 export type Floor = {
+  pricing?: Pricing;
   cabinet?: Cabinet;
   id: string;
   name: string;
@@ -112,8 +115,12 @@ export function fits(c: Cabinet, d: Device) {
 }
 export function removeFloor(floors: Floor[], id: string) {
   const rest = floors.filter((f) => f.id !== id);
-  if (floors[0]?.id === id && rest.length && floors[0].cabinet)
-    rest[0] = { ...rest[0], cabinet: floors[0].cabinet };
+  if (floors[0]?.id === id && rest.length)
+    rest[0] = {
+      ...rest[0],
+      cabinet: floors[0].cabinet,
+      pricing: floors[0].pricing,
+    };
   return rest;
 }
 export function inventory(f: Floor) {
@@ -131,4 +138,85 @@ export function inventory(f: Floor) {
     floor: f.name,
     items: Array.from(counts, ([key, count]) => [...JSON.parse(key), count]),
   };
+}
+export const stages = [
+  "Zaplanowane",
+  "W trakcie",
+  "Wykonane",
+  "Do poprawy",
+] as const;
+export type Stage = (typeof stages)[number];
+export const stage = (m: Mark) => m.history?.at(-1)?.state ?? stages[0];
+export function progress(m: Mark, state: Stage): Mark {
+  if (stage(m) === state) return m;
+  return {
+    ...m,
+    history: [...(m.history || []), { state, at: new Date().toISOString() }],
+  };
+}
+export type Pricing = Record<
+  string,
+  { labor: number; material: number; label?: string; skip?: boolean }
+>;
+export function quantities(floors: Floor[]) {
+  const groups = new Map<
+    string,
+    { name: string; unit: string; qty: number; missing: number }
+  >();
+  function add(name: string, unit: string, qty: number) {
+    const key = unit + " · " + name;
+    const item = groups.get(key) || { name, unit, qty: 0, missing: 0 };
+    item.qty += qty;
+    if (!qty) item.missing++;
+    groups.set(key, item);
+  }
+  for (const floor of floors)
+    for (const m of floor.marks) {
+      if (m.path.length === 1) add(symbols[m.kind][0], "pkt", 100);
+      else
+        add(
+          m.wire.trim() || "Trasa bez typu przewodu",
+          "m",
+          Math.round((m.meters || 0) * 100),
+        );
+    }
+  for (const d of floors[0]?.cabinet?.devices || [])
+    add(d.type + (d.name ? " · " + d.name : ""), "szt.", 100);
+  return Array.from(groups, ([key, item]) => ({ key, ...item }));
+}
+export function estimate(floors: Floor[], rates: Pricing) {
+  const items: { name: string; qty: number; unit: string; price: number }[] =
+    [];
+  let incomplete = 0,
+    labor = 0,
+    materials = 0;
+  for (const { key, name, unit, qty, missing } of quantities(floors)) {
+    const rate = rates[key];
+    if (rate?.skip) continue;
+    if (
+      missing ||
+      !rate ||
+      !(rate.labor || rate.material) ||
+      ![rate.labor, rate.material].every(
+        (n) => Number.isSafeInteger(n) && n >= 0 && n <= 100000000,
+      )
+    ) {
+      incomplete++;
+      continue;
+    }
+    if (rate.labor) {
+      labor += Math.round((qty * rate.labor) / 100);
+      items.push({ name: "Robocizna · " + name, unit, qty, price: rate.labor });
+    }
+    if (rate.material) {
+      materials += Math.round((qty * rate.material) / 100);
+      items.push({
+        name: rate.label || name,
+        unit: unit === "pkt" ? "kpl." : unit,
+        qty,
+        price: rate.material,
+      });
+    }
+  }
+  return { items, incomplete, labor, materials };
 }

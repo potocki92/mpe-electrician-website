@@ -29,6 +29,9 @@ import {
   type Kind,
   type XY,
 } from "@/lib/plan";
+import { Share } from "./Share";
+import { Costs, Worksite } from "./Worksite";
+import { stage, stages, progress, type Stage } from "@/lib/plan";
 import { CabinetView } from "./Cabinet";
 import { Assistant } from "./Assistant";
 import { renderPage } from "./pdf";
@@ -54,7 +57,9 @@ export function Editor({ project, initial }: Props) {
   const [revision, version] = useState(initial.revision);
   const [current, select] = useState(floors[0]?.id);
   const floor = floors.find((f) => f.id === current) || floors[0];
-  const [extra, openExtra] = useState<"din" | "ai">();
+  const [extra, openExtra] = useState<
+    "din" | "ai" | "site" | "cost" | "share"
+  >();
   const [pdf, isPDF] = useState(false);
   const [showAI, toggleAI] = useState(true);
   const [mode, tool] = useState<Mode>("pan");
@@ -152,7 +157,11 @@ export function Editor({ project, initial }: Props) {
       if (panel === "mark" && mark) {
         const image = await attach(form.get("photo") as File);
         const next = {
-          ...mark,
+          ...progress(mark, read("stage") as Stage),
+          meters:
+            mark.path.length > 1
+              ? Number(read("meters")) || undefined
+              : undefined,
           kind: read("kind") as Kind,
           circuit: read("circuit").toUpperCase(),
           height: read("height"),
@@ -392,7 +401,24 @@ export function Editor({ project, initial }: Props) {
               Warstwy
             </Button>
           </div>
-          <div className="flex items-center justify-center gap-2 pb-1 pt-1">
+          <div className="flex items-center gap-2 overflow-x-auto shrink-0 py-1 px-2 sm:justify-center">
+            {(
+              [
+                ["site", "Budowa"],
+                ["cost", "Wycena"],
+                ["share", "Klient"],
+              ] as const
+            ).map(([id, title]) => (
+              <Button
+                key={id}
+                size="sm"
+                variant="outline"
+                disabled={busy || !!path.length}
+                onClick={() => openExtra(id)}
+              >
+                {title}
+              </Button>
+            ))}
             <Button
               size="sm"
               variant="outline"
@@ -410,6 +436,36 @@ export function Editor({ project, initial }: Props) {
               Asystent AI
             </Button>
           </div>
+          {extra === "site" && (
+            <Worksite
+              floors={floors}
+              close={() => openExtra(undefined)}
+              apply={commit}
+              inspect={(f, m) => {
+                select(f.id);
+                reset();
+                openExtra(undefined);
+                details(m);
+              }}
+            />
+          )}
+          {extra === "cost" && (
+            <Costs
+              floors={floors}
+              close={() => openExtra(undefined)}
+              apply={commit}
+              rev={revision + (changed ? 1 : 0)}
+            />
+          )}
+          {extra === "share" && (
+            <Share
+              floors={floors}
+              close={() => openExtra(undefined)}
+              project={project}
+              rev={revision}
+              changed={changed}
+            />
+          )}
           {extra === "din" && (
             <CabinetView
               floors={floors}
@@ -711,6 +767,33 @@ export function Editor({ project, initial }: Props) {
                       </label>
                     )}
                   </div>
+                  <label>
+                    Status prac
+                    <select
+                      className={field}
+                      name="stage"
+                      defaultValue={stage(mark)}
+                    >
+                      {stages.map((s) => (
+                        <option key={s}>{s}</option>
+                      ))}
+                    </select>
+                  </label>
+                  {mark.path.length > 1 && (
+                    <label>
+                      Długość przewodu w metrach
+                      <input
+                        className={field}
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        max="10000"
+                        inputMode="decimal"
+                        name="meters"
+                        defaultValue={mark.meters}
+                      />
+                    </label>
+                  )}
                   <label>
                     Pomieszczenie
                     <input
