@@ -1,64 +1,67 @@
+export type Block = {
+  top: number;
+  bottom: number;
+  half: number;
+  radius: number;
+  badge?: boolean;
+};
 export type Point = { x: number; y: number; at: number };
-const clamp = (t: number) => Math.max(0, Math.min(1, t));
-
-// One half of the strip, measured in CSS pixels from the centre of the panel.
-export function strip(width: number, height: number) {
+export function outline(b: Block) {
+  const { top, bottom, half } = b;
+  const r = Math.min(b.radius, half, (bottom - top) / 2);
   const points: Point[] = [];
-  const edge = Math.min(
-    width / 2 - Math.max(7, Math.min(12, width * 0.02)),
-    660,
-  );
-  const bend = Math.min(54, height / 4);
   function add(x: number, y: number) {
     const prev = points.at(-1);
-    const at = prev ? prev.at + Math.hypot(x - prev.x, y - prev.y) : 0;
-    points.push({ x, y, at });
+    const delta = prev ? Math.hypot(x - prev.x, y - prev.y) : 0;
+    if (prev && delta < 0.00001) return;
+    points.push({ x, y, at: (prev?.at ?? 0) + delta });
   }
-  // Rounded turns leave the centre vertically, run across the gap, then hug the gutter.
-  const r = Math.min(17, bend / 3, edge / 4);
-  add(0, 0);
-  add(0, bend / 2 - r);
+  add(0, top);
+  add(half - r, top);
   for (let i = 1; i <= 12; i++) {
-    const a = (i * Math.PI) / 24;
-    add(r * (1 - Math.cos(a)), bend / 2 - r + r * Math.sin(a));
+    const angle = (i * Math.PI) / 24;
+    add(half - r + r * Math.sin(angle), top + r - r * Math.cos(angle));
   }
-  add(edge - r, bend / 2);
+  add(half, bottom - r);
   for (let i = 1; i <= 12; i++) {
-    const a = (i * Math.PI) / 24;
-    add(edge - r + r * Math.sin(a), bend / 2 + r * (1 - Math.cos(a)));
+    const angle = (i * Math.PI) / 24;
+    add(half - r + r * Math.cos(angle), bottom - r + r * Math.sin(angle));
   }
-  add(edge, bend);
-  const enter = points.at(-1)!.at;
-  for (const p of [...points].reverse()) add(p.x, height - p.y);
-  const length = points.at(-1)!.at;
-  return { points, enter, length, bend, height, edge };
+  add(0, bottom);
+  return points;
 }
-export type Strip = ReturnType<typeof strip>;
-export function litDistance(track: Strip, top: number, viewport: number) {
-  const { enter, length, bend, height } = track;
-  const aim = viewport * 0.58;
-  const y = aim - top;
-  if (y < bend)
-    return enter * clamp((y + viewport * 0.34) / (bend + viewport * 0.34));
-  if (y <= height - bend) return enter + y - bend;
-  return (
-    length -
-    enter +
-    enter * clamp((y - height + bend) / (bend + viewport * 0.2))
-  );
-}
-export function pointAt(points: Point[], at: number) {
-  if (at <= 0) return points[0];
+export function pointAt(points: Point[], distance: number) {
+  if (distance <= 0) return points[0];
   for (let i = 1; i < points.length; i++) {
-    const next = points[i],
-      prev = points[i - 1];
-    if (at > next.at) continue;
-    const t = (at - prev.at) / (next.at - prev.at);
-    return {
-      x: prev.x + (next.x - prev.x) * t,
-      y: prev.y + (next.y - prev.y) * t,
-      at,
-    };
+    const p = points[i],
+      a = points[i - 1];
+    if (distance > p.at) continue;
+    const t = (distance - a.at) / (p.at - a.at);
+    return { x: a.x + (p.x - a.x) * t, y: a.y + (p.y - a.y) * t, at: distance };
   }
   return points.at(-1)!;
+}
+// Adjacent cards in the same row share an outer perimeter. Keep a clear
+// vertical channel between successive outlines, including during reflow.
+export function arrange(blocks: Block[]) {
+  const rows: Block[] = [];
+  for (const b of blocks) {
+    const prev = rows.at(-1);
+    if (prev && Math.abs(prev.top - b.top) < 4) {
+      prev.half = Math.max(prev.half, b.half);
+      prev.bottom = Math.max(prev.bottom, b.bottom);
+    } else {
+      const next = { ...b };
+      if (prev && prev.bottom > next.top - 6) {
+        const seam = (prev.bottom + next.top) / 2;
+        prev.bottom = seam - 3;
+        next.top = seam + 3;
+      }
+      rows.push(next);
+    }
+  }
+  return rows.filter((b) => b.bottom > b.top);
+}
+export function progress(b: Block, scan: number) {
+  return Math.min(1, Math.max(0, (scan - b.top) / (b.bottom - b.top)));
 }
