@@ -1,3 +1,4 @@
+import type {Report} from "./time-report";
 import {type Quote,line,money,total,warsaw,datePL} from "./work";
 
 // Encode text as hex strings. Custom glyph names cover the Polish alphabet.
@@ -24,7 +25,7 @@ function wrap(text:string,size:number,width:number){
   return out;
 }
 
-export function buildPdf(q:Quote,jpeg:string){
+export function buildPdf(q:Quote|Report,jpeg:string){
   const objects:string[]=["",""];
   const add=(value:string)=>objects.push(value);
   for(const name of ["Helvetica","Helvetica-Bold"])add("<< /Type /Font /Subtype /Type1 /BaseFont /"+name+" /Encoding << /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [128 /"+names.split(" ").join(" /")+"] >> >>");
@@ -51,6 +52,12 @@ export function buildPdf(q:Quote,jpeg:string){
     text(92,39,"MPE  /  INSTALACJE ELEKTRYCZNE",12,true,gold);
     text(92,57,"Mateusz Potocki",10,true,"1 1 1");
     text(92,72,"ul. Cicha 5/4, 59-700 Bolesławiec",9,false,"0.85 0.86 0.87");
+    if("rows" in q){
+      text(390,42,"RAPORT  /  "+q.currency,15,true,"1 1 1");
+      text(390,65,q.period+"   •   MPE Admin",11,false,"1 1 1");
+      y=122;
+      return;
+    }
     text(402,42,"WYCENA  #"+q.number,15,true,"1 1 1");
     text(402,64,datePL(warsaw(new Date(q.created_at))),10,false,"1 1 1");
     y=128;
@@ -65,6 +72,21 @@ export function buildPdf(q:Quote,jpeg:string){
     y+=26;
   }
   page(true);
+  if("rows" in q){
+    q.rows.forEach(([label,value],idx)=>{
+      const lines=wrap(label,10,285);
+      const height=22+lines.length*14;
+      if(y+height>770){finish();page();}
+      if(idx===2)rect(36,y,523,height,gold);
+      else if(idx%2===0)rect(36,y,523,height,"0.96 0.97 0.98");
+      lines.forEach((s,i)=>text(46,y+21+i*14,s,10,idx<3));
+      text(348,y+21,value,10,true);
+      y+=height;
+    });
+    if(y>719){finish();page();}
+    text(36,y+22,"Wynik = otrzymane wpłaty i zaliczki minus zapisane koszty, według dat operacji.",9,false,grey);
+    text(36,y+38,"Czas w formacie godziny:minuty:sekundy. Pominięto anulowane wpisy i trwający pomiar.",9,false,grey);
+  }else{
   q.items.forEach((item,index)=>{
     const rows=wrap(item.name,10,215);
     const height=22+rows.length*13;
@@ -86,6 +108,7 @@ export function buildPdf(q:Quote,jpeg:string){
     y+=76;text(36,y,"UWAGI",9,true,grey);
     note.forEach((s,i)=>text(36,y+19+i*14,s));
   }
+  }
   finish();
   objects[0]="<< /Type /Catalog /Pages 2 0 R >>";
   objects[1]="<< /Type /Pages /Count "+pages.length+" /Kids ["+pages.map(n=>n+" 0 R").join(" ")+"] >>";
@@ -98,7 +121,7 @@ export function buildPdf(q:Quote,jpeg:string){
   file+="xref\n0 "+(objects.length+1)+"\n"+index+"trailer\n<< /Size "+(objects.length+1)+" /Root 1 0 R >>\nstartxref\n"+offset+"\n%%EOF";
   return Uint8Array.from(file,c=>c.charCodeAt(0));
 }
-export async function downloadQuote(q:Quote){
+export async function downloadQuote(q:Quote|Report){
   const img=new Image();
   img.src="/images/brand.png";
   await img.decode();
@@ -109,7 +132,7 @@ export async function downloadQuote(q:Quote){
   const bytes=buildPdf(q,atob(canvas.toDataURL("image/jpeg",.96).split(",")[1]));
   const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
   const link=document.createElement("a");
-  link.href=url;link.download="MPE-wycena-"+q.number+".pdf";
+  link.href=url;link.download="rows" in q?"MPE-raport-"+q.period+"-"+q.currency+".pdf":"MPE-wycena-"+q.number+".pdf";
   document.body.append(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
