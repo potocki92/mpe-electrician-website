@@ -106,7 +106,7 @@ export function LeadList({ leads, onStatusChange, onMutation }: LeadListProps) {
     const id=params.get("lead");
     if(!id || !leads.some(l=>l.id===id)) return;
     openLead(id);
-    history.replaceState(history.state,"","/admin");
+    history.replaceState(history.state,"","/admin?view=leads");
   },[leads]);
   const reply = () => { setReplyStarted(true); setView("reply"); };
   const mutate = async (action: () => Promise<unknown>, message: string, close = false) => {
@@ -163,6 +163,7 @@ export function LeadList({ leads, onStatusChange, onMutation }: LeadListProps) {
       {drawerError && <p role="alert" className="mb-4 rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">{drawerError}</p>}
       {feedback && <p role="status" className="mb-4 text-sm text-emerald-400">{feedback}</p>}
       <div hidden={view !== "details"} className="space-y-5">
+        {!selected.deleted_at && <Button asChild variant="outline" className="w-full"><a href={"/admin?view=projects&from="+selected.id}>Klient i projekt →</a></Button>}
         {related.has(selected.id)&&<details open={similar(selected.id)} className="rounded-xl border border-amber-400/30 p-3 text-sm">
           <summary className="cursor-pointer font-semibold text-amber-300">{similar(selected.id)?"Możliwy duplikat":"Oznaczone jako osobne"}</summary>
           <p className="my-2 text-xs text-muted-foreground">Ten sam kontakt w ciągu 7 dni lub ten sam kontakt i opis w ciągu 90 dni. Oba zgłoszenia pozostają w bazie.</p>
