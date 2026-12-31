@@ -22,13 +22,13 @@ import { HeroStatsProps } from "./types";
 export const HeroStats = ({ className = "" }: HeroStatsProps) => {
   return (
     <div
-      className={`relative mt-20 w-full max-w-5xl md:mx-auto rounded-2xl border border-white/10 bg-black/40 backdrop-blur-xl shadow-2xl overflow-hidden ${className}`}
+      className={`@container relative mt-12 sm:mt-16 lg:mt-20 w-full max-w-5xl md:mx-auto rounded-2xl border border-white/10 bg-black/40 backdrop-blur-xl shadow-2xl overflow-hidden ${className}`}
     >
       {/* Decorative highlight line */}
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-3/4 h-0.5 bg-linear-to-r from-transparent via-yellow-500 to-transparent opacity-50 shadow-[0_0_15px_rgba(234,179,8,0.8)]" />
 
       {/* Stats grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/10">
+      <div className="grid grid-cols-1 @min-[39rem]:grid-cols-3 divide-y @min-[39rem]:divide-y-0 @min-[39rem]:divide-x divide-white/10">
         {HERO_STATS.map((stat, idx) => (
           <HeroStatItem
             key={idx}
