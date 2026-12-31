@@ -76,7 +76,7 @@ export const ServicesClient = () => {
         </Section.Header>
         <Section.Body>
           {status !== "live" && (
-            <div data-light="card" role="status" className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-4 text-sm text-yellow-100 flex flex-wrap items-center justify-between gap-2">
+            <div role="status" className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-4 text-sm text-yellow-100 flex flex-wrap items-center justify-between gap-2">
               <span>{status === "loading" ? "Sprawdzam aktualność cennika." : "Wyświetlamy ostatnio dostępny cennik. Cenę i dostępność potwierdzę przy wycenie."}</span>
               {status === "fallback" && <button type="button" className="underline" onClick={refresh}>Odśwież</button>}
             </div>
@@ -86,14 +86,13 @@ export const ServicesClient = () => {
           <div className="my-12">
             <div className="flex items-center gap-4 mb-12">
               <div className="h-px bg-white/10 grow" />
-              <h3 data-light="label" className="text-white/50 uppercase tracking-widest text-[10px] font-black whitespace-nowrap">
+              <h3 className="text-white/50 uppercase tracking-widest text-[10px] font-black whitespace-nowrap">
                 Drobne prace i montaż
               </h3>
               <div className="h-px bg-white/10 grow" />
             </div>
             
           </div>
-          <div data-light="pricing">
           {singles.length ? <ResponsiveDataGrid
             data={singles}
             columns={columns}
@@ -106,7 +105,6 @@ export const ServicesClient = () => {
             protokołu lub odbioru instalacji, wykonuje je odrębnie osoba z odpowiednimi
             kwalifikacjami. Nie oferuję samodzielnych pomiarów odbiorczych.
           </p>
-          </div>
         </Section.Body>
       </div>
     </Section>

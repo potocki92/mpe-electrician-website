@@ -28,7 +28,7 @@ export const ContactSection = () => {
     <Section ref={ref} id="contact" className="relative">
       <ContactBackground />
       <Section.Header>
-        <Section.Badge><span data-led-end="">{CONTACT_CONTENT.badge}</span></Section.Badge>
+        <Section.Badge>{CONTACT_CONTENT.badge}</Section.Badge>
         <Section.Title highlightedWord={CONTACT_CONTENT.highlightedWord}>
           {CONTACT_CONTENT.title}
         </Section.Title>
