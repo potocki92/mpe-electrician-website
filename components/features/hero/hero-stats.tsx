@@ -22,6 +22,7 @@ import { HeroStatsProps } from "./types";
 export const HeroStats = ({ className = "" }: HeroStatsProps) => {
   return (
     <div
+      data-led-source=""
       className={`@container relative mt-12 sm:mt-16 lg:mt-20 w-full max-w-5xl md:mx-auto rounded-2xl border border-white/10 bg-black/40 backdrop-blur-xl shadow-2xl overflow-hidden ${className}`}
     >
       {/* Decorative highlight line */}
