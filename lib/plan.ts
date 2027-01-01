@@ -5,6 +5,9 @@ export const symbols = {
   stairs: ["Łącznik schodowy", "#b45309", "ŁS"],
   cross: ["Łącznik krzyżowy", "#b45309", "ŁK"],
   light: ["Światło", "#b45309", "⊗"],
+  feed: ["Wypust zasilający", "#c2410c", "W"],
+  bell: ["Dzwonek", "#475569", "D"],
+  push: ["Przycisk dzwonka", "#475569", "PD"],
   power: ["Siła 400 V", "#c2410c", "3F"],
   lan: ["Internet / TV", "#047857", "IT"],
   knx: ["KNX", "#7e22ce", "K"],
@@ -69,7 +72,7 @@ export function assets(floors: Floor[]) {
   return new Set(
     floors
       .flatMap((f) => [f.image, ...f.marks.map((m) => m.photo)])
-      .filter((v): v is string => !!v),
+      .filter((v): v is string => !!v && !v.startsWith("pdf:")),
   );
 }
 export function planKey(project: string, id: string) {

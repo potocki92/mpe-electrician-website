@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { type Floor, planKey, symbols } from "@/lib/plan";
+import { type Floor, symbols } from "@/lib/plan";
 import { type Snapshot } from "@/lib/review";
 import { money, total } from "@/lib/work";
 import { planQuote } from "./Worksite";
 import { AdminDrawer } from "../AdminDrawer";
 import { Button } from "@/components/ui/button";
+import { loadPlanImage } from "./media";
 async function render(project: string, f: Floor) {
   const canvas = document.createElement("canvas");
   const w = (canvas.width = Math.round(2000 * Math.min(f.ratio, 1)));
@@ -15,10 +16,7 @@ async function render(project: string, f: Floor) {
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, w, h);
   if (f.image) {
-    const { data } = await createClient()
-      .storage.from("mpe-plans")
-      .download(planKey(project, f.image));
-    if (!data) throw Error("Nie udało się pobrać rzutu.");
+    const data = await loadPlanImage(project, f.image);
     const url = URL.createObjectURL(data);
     try {
       const img = new Image();

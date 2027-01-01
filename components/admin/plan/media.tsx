@@ -3,6 +3,24 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { planKey } from "@/lib/plan";
 
+import { renderPage } from "./pdf";
+
+export async function loadPlanImage(project: string, id: string) {
+  if (/^pdf:[0-9a-f-]{36}$/.test(id)) {
+    const response = await fetch("/admin/attachments/" + id.slice(4), {
+      cache: "no-store",
+      credentials: "same-origin",
+    });
+    if (!response.ok) throw Error("Załącznik PDF jest niedostępny.");
+    const blob = await response.blob();
+    return renderPage(new File([blob], "plan.pdf", {type:"application/pdf"}), 1);
+  }
+  const { data, error } = await createClient().storage.from("mpe-plans")
+    .download(planKey(project, id));
+  if (error || !data) throw Error("Nie udało się pobrać rzutu.");
+  return data;
+}
+
 export async function picture(file: File) {
   const ext = (
     { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as Record<
@@ -47,14 +65,7 @@ export function PrivateImage({
     set("");
     async function load() {
       try {
-        const blob =
-          file ||
-          (
-            await createClient()
-              .storage.from("mpe-plans")
-              .download(planKey(project, id))
-          ).data;
-        if (!blob) throw Error();
+        const blob = file || await loadPlanImage(project, id);
         if (live) {
           url = URL.createObjectURL(blob);
           set(url);
