@@ -7,7 +7,10 @@ import { createClient } from "@/lib/supabase/client";
 import type { Floor } from "@/lib/plan";
 import { Editor } from "@/components/admin/plan/Editor";
 
+import { InstallationView } from "@/components/admin/plan/InstallationView";
+
 function Plan({ id }: { id: string }) {
+  const source = useSearchParams().get("source") === "e2";
   const { user, isLoading } = useAdminAuth();
   const [data, set] = useState<{
     name: string;
@@ -55,6 +58,8 @@ function Plan({ id }: { id: string }) {
       </div>
     );
   if (!data || !user) return <p className="p-8">Otwieram plan…</p>;
+  if (id === "b400cd1b-4723-4c43-8881-3bc7a9c440ee" && !source)
+    return <InstallationView project={id} />;
   return <Editor project={id} initial={data} />;
 }
 function Selected() {
@@ -68,3 +73,4 @@ export default function Page() {
     </Suspense>
   );
 }
+
