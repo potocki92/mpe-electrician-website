@@ -24,6 +24,7 @@ async function unpack(input: string) {
 export function InstallationView({project}: {project: string}) {
   const [html, display] = useState("");
   const [error, fail] = useState(false);
+  const [attempt, retry] = useState(0);
   const frame = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
     let active = true;
@@ -67,15 +68,12 @@ export function InstallationView({project}: {project: string}) {
       active=false;
       window.removeEventListener("message",receive);
     };
-  },[project]);
-  return <div className="flex h-dvh flex-col bg-white text-sm text-slate-900">
-    <nav className="flex shrink-0 items-center justify-between gap-2 border-b px-3 py-2">
-      <a href="/admin?view=projects">← Projekty</a>
-      <a className="rounded-lg border px-3 py-2 font-semibold" href={"/admin/plan?project="+project+"&source=e2"}>Rzut E-2 i wycena →</a>
-    </nav>
-    {error ? <p className="p-5">Nie udało się otworzyć modelu instalacji. <button onClick={()=>location.reload()} className="underline">Spróbuj ponownie</button></p> :
+  },[project,attempt]);
+  return <div className="flex h-full flex-col bg-white text-sm text-slate-900">
+    {error ? <p className="p-5">Nie udało się otworzyć modelu instalacji. <button onClick={()=>{fail(false);retry(v=>v+1)}} className="underline">Spróbuj ponownie</button></p> :
       html ? <iframe ref={frame} sandbox="allow-scripts allow-forms allow-downloads allow-modals"
         className="min-h-0 w-full flex-1 border-0" title="Instalacje domu" srcDoc={html}/> :
         <p className="p-5">Wczytuję instalacje…</p>}
   </div>;
 }
+

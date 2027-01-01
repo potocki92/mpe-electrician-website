@@ -8,12 +8,14 @@ const presets = { FR: 4, SPD: 4, RCD: 2, MCB: 1, RCBO: 2, KNX: 4, Inny: 1 };
 const field = "w-full rounded-xl border bg-background p-2 text-base";
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 export function CabinetView({
-  floors,
+  floors, inactive, toggle,
   close,
   apply,
   jump,
 }: {
   floors: Floor[];
+  inactive: string[];
+  toggle: (c:string)=>void;
   close: () => void;
   apply: (c: Cabinet) => void;
   jump: (floor: string, circuit: string) => void;
@@ -31,6 +33,8 @@ export function CabinetView({
       floors.flatMap((f) => f.marks.map((m) => m.circuit)).filter(Boolean),
     ),
   ).sort((a,b)=>a.localeCompare(b,"pl",{numeric:true}));
+  const [din, showDIN] = useState(!circuits.length);
+  const [query, search] = useState("");
   function resize(next: Cabinet) {
     if (next.devices.every((d) => fits(next, d))) {
       set(next);
@@ -57,7 +61,7 @@ export function CabinetView({
       description="Wspólna dla wszystkich kondygnacji"
       onClose={close}
       dirty={dirty}
-      footer={
+      footer={din || dirty ? (
         <Button
           disabled={!!draft}
           className="w-full h-12"
@@ -65,9 +69,15 @@ export function CabinetView({
         >
           Zastosuj układ na planie
         </Button>
+        ) : <Button className="w-full h-12" onClick={close}>Wróć do planu</Button>
       }
     >
       <div className="space-y-4 text-sm">
+        <div className="flex gap-2">
+          <Button disabled={!!draft} aria-pressed={!din} variant={!din?"default":"outline"} onClick={()=>showDIN(false)}>Obwody ({circuits.length})</Button>
+          <Button aria-pressed={din} variant={din?"default":"outline"} onClick={()=>showDIN(true)}>Moduły DIN</Button>
+        </div>
+        {din ? <>
         <div className="grid grid-cols-2 gap-3">
           <label>
             Szyny DIN
@@ -286,39 +296,42 @@ export function CabinetView({
               {d.circuit} {d.name}
             </button>
           ))}
-        <h3 className="font-semibold">Obwody na rzutach</h3>
-        {circuits.length === 0 && (
-          <p>Przypisz obwód do punktu lub trasy na planie.</p>
-        )}
-        {circuits.map((x) => (
-          <div key={x} className="space-y-1">
-            <b>{x} {floors[0]?.drawing?.labels[x]}</b> ·{" "}
-            {c.devices
-              .filter((d) => d.circuit === x)
-              .map((d) => d.type)
-              .join(", ") || "bez aparatu"}
-            {floors.map((f) => {
-              const ms = f.marks.filter((m) => m.circuit === x);
-              return ms.length ? (
-                <button
-                  key={f.id}
-                  disabled={!!draft}
-                  className="block w-full rounded-lg border p-2 text-left"
-                  onClick={() => {
-                    if (c !== initial && dirty) apply(c);
-                    jump(f.id, x);
-                  }}
-                >
-                  {f.name} · punkty{" "}
-                  {ms.filter((m) => m.path.length === 1).length} · trasy{" "}
-                  {ms.filter((m) => m.path.length > 1).length} →
+        </> : <>
+          <p>Symulacja zasilania · przełącz obwód i sprawdź jego punkty na rzucie.</p>
+          <input type="search" className={field} aria-label="Szukaj obwodu" placeholder="Numer obwodu lub pomieszczenie" value={query} onChange={e=>search(e.target.value)}/>
+          {circuits.map(x=>{
+            const points=floors.flatMap(f=>f.marks.filter(m=>m.circuit===x));
+            const rooms=[...new Set(points.map(m=>m.room).filter(Boolean))].join(" · ");
+            const label=floors.find(f=>f.drawing?.labels[x])?.drawing?.labels[x];
+            if(!(x+" "+(label||"")+" "+rooms).toLowerCase().includes(query.trim().toLowerCase()))return null;
+            const on=!inactive.includes(x);
+            return <section key={x} className="rounded-2xl border bg-card p-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0 break-words">
+                  <strong>Obwód {x}{label?" · "+label:""}</strong>
+                  <p className="my-1 text-xs text-muted-foreground">{rooms}</p>
+                  <p className="text-xs">{c.devices.filter(d=>d.circuit===x).map(d=>d.type).join(", ") || "Bez przypisanego aparatu"}</p>
+                </div>
+                <button type="button" role="switch" aria-label={"Zasilanie obwodu "+x} aria-checked={on} onClick={()=>toggle(x)}
+                  className="flex shrink-0 flex-col items-center gap-1 rounded-xl border bg-slate-100 px-3 py-2 text-[10px] font-bold text-slate-800">
+                  <span className="relative block h-10 w-7 rounded bg-slate-300 shadow-inner"><span className={"absolute inset-x-0 h-5 rounded border-b-4 shadow "+(on?"top-0 border-emerald-950 bg-emerald-700":"bottom-0 border-slate-800 bg-slate-500")}/></span>
+                  {on?"I · WŁ":"O · WYŁ"}
                 </button>
-              ) : null;
-            })}
-          </div>
-        ))}
+              </div>
+              {floors.map(f=>{
+                const ms=f.marks.filter(m=>m.circuit===x);
+                return ms.length ? <button key={f.id} type="button" className="mt-2 block w-full rounded-lg bg-muted p-3 text-left font-semibold" onClick={()=>{
+                  if(c!==initial && dirty)apply(c);
+                  jump(f.id,x);
+                }}>{f.name} · {ms.filter(m=>m.path.length===1).length} pkt · {ms.filter(m=>m.path.length>1).length} tras →</button>:null;
+              })}
+            </section>
+          })}
+          {!circuits.length && <p>Przypisz punktom numery obwodów na planie.</p>}
+        </>}
       </div>
     </AdminDrawer>
   );
 }
+
 

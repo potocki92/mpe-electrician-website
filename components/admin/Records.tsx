@@ -1,5 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Plus, ChevronRight, ArrowLeft } from "lucide-react";
@@ -10,6 +11,9 @@ import { stages, type Workspace } from "@/lib/crm";
 import { related, period } from "@/lib/work";
 import type { Lead } from "@/types/domain";
 
+const InlinePlan = dynamic(() => import("./plan/PlanWorkspace").then(m => m.InlinePlan), {
+  loading: () => <p role="status">Otwieram plan…</p>,
+});
 const field =
   "mt-1 block w-full min-w-0 rounded-xl border bg-background px-3 py-3 text-base [color-scheme:dark]";
 const card = "rounded-2xl border bg-card p-4 sm:p-5 break-words";
@@ -237,11 +241,7 @@ export function Records({ data, leads, refresh }: Props) {
               {project ? project.notes : owner?.notes}
             </p>
             {project && (
-              <Button asChild className="mt-5 h-12 w-full rounded-xl sm:w-auto">
-                <Link href={"/admin/plan?project=" + project.id}>
-                  Plan instalacji →
-                </Link>
-              </Button>
+              <InlinePlan key={project.id} id={project.id} />
             )}
             {project && (
               <div className="mt-3 flex flex-wrap gap-2">
@@ -548,3 +548,4 @@ export async function saveRecord(
     return (isClient ? clients : projects) + "&id=" + data.id;
   }
 }
+

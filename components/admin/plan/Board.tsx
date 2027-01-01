@@ -9,9 +9,11 @@ import {
   type XY,
   type Kind,
 } from "@/lib/plan";
+import { diagramIcon } from "./schematic";
 import { PrivateImage } from "./media";
 
 type Props = {
+  technical: boolean;
   selectedRoom: string;
   original: boolean;
   simulation: boolean;
@@ -30,7 +32,7 @@ type Props = {
   move: (m: Mark) => void;
 };
 export function Board({
-  selectedRoom, original, simulation, inactive, toggle,
+  technical, selectedRoom, original, simulation, inactive, toggle,
   project,
   floor,
   files,
@@ -61,7 +63,7 @@ export function Board({
     const el = view.current!;
     const observer = new ResizeObserver(() =>
       resize(
-        Math.min(el.clientWidth - 24, (el.clientHeight - 24) * floor.ratio),
+        Math.max(0, Math.min(el.clientWidth - 24, (el.clientHeight - 24) * floor.ratio)),
       ),
     );
     observer.observe(el);
@@ -196,7 +198,8 @@ export function Board({
             const route = m.path.length > 1;
             const [label, color, code] = symbols[m.kind];
             const off = simulation && inactive.includes(m.circuit);
-            const size = drawing ? Math.max(12, Math.min(30, width * zoom / 54)) : undefined;
+            const diagram = technical && !route;
+            const size = diagram ? Math.max(17, Math.min(38, width * zoom / 42)) : drawing ? Math.max(12, Math.min(30, width * zoom / 54)) : undefined;
             return (
               <button
                 key={m.id + i}
@@ -212,11 +215,13 @@ export function Board({
                 style={{
                   left: p.x * 100 + "%",
                   top: p.y * 100 + "%",
-                  backgroundColor: off ? "#68727b" : color,
+                  backgroundColor: diagram ? "transparent" : off ? "#68727b" : color,
                   opacity: off ? 0.48 : 1,
-                  boxShadow: simulation && !off && m.kind === "light" ? "0 0 15px 7px #ffc437" : undefined,
-                  ...(size && !route ? {width:size,height:size,fontSize:Math.max(8,size*0.44),lineHeight:1,borderWidth:1} : {}),
+                  boxShadow: simulation && !off && m.kind === "light" ? "0 0 15px 7px #ffc437" : diagram ? "none" : undefined,
+                  filter: off ? "grayscale(1)" : undefined,
+                  ...(size && !route ? {width:size,height:size,fontSize:Math.max(8,size*0.44),lineHeight:1,borderWidth:diagram ? 0 : 1} : {}),
                 }}
+                title={label+" · "+m.room+(m.circuit?" · Obwód "+m.circuit:"")}
                 className={
                   "absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white text-[11px] font-bold text-white shadow-md " +
                   (mode === "pan" ? "touch-none " : "pointer-events-none ") +
@@ -261,9 +266,9 @@ export function Board({
                   suppress.current = false;
                 }}
               >
-                {!route && code}
+                {diagram ? <img draggable={false} src={diagramIcon(m)} className="pointer-events-none size-full" alt="" /> : !route && code}
                 {!route && m.circuit && (!size || size >= 24) && (
-                  <span className="pointer-events-none absolute top-full mt-0.5 whitespace-nowrap rounded bg-black/80 px-1 text-[10px]">
+                  <span className={"pointer-events-none absolute whitespace-nowrap rounded px-1 text-[10px] font-bold leading-tight "+(diagram?"top-[91%] bg-white/90 text-slate-800":"top-full mt-0.5 bg-black/80")}>
                     {m.circuit}
                   </span>
                 )}
@@ -286,4 +291,5 @@ export function Board({
     </div>
   );
 }
+
 

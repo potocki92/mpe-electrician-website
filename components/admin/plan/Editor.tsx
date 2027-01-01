@@ -1,7 +1,6 @@
 "use client";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import {
-  ChevronLeft,
   Layers,
   Plus,
   Minus,
@@ -70,6 +69,7 @@ export function Editor({ project, initial }: Props) {
   const [zoom, scale] = useState(1);
   const [hidden, hide] = useState<Kind[]>([]);
   const [room, chooseRoom] = useState("");
+  const [technical, schematic] = useState(true);
   const [original, source] = useState(false);
   const [simulation, simulate] = useState(false);
   const [inactive, cut] = useState<string[]>([]);
@@ -327,27 +327,8 @@ export function Editor({ project, initial }: Props) {
     </option>
   ));
   return (
-    <main className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
+    <div className="flex h-full flex-col overflow-hidden bg-background text-foreground">
       <header className="flex items-center gap-2 border-b p-2 sm:px-5">
-        <a
-          aria-label="Wróć do projektu"
-          className="grid size-10 shrink-0 place-items-center rounded-xl border"
-          href={"/admin?view=projects&id=" + project}
-          onClick={(e) => {
-            if (busy) e.preventDefault();
-            else if (changed || path.length) {
-              e.preventDefault();
-              if (
-                confirm("Wrócić do projektu i odrzucić niezapisane zmiany?")
-              ) {
-                window.removeEventListener("beforeunload", warn);
-                window.location.assign(e.currentTarget.href);
-              }
-            }
-          }}
-        >
-          <ChevronLeft />
-        </a>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-sm font-semibold">{initial.name}</h1>
           <p className="text-xs text-muted-foreground">
@@ -442,6 +423,17 @@ export function Editor({ project, initial }: Props) {
             </Button>
           </div>
           <div className="flex items-center gap-2 overflow-x-auto shrink-0 py-1 px-2 sm:justify-center">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy || !!path.length}
+              onClick={() => openExtra("din")}
+            >
+              Rozdzielnica
+            </Button>
+            <Button type="button" size="sm" variant="outline" aria-pressed={technical} onClick={()=>schematic(v=>!v)}>
+              Symbole {technical?"schematyczne":"kolorowe"}
+            </Button>
             {(
               [
                 ["site", "Budowa"],
@@ -460,14 +452,6 @@ export function Editor({ project, initial }: Props) {
                 {title}
               </Button>
             ))}
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={busy || !!path.length}
-              onClick={() => openExtra("din")}
-            >
-              Rozdzielnica
-            </Button>
             <Button
               size="sm"
               variant="outline"
@@ -510,13 +494,15 @@ export function Editor({ project, initial }: Props) {
           {extra === "din" && (
             <CabinetView
               floors={floors}
+              inactive={inactive}
+              toggle={(c)=>{simulate(true);tool("pan");toggle(c)}}
               close={() => openExtra(undefined)}
               apply={(cabinet) => {
                 commit([{ ...floors[0], cabinet }, ...floors.slice(1)]);
                 openExtra(undefined);
               }}
               jump={(id, c) => {
-                reset();
+                toggleAI(true); tool("pan"); source(false); chooseRoom(""); hide([]); scale(1); draw([]);
                 select(id);
                 focus(c);
                 openExtra(undefined);
@@ -545,9 +531,10 @@ export function Editor({ project, initial }: Props) {
           <div className="relative flex min-h-0 flex-1 flex-col" inert={busy}>
             <Board
               key={floor.id}
+              technical={technical}
               selectedRoom={room}
               original={original}
-              simulation={!!drawing && simulation}
+              simulation={simulation}
               inactive={inactive}
               toggle={toggle}
               project={project}
@@ -588,8 +575,8 @@ export function Editor({ project, initial }: Props) {
             </div>
           </div>
           <div className="space-y-2 border-t p-2 pb-[max(10px,env(safe-area-inset-bottom))] sm:px-5">
-            {simulation && drawing ? <div className="space-y-2">
-              <p className="text-center text-xs">Symulacja · dotknij numeru lub punktu, aby przełączyć cały obwód</p>
+            {simulation ? <div className="space-y-2">
+              <p className="text-center text-xs">Symulacja · przełącz numer lub punkt {!drawing && <button className="underline" onClick={()=>{simulate(false);cut([])}}>Zakończ</button>}</p>
               <div className="flex gap-1 overflow-x-auto">
                 {circuits.map(c=><button type="button" key={c} aria-pressed={!inactive.includes(c)}
                   onClick={()=>toggle(c)} className={"min-w-10 rounded-lg px-2 py-1 text-xs font-bold text-white "+(inactive.includes(c)?"bg-slate-500":"bg-emerald-700")}>{c}<br/>{inactive.includes(c)?"WYŁ":"WŁ"}</button>)}
@@ -1004,7 +991,8 @@ export function Editor({ project, initial }: Props) {
           )}
         </AdminDrawer>
       )}
-    </main>
+    </div>
   );
 }
+
 

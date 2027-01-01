@@ -7,6 +7,7 @@ import { money, total } from "@/lib/work";
 import { planQuote } from "./Worksite";
 import { AdminDrawer } from "../AdminDrawer";
 import { Button } from "@/components/ui/button";
+import { diagramIcon } from "./schematic";
 import { loadPlanImage } from "./media";
 async function render(project: string, f: Floor) {
   const canvas = document.createElement("canvas");
@@ -31,7 +32,7 @@ async function render(project: string, f: Floor) {
   }
   const legend = new Set<string>();
   for (const m of [...f.marks].sort((a, b) => b.path.length - a.path.length)) {
-    const [name, color, code] = symbols[m.kind];
+    const [name, color] = symbols[m.kind];
     const p = m.path[0];
     if (!p) continue;
     ctx.strokeStyle = color;
@@ -43,17 +44,14 @@ async function render(project: string, f: Floor) {
       ctx.stroke();
       legend.add("Trasa · " + name);
     } else {
-      legend.add(code + " · " + name);
-      ctx.beginPath();
-      ctx.arc(p.x * w, p.y * h, 17, 0, 2 * Math.PI);
-      ctx.fillStyle = color;
-      ctx.fill();
-      ctx.fillStyle = "#fff";
+      legend.add(name);
+      const glyph = new Image();
+      glyph.src = diagramIcon(m);
+      await glyph.decode();
+      ctx.drawImage(glyph, p.x*w-19, p.y*h-19, 38, 38);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.font = "bold 17px sans-serif";
-      ctx.fillText(code, p.x * w, p.y * h);
-      if (f.drawing && m.circuit) {
+      if (m.circuit) {
         ctx.fillStyle = "#182d35";
         ctx.font = "bold 14px sans-serif";
         ctx.fillText(m.circuit, p.x * w, p.y * h + 26);
@@ -274,4 +272,5 @@ export function Share({
     </AdminDrawer>
   );
 }
+
 
