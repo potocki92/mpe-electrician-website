@@ -461,7 +461,7 @@ export function Editor({ project, initial }: Props) {
               disabled={busy || !!path.length}
               onClick={() => openExtra("ai")}
             >
-              Asystent AI
+              Nuna AI
             </Button>
           </div>
           {extra === "site" && (
@@ -512,22 +512,9 @@ export function Editor({ project, initial }: Props) {
           )}
           {extra === "ai" && (
             <Assistant
-              project={project}
               floors={floors}
               floor={floor}
-              file={floor.image ? files.current.get(floor.image) : undefined}
               close={() => openExtra(undefined)}
-              apply={(add) => {
-                commit(
-                  floors.map((f) =>
-                    f.id === floor.id
-                      ? { ...f, marks: [...f.marks, ...add] }
-                      : f,
-                  ),
-                );
-                reset();
-                openExtra(undefined);
-              }}
             />
           )}
           <div className="relative flex min-h-0 flex-1 flex-col" inert={busy}>

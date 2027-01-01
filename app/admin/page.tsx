@@ -6,6 +6,7 @@ import {
   RefreshCw,
   Calculator,
   Package,
+  Sparkles,
   Images,
   ChartNoAxesColumn,
   ShieldCheck,
@@ -48,6 +49,7 @@ async function rows<T>(table: string, fields = "*") {
   }
 }
 const tools = [
+  ["Nuna AI", "/admin/nuna", Sparkles],
   ["Finanse", "/admin/finanse", Wallet],
   ["Magazyn i zakupy", "/admin/realizacja", Package],
   ["Harmonogram", "/admin/realizacja?tab=schedule", CalendarDays],
@@ -104,6 +106,7 @@ function Dashboard({ data, leads }: { data: Workspace; leads: Lead[] }) {
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
+        <Button asChild variant="outline"><Link href="/admin/nuna"><Sparkles/>Nuna AI</Link></Button>
         <Button asChild>
           <Link href="/admin?view=clients&new=1">
             <UserPlus />
