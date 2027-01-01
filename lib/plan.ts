@@ -38,6 +38,7 @@ export type Floor = {
   cabinet?: Cabinet;
   id: string;
   name: string;
+  drawing?: { svg: string; left: number; top: number; width: number; height: number; labels: Record<string,string> };
   image?: string;
   ratio: number;
   marks: Mark[];
@@ -223,3 +224,4 @@ export function estimate(floors: Floor[], rates: Pricing) {
   }
   return { items, incomplete, labor, materials };
 }
+

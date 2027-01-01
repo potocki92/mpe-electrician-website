@@ -30,7 +30,7 @@ export function CabinetView({
     new Set(
       floors.flatMap((f) => f.marks.map((m) => m.circuit)).filter(Boolean),
     ),
-  ).sort();
+  ).sort((a,b)=>a.localeCompare(b,"pl",{numeric:true}));
   function resize(next: Cabinet) {
     if (next.devices.every((d) => fits(next, d))) {
       set(next);
@@ -292,7 +292,7 @@ export function CabinetView({
         )}
         {circuits.map((x) => (
           <div key={x} className="space-y-1">
-            <b>{x}</b> ·{" "}
+            <b>{x} {floors[0]?.drawing?.labels[x]}</b> ·{" "}
             {c.devices
               .filter((d) => d.circuit === x)
               .map((d) => d.type)
@@ -321,3 +321,4 @@ export function CabinetView({
     </AdminDrawer>
   );
 }
+

@@ -12,6 +12,11 @@ import {
 import { PrivateImage } from "./media";
 
 type Props = {
+  selectedRoom: string;
+  original: boolean;
+  simulation: boolean;
+  inactive: string[];
+  toggle: (c: string) => void;
   project: string;
   floor: Floor;
   files: Map<string, File>;
@@ -25,6 +30,7 @@ type Props = {
   move: (m: Mark) => void;
 };
 export function Board({
+  selectedRoom, original, simulation, inactive, toggle,
   project,
   floor,
   files,
@@ -37,6 +43,7 @@ export function Board({
   edit,
   move,
 }: Props) {
+  const drawing = floor.drawing;
   const board = useRef<HTMLDivElement>(null);
   const suppress = useRef(false);
   const view = useRef<HTMLDivElement>(null);
@@ -70,6 +77,21 @@ export function Board({
       (el.scrollTop + el.clientHeight / 2) * scale - el.clientHeight / 2;
     previous.current = zoom;
   }, [zoom]);
+  const centered = useRef("");
+  useEffect(() => {
+    if (!selectedRoom) { centered.current = ""; return; }
+    if (centered.current === selectedRoom || !board.current || !view.current) return;
+    const points = floor.marks.filter(m=>m.room===selectedRoom).flatMap(m=>m.path);
+    if (!points.length) return;
+    const center = (axis: "x"|"y") => {
+      const coords = points.map(p=>p[axis]);
+      return (Math.min(...coords) + Math.max(...coords))/2;
+    };
+    const el = view.current;
+    el.scrollLeft = center("x")*board.current.clientWidth - el.clientWidth/2 + 12;
+    el.scrollTop = center("y")*board.current.clientHeight - el.clientHeight/2 + 12;
+    centered.current = selectedRoom;
+  }, [selectedRoom, floor, zoom]);
   const xy = (e: { clientX: number; clientY: number }) =>
     locate(e.clientX, e.clientY, board.current!.getBoundingClientRect());
   function shift(e: PointerEvent<HTMLButtonElement>) {
@@ -136,10 +158,18 @@ export function Board({
           (mode === "pan" ? "" : "cursor-crosshair")
         }
         onClick={(e) => {
-          if (mode !== "pan") place(xy(e));
+          if (!simulation && mode !== "pan") place(xy(e));
         }}
       >
-        {floor.image && (
+        {drawing && !original ? (
+          <img alt={floor.name} draggable={false} className="pointer-events-none absolute inset-0 size-full"
+            src={"data:image/svg+xml;charset=utf-8," + encodeURIComponent(drawing.svg)} />
+        ) : floor.image && (
+          <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute" style={drawing ? {
+            width: 100 / drawing.width + "%", height: 100 / drawing.height + "%",
+            left: -100 * drawing.left / drawing.width + "%", top: -100 * drawing.top / drawing.height + "%"
+          } : { inset: 0 }}>
           <PrivateImage
             key={floor.image}
             project={project}
@@ -147,6 +177,7 @@ export function Board({
             file={files.get(floor.image)}
             alt={floor.name}
           />
+          </div></div>
         )}
         <svg
           className="pointer-events-none absolute inset-0 size-full"
@@ -164,6 +195,8 @@ export function Board({
           m.path.map((p, i) => {
             const route = m.path.length > 1;
             const [label, color, code] = symbols[m.kind];
+            const off = simulation && inactive.includes(m.circuit);
+            const size = drawing ? Math.max(12, Math.min(30, width * zoom / 54)) : undefined;
             return (
               <button
                 key={m.id + i}
@@ -179,7 +212,10 @@ export function Board({
                 style={{
                   left: p.x * 100 + "%",
                   top: p.y * 100 + "%",
-                  backgroundColor: color,
+                  backgroundColor: off ? "#68727b" : color,
+                  opacity: off ? 0.48 : 1,
+                  boxShadow: simulation && !off && m.kind === "light" ? "0 0 15px 7px #ffc437" : undefined,
+                  ...(size && !route ? {width:size,height:size,fontSize:Math.max(8,size*0.44),lineHeight:1,borderWidth:1} : {}),
                 }}
                 className={
                   "absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white text-[11px] font-bold text-white shadow-md " +
@@ -189,7 +225,7 @@ export function Board({
                     : "z-10 size-7")
                 }
                 onPointerDown={(e) => {
-                  if (!e.isPrimary || e.button !== 0) return;
+                  if (simulation || !e.isPrimary || e.button !== 0) return;
                   suppress.current = false;
                   e.currentTarget.setPointerCapture(e.pointerId);
                   drag.current = {
@@ -220,12 +256,13 @@ export function Board({
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (simulation) { if (m.circuit) toggle(m.circuit); return; }
                   if (e.detail === 0 || !suppress.current) edit(m);
                   suppress.current = false;
                 }}
               >
                 {!route && code}
-                {!route && m.circuit && (
+                {!route && m.circuit && (!size || size >= 24) && (
                   <span className="pointer-events-none absolute top-full mt-0.5 whitespace-nowrap rounded bg-black/80 px-1 text-[10px]">
                     {m.circuit}
                   </span>
@@ -249,3 +286,4 @@ export function Board({
     </div>
   );
 }
+

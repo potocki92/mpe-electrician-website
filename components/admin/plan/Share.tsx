@@ -15,8 +15,10 @@ async function render(project: string, f: Floor) {
   const ctx = canvas.getContext("2d")!;
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, w, h);
-  if (f.image) {
-    const data = await loadPlanImage(project, f.image);
+  if (f.drawing || f.image) {
+    const data = f.drawing
+      ? new Blob([f.drawing.svg], {type:"image/svg+xml"})
+      : await loadPlanImage(project, f.image!);
     const url = URL.createObjectURL(data);
     try {
       const img = new Image();
@@ -51,6 +53,11 @@ async function render(project: string, f: Floor) {
       ctx.textBaseline = "middle";
       ctx.font = "bold 17px sans-serif";
       ctx.fillText(code, p.x * w, p.y * h);
+      if (f.drawing && m.circuit) {
+        ctx.fillStyle = "#182d35";
+        ctx.font = "bold 14px sans-serif";
+        ctx.fillText(m.circuit, p.x * w, p.y * h + 26);
+      }
     }
   }
   const image = canvas.toDataURL("image/jpeg", 0.88);
@@ -267,3 +274,4 @@ export function Share({
     </AdminDrawer>
   );
 }
+

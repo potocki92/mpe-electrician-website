@@ -69,6 +69,13 @@ export function Editor({ project, initial }: Props) {
   const [mode, tool] = useState<Mode>("pan");
   const [zoom, scale] = useState(1);
   const [hidden, hide] = useState<Kind[]>([]);
+  const [room, chooseRoom] = useState("");
+  const [original, source] = useState(false);
+  const [simulation, simulate] = useState(false);
+  const [inactive, cut] = useState<string[]>([]);
+  function toggle(c: string) {
+    cut(prev => prev.includes(c) ? prev.filter(v=>v!==c) : [...prev,c]);
+  }
   const [filter, focus] = useState("");
   const [kind, pick] = useState<Kind>("socket");
   const [circuit, assign] = useState("");
@@ -89,10 +96,13 @@ export function Editor({ project, initial }: Props) {
         .concat(floors[0]?.cabinet?.devices.map((d) => d.circuit) || [])
         .filter(Boolean),
     ),
-  ].sort();
+  ].sort((a,b)=>a.localeCompare(b,"pl",{numeric:true}));
+  const rooms = [...new Set(floor?.marks.map(m=>m.room).filter(Boolean))].sort();
+  const drawing = floor?.drawing;
   const marks =
     floor?.marks.filter(
-      (m) => (showAI || !m.ai) && visible(m, hidden, filter),
+      (m) => (showAI || !m.ai) && (!room || room === m.room) &&
+        (filter === "?" ? !m.circuit && m.kind !== "board" && !hidden.includes(m.kind) : visible(m, hidden, filter)),
     ) || [];
   const savedFloors = useRef(initial.floors);
   const changed = savedFloors.current !== floors;
@@ -130,14 +140,15 @@ export function Editor({ project, initial }: Props) {
       id: crypto.randomUUID(),
       path: points,
       kind,
-      circuit: filter || circuit,
-      room: "",
+      circuit: filter === "?" ? "" : filter || circuit,
+      room,
       height: "",
       wire: "",
       note: "",
     });
   }
   function reset() {
+    chooseRoom(""); source(false); simulate(false); cut([]);
     toggleAI(true);
     tool("pan");
     focus("");
@@ -177,6 +188,7 @@ export function Editor({ project, initial }: Props) {
         update(next);
         pick(next.kind);
         assign(next.circuit);
+        if(room && next.room!==room) chooseRoom("");
         hide(hidden.filter((k) => k !== next.kind));
         if (filter !== next.circuit) focus("");
         draw([]);
@@ -204,6 +216,7 @@ export function Editor({ project, initial }: Props) {
           id: old?.id || crypto.randomUUID(),
           name,
           image: image?.id || old?.image,
+          drawing: image ? undefined : old?.drawing,
           ratio: image?.ratio || old?.ratio || 1.414,
           marks: old?.marks || [],
         };
@@ -517,9 +530,26 @@ export function Editor({ project, initial }: Props) {
               close={() => openExtra(undefined)}
             />
           )}
+          {drawing && <div className="flex shrink-0 gap-1 overflow-x-auto sm:justify-center border-y bg-muted/40 p-1.5 text-xs">
+            <button type="button" className="shrink-0 rounded-lg border bg-background px-2 font-semibold" onClick={()=>source(!original)}>{original ? "Pokaż szkic" : "Pokaż PDF"}</button>
+            <select aria-label="Obwód planu" value={filter} disabled={!!path.length} className="h-9 min-w-24 max-w-56 flex-1 rounded-lg border bg-background px-1" onChange={e=>{focus(e.target.value);hide([]);if(room)scale(1);chooseRoom("")}}>
+              <option value="">Obwody</option>
+              {circuits.map(c=><option key={c} value={c}>{c} · {drawing.labels[c] || "Obwód"} ({floor.marks.filter(m=>m.circuit===c && m.path.length===1).length})</option>)}
+              <option value="?">Bez numeru</option>
+            </select>
+            <select aria-label="Pomieszczenie" className="min-w-20 max-w-48 flex-1 rounded-lg border bg-background px-1" value={room} disabled={!!path.length} onChange={e=>{chooseRoom(e.target.value);scale(e.target.value ? (window.innerWidth<650?2.5:1.55):1)}}>
+              <option value="">Cały dom</option>{rooms.map(r=><option key={r}>{r}</option>)}
+            </select>
+            <button type="button" aria-pressed={simulation} disabled={!!path.length} className="shrink-0 rounded-lg bg-emerald-800 px-2 font-semibold text-white" onClick={()=>{tool("pan");simulate(!simulation);cut([])}}>{simulation ? "Zakończ" : "Symulacja"}</button>
+          </div>}
           <div className="relative flex min-h-0 flex-1 flex-col" inert={busy}>
             <Board
               key={floor.id}
+              selectedRoom={room}
+              original={original}
+              simulation={!!drawing && simulation}
+              inactive={inactive}
+              toggle={toggle}
               project={project}
               floor={floor}
               files={files.current}
@@ -558,6 +588,12 @@ export function Editor({ project, initial }: Props) {
             </div>
           </div>
           <div className="space-y-2 border-t p-2 pb-[max(10px,env(safe-area-inset-bottom))] sm:px-5">
+            {simulation && drawing ? <div className="space-y-2">
+              <p className="text-center text-xs">Symulacja · dotknij numeru lub punktu, aby przełączyć cały obwód</p>
+              <div className="flex gap-1 overflow-x-auto">
+                {circuits.map(c=><button type="button" key={c} aria-pressed={!inactive.includes(c)}
+                  onClick={()=>toggle(c)} className={"min-w-10 rounded-lg px-2 py-1 text-xs font-bold text-white "+(inactive.includes(c)?"bg-slate-500":"bg-emerald-700")}>{c}<br/>{inactive.includes(c)?"WYŁ":"WŁ"}</button>)}
+              </div></div> : <>
             {mode === "pan" ? (
               <p className="text-center text-xs text-muted-foreground">
                 {filter || "Widoczne"} ·{" "}
@@ -619,6 +655,7 @@ export function Editor({ project, initial }: Props) {
                 ))}
               </div>
             )}
+            </>}
           </div>
         </>
       )}
@@ -672,6 +709,7 @@ export function Editor({ project, initial }: Props) {
                   onChange={(e) => focus(e.target.value)}
                 >
                   <option value="">Wszystkie obwody</option>
+                  {drawing && <option value="?">Bez numeru</option>}
                   {circuits.map((c) => (
                     <option key={c}>{c}</option>
                   ))}
@@ -681,6 +719,7 @@ export function Editor({ project, initial }: Props) {
                 variant="outline"
                 onClick={() => {
                   toggleAI(true);
+                  chooseRoom("");
                   hide([]);
                   focus("");
                 }}
@@ -724,7 +763,7 @@ export function Editor({ project, initial }: Props) {
                     {
                       floor.marks.filter(
                         (m) =>
-                          m.kind === k && (!filter || m.circuit === filter),
+                          m.kind === k && (filter === "?" ? !m.circuit && m.kind !== "board" : !filter || m.circuit === filter),
                       ).length
                     }
                   </span>
@@ -968,3 +1007,4 @@ export function Editor({ project, initial }: Props) {
     </main>
   );
 }
+
