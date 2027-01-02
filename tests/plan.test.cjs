@@ -180,3 +180,24 @@ test("offline sync requires a choice for conflicting statuses and missing tasks"
     "Wykonane",
   );
 });
+
+test("electrical plans exclude utility layers from editing and pricing on import and reload", () => {
+  const {nativeFloors} = load("../components/admin/plan/InstallationView.tsx");
+  const model = {
+    points: [["mep-d-floor","drain",0],["mep-u-floor","heating_loop",0],
+      ["4","light",1],["mep-h-floor","power",2]].map(([layer,kind,q],i) =>
+      ({id:String(i),map:"floor",layer,kind,q,x:300,y:400})),
+    layers:["4","mep-d-floor","mep-u-floor","mep-h-floor"].map(id=>({id,name:id,map:"floor"})),
+    circuits:[], routes:[]
+  };
+  const g = {assignments:{}, rooms:{}, links:{}, backgrounds:{}, din:{rows:[{capacity:24}],modules:[]}};
+  const floors = nativeFloors(model,g);
+  const old = {...floors[0],layers:{"4":"4","attic-water":"Water"},
+    marks:[...floors[0].marks,{layer:"attic-water",kind:"drain",circuit:""}]};
+  for(const f of [floors[0],nativeFloors({mpeFloors:[old]},g)[0]]) {
+    assert.deepEqual(Object.keys(f.layers),["4"]);
+    assert.deepEqual(f.marks.map(m=>m.circuit),["Q01","Q02"]);
+    assert.equal(plan.quantities([f]).length,2);
+  }
+  for(const kind of ["drain","heat","water","air"]) assert.ok(!plan.kinds.includes(kind));
+});

@@ -27,8 +27,23 @@ function cabinet(layout:Layout):Cabinet {
  });
  return {cols,rows:layout.rows.length,devices};
 }
+const excluded = new Set([
+  "mep-d-floor", "mep-u-floor", "mep-w-floor", "mep-h-floor", "mep-v-floor",
+  "attic-water", "attic-heat", "attic-vent", "attic-coord",
+]);
+function electrical(f: Floor): Floor {
+  const layers = f.layers && Object.fromEntries(
+    Object.entries(f.layers).filter(([id]) => !excluded.has(id)),
+  );
+  return {
+    ...f, layers,
+    marks: f.marks.filter(m => !excluded.has(m.layer || "") ||
+      (!!m.circuit && !["drain", "heat", "water", "air"].includes(m.kind)))
+      .map(m => excluded.has(m.layer || "") ? {...m, layer:undefined} : m),
+  };
+}
 export function nativeFloors(model:Model,g:Geometry):Floor[]{
- if(model.mpeFloors)return model.mpeFloors;
+ if(model.mpeFloors)return model.mpeFloors.map(electrical);
  const labels=Object.fromEntries(model.circuits.map(c=>[q(c.n),c.name]));
  return Object.entries(maps).map(([id,[name,left,top,w,h]],i)=>{
    const at=([x,y]:number[])=>({x:((id==="site"?x:108+1.493*x)-left)/w,y:((id==="site"?y:200+1.491*y)-top)/h});
@@ -41,8 +56,8 @@ export function nativeFloors(model:Model,g:Geometry):Floor[]{
        circuit:q(p.q),wire:"",height:String(p.height||""),units:p.qty||1,
        note:[p.name,p.note].filter(Boolean).join(" · "),path:(p.coords||[[p.x,p.y]]).map(at)};
    });
-   return {id,name,marks,ratio:w/h, drawing:{svg:g.backgrounds[id],left:0,top:0,width:1,height:1,labels},
+   return electrical({id,name,marks,ratio:w/h, drawing:{svg:g.backgrounds[id],left:0,top:0,width:1,height:1,labels},
     layers:Object.fromEntries(model.layers.filter(l=>l.map===id).map(l=>[l.id,l.name])),
-    ...(i===0?{cabinet:cabinet(model.dinLayout||g.din)}:{})};
+    ...(i===0?{cabinet:cabinet(model.dinLayout||g.din)}:{})});
  });
 }

@@ -19,7 +19,10 @@ export const symbols = {
   box: ["Puszka", "#854d0e", "P"],
 } as const;
 export type Kind = keyof typeof symbols;
-export const kinds = Object.keys(symbols) as Kind[];
+// Keep legacy symbols readable without offering plumbing or HVAC tools.
+export const kinds = (Object.keys(symbols) as Kind[]).filter(
+  k => !["air", "water", "drain", "heat"].includes(k),
+);
 export type XY = { x: number; y: number };
 export type Mark = {
   layer?:string; tag?:string; rotation?:number; units?:number;
