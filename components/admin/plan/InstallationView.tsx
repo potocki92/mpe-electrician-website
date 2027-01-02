@@ -1,79 +1,48 @@
-"use client";
-import { useEffect, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import type { Floor, Kind, Mark, Cabinet } from "@/lib/plan";
 
-const table = "mpe_installation_views";
-type Part = "plan" | "board";
-type Change = { revision: number; data: Record<string, unknown> };
-
-function valid(part: Part, change: Change) {
-  if (!Number.isSafeInteger(change?.revision) || change.revision < 1 ||
-      !change.data || typeof change.data !== "object" || Array.isArray(change.data))
-    return false;
-  return part === "board" ||
-    ["points", "routes", "circuits", "layers"].every(k => Array.isArray(change.data[k]));
+type Channel = {name:string; ids:string[]};
+type Item = {id:string;map:string;layer:string;q:number;kind:string;name?:string;note?:string;room?:string;
+  x:number;y:number;coords?:number[][];symbol?:string;label?:string;height?:string;rotation?:number;qty?:number};
+type Layout = {rows:{id:string;name:string;capacity:number}[];modules:{id:string;type:string;name:string;q?:number;order:number;width:number;row:string}[]};
+type Geometry = {backgrounds:Record<string,string>;assignments:Record<string,string>;rooms:Record<string,string>;
+  links:Record<string,Channel[]>;din:Layout};
+export type Model = {points:Item[];routes:Item[];layers:{id:string;name:string;map:string}[];circuits:{n:number;name:string;protection:string}[];dinLayout?:Layout;mpeFloors?:Floor[]};
+const maps:Record<string,[string,number,number,number,number]> = {
+ floor:["Parter",145,380,2050,1550],attic:["Poddasze",108,510,2060,1460],site:["Działka",0,0,1131,1600]
+};
+const q=(n?:number)=>n?"Q"+String(n).padStart(2,"0"):"";
+const kinds:Record<string,Kind>={socket:"socket",switch:"switch",light:"light",sensor:"sensor",panel:"board",reserve:"reserve",riser:"riser",power:"feed",control:"switch",trunk:"feed",
+ air_manifold:"air",air_unit:"air",air_external:"air",supply_air:"air",extract_air:"air",intake:"air",exhaust:"air",stair:"riser",equipment:"equipment",drain:"drain",water:"water",heat:"heat",manifold:"heat",heating_loop:"heat",flow:"heat",return_heat:"heat",ufh_supply:"heat",ufh_return:"heat",cold_water:"water",hot_water:"water",condensate:"drain"};
+const codes:Record<string,Kind>={socket_double:"double",feed_3:"power",feed_1:"feed",feed_unknown:"feed",push:"push",knx:"knx",knx_hub:"knx",shutter:"blinds",shutter_bus:"knx",shutter_push:"blinds",motor:"blinds",camera:"alarm",lan:"lan",lan_double:"lan",alarm:"alarm",box:"box",pir:"sensor",thermostat:"sensor",panel:"board",it:"lan",ap:"lan",contact:"alarm"};
+function cabinet(layout:Layout):Cabinet {
+ const cols=Math.max(...layout.rows.map(r=>r.capacity));
+ const devices=layout.rows.flatMap((r,row)=>{
+   let start=0;
+   return layout.modules.filter(m=>m.row===r.id).sort((a,b)=>a.order-b.order).map(m=>{
+     const device={id:m.id,type:m.type,name:m.name,circuit:q(m.q),width:m.width,row,start};
+     start+=m.width;
+     if(start>cols)throw Error("Przekroczona pojemność szyny");
+     return device;
+   });
+ });
+ return {cols,rows:layout.rows.length,devices};
 }
-
-async function unpack(input: string) {
-  const bytes = Uint8Array.from(atob(input), ch => ch.charCodeAt(0));
-  const {DecompressionStream} = globalThis as unknown as {DecompressionStream:new (format: "gzip") => TransformStream<Uint8Array, Uint8Array>};
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-  return new Response(stream).text();
+export function nativeFloors(model:Model,g:Geometry):Floor[]{
+ if(model.mpeFloors)return model.mpeFloors;
+ const labels=Object.fromEntries(model.circuits.map(c=>[q(c.n),c.name]));
+ return Object.entries(maps).map(([id,[name,left,top,w,h]],i)=>{
+   const at=([x,y]:number[])=>({x:((id==="site"?x:108+1.493*x)-left)/w,y:((id==="site"?y:200+1.491*y)-top)/h});
+   const items=[...model.points,...model.routes].filter(p=>p.map===id);
+   const marks:Mark[]=items.map(p=>{
+     const room=p.room||g.assignments[p.id]||"";
+     const kind=codes[p.symbol||""]||kinds[p.kind]||"equipment";
+     return {id:p.id,kind,layer:p.layer,tag:p.label,rotation:p.rotation,channels:g.links[p.id],
+       room:(room.startsWith("1/")?room+" ":"")+(g.rooms[room]||room),
+       circuit:q(p.q),wire:"",height:String(p.height||""),units:p.qty||1,
+       note:[p.name,p.note].filter(Boolean).join(" · "),path:(p.coords||[[p.x,p.y]]).map(at)};
+   });
+   return {id,name,marks,ratio:w/h, drawing:{svg:g.backgrounds[id],left:0,top:0,width:1,height:1,labels},
+    layers:Object.fromEntries(model.layers.filter(l=>l.map===id).map(l=>[l.id,l.name])),
+    ...(i===0?{cabinet:cabinet(model.dinLayout||g.din)}:{})};
+ });
 }
-
-export function InstallationView({project}: {project: string}) {
-  const [html, display] = useState("");
-  const [error, fail] = useState(false);
-  const [attempt, retry] = useState(0);
-  const frame = useRef<HTMLIFrameElement>(null);
-  useEffect(() => {
-    let active = true;
-    const db = createClient();
-    const rows = () => db.from(table).select("part,body,revision").eq("project_id", project);
-    async function load() {
-      const {data, error} = await rows().like("part","module%").order("part");
-      if (error || !data?.length) throw Error();
-      const page = await unpack(data.map(r => r.body).join(""));
-      if (active) display(page.replace("</head>", "<style>.mpebar button{color:#193e35}.mpebar .warn{color:#ffdc92}</style></head>"));
-    }
-    async function receive(event: MessageEvent) {
-      const child = frame.current?.contentWindow;
-      if (!active || !child || event.source !== child || event.origin !== "null" ||
-          event.data?.type !== "installation") return;
-      const {id, part, write} = event.data;
-      if (!Number.isSafeInteger(id) || (part !== "plan" && part !== "board")) return;
-      const reply = (status: number, data: unknown = null) => {
-        if (active && frame.current?.contentWindow === child)
-          child.postMessage({type:"installation-reply",id,status,data}, "*");
-      };
-      try {
-        if (write === null) {
-          const {data,error} = await rows().eq("part",part).single();
-          if (error || !data) return reply(404);
-          return reply(200,{revision:data.revision,data:data.body});
-        }
-        if (!valid(part,write)) return reply(400);
-        const {data,error} = await db.from(table)
-          .update({body:write.data,revision:write.revision+1})
-          .eq("project_id",project).eq("part",part).eq("revision",write.revision)
-          .select("revision").maybeSingle();
-        if (error) return reply(500);
-        if (!data) return reply(409);
-        reply(200,{revision:data.revision});
-      } catch { reply(500); }
-    }
-    window.addEventListener("message",receive);
-    load().catch(()=>{if(active) fail(true)});
-    return () => {
-      active=false;
-      window.removeEventListener("message",receive);
-    };
-  },[project,attempt]);
-  return <div className="flex h-full flex-col bg-white text-sm text-slate-900">
-    {error ? <p className="p-5">Nie udało się otworzyć modelu instalacji. <button onClick={()=>{fail(false);retry(v=>v+1)}} className="underline">Spróbuj ponownie</button></p> :
-      html ? <iframe ref={frame} sandbox="allow-scripts allow-forms allow-downloads allow-modals"
-        className="min-h-0 w-full flex-1 border-0" title="Instalacje domu" srcDoc={html}/> :
-        <p className="p-5">Wczytuję instalacje…</p>}
-  </div>;
-}
-

@@ -18,7 +18,8 @@ type Props = {
   original: boolean;
   simulation: boolean;
   inactive: string[];
-  toggle: (c: string) => void;
+  operate:(m:Mark)=>void;
+  native:boolean; labels:boolean; lit:string[];
   project: string;
   floor: Floor;
   files: Map<string, File>;
@@ -32,7 +33,7 @@ type Props = {
   move: (m: Mark) => void;
 };
 export function Board({
-  technical, selectedRoom, original, simulation, inactive, toggle,
+  technical, selectedRoom, original, simulation, inactive, operate,native,labels,lit,
   project,
   floor,
   files,
@@ -103,6 +104,8 @@ export function Board({
     if (d.moved) return moveVertex(d.mark, d.index, xy(e));
   }
   const shown = marks.map((m) => (preview?.id === m.id ? preview : m));
+  const colors=["#1662a5","#a33f85","#16815c","#bc650d","#7652b2","#ad3036","#087d95","#737a21"];
+  const [routeId,selectRoute]=useState("");
   const line = (points: XY[], color: string, id: string, m?: Mark) => {
     const coords = points.map((p) => p.x * 1000 + "," + p.y * 1000).join(" ");
     return (
@@ -111,16 +114,16 @@ export function Board({
           vectorEffect="non-scaling-stroke"
           points={coords}
           stroke="white"
-          strokeWidth="5"
+          strokeWidth="3.5"
         />
         <polyline
           vectorEffect="non-scaling-stroke"
           points={coords}
           stroke={color}
-          strokeWidth="3"
-          strokeDasharray={m ? undefined : "6 4"}
+          strokeWidth="2"
+          strokeDasharray={m && !native ? undefined : "6 4"}
         />
-        {m && mode === "pan" && (
+        {m && !simulation && mode === "pan" && (
           <polyline
             vectorEffect="non-scaling-stroke"
             points={coords}
@@ -129,7 +132,7 @@ export function Board({
             className="pointer-events-auto cursor-pointer"
             onClick={(e) => {
               e.stopPropagation();
-              edit(m);
+              selectRoute(m.id); edit(m);
             }}
           />
         )}
@@ -190,10 +193,10 @@ export function Board({
         >
           {shown
             .filter((m) => m.path.length > 1)
-            .map((m) => line(m.path, symbols[m.kind][1], m.id, m))}
+            .map((m) => line(m.path, simulation && inactive.includes(m.circuit)?"#94a3b8":m.circuit?colors[(Number(m.circuit.replace(/\D/g,""))||0)%colors.length]:symbols[m.kind][1], m.id, m))}
           {line(path, symbols[kind][1], "draft")}
         </svg>
-        {shown.flatMap((m) =>
+        {shown.filter(m=>m.path.length===1 || (!simulation && (!native || m.id===routeId))).flatMap((m) =>
           m.path.map((p, i) => {
             const route = m.path.length > 1;
             const [label, color, code] = symbols[m.kind];
@@ -217,7 +220,7 @@ export function Board({
                   top: p.y * 100 + "%",
                   backgroundColor: diagram ? "transparent" : off ? "#68727b" : color,
                   opacity: off ? 0.48 : 1,
-                  boxShadow: simulation && !off && m.kind === "light" ? "0 0 15px 7px #ffc437" : diagram ? "none" : undefined,
+                  boxShadow: simulation && !off && (native?lit.includes(m.id):m.kind === "light") ? "0 0 15px 7px #ffc437" : diagram ? "none" : undefined,
                   filter: off ? "grayscale(1)" : undefined,
                   ...(size && !route ? {width:size,height:size,fontSize:Math.max(8,size*0.44),lineHeight:1,borderWidth:diagram ? 0 : 1} : {}),
                 }}
@@ -261,15 +264,15 @@ export function Board({
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (simulation) { if (m.circuit) toggle(m.circuit); return; }
+                  if (simulation) { operate(m); return; }
                   if (e.detail === 0 || !suppress.current) edit(m);
                   suppress.current = false;
                 }}
               >
-                {diagram ? <img draggable={false} src={diagramIcon(m)} className="pointer-events-none size-full" alt="" /> : !route && code}
-                {!route && m.circuit && (!size || size >= 24) && (
+                {diagram ? <img draggable={false} src={diagramIcon(m)} style={{transform:"rotate("+(m.rotation||0)+"deg)"}} className="pointer-events-none size-full" alt="" /> : !route && code}
+                {labels && !route && (m.tag||m.circuit) && (!size || size >= 22) && (
                   <span className={"pointer-events-none absolute whitespace-nowrap rounded px-1 text-[10px] font-bold leading-tight "+(diagram?"top-[91%] bg-white/90 text-slate-800":"top-full mt-0.5 bg-black/80")}>
-                    {m.circuit}
+                    {m.tag||m.circuit}
                   </span>
                 )}
               </button>

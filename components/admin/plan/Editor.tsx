@@ -12,6 +12,7 @@ import {
   ImagePlus,
   Settings2,
 } from "lucide-react";
+import type {Model} from "./InstallationView";
 import { AdminDrawer } from "../AdminDrawer";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
@@ -50,9 +51,26 @@ const tools = [
 type Mode = (typeof tools)[number][0];
 type Props = {
   project: string;
-  initial: { name: string; revision: number; floors: Floor[] };
+  alternate?:()=>void;
+  initial: { model?:Model; off?:string[]; name: string; revision: number; floors: Floor[] };
 };
-export function Editor({ project, initial }: Props) {
+export function Editor({ project, initial, alternate }: Props) {
+  const native=!!initial.model;
+  const [layer, setLayer]=useState(native?"4":"");
+  const [routes, showRoutes]=useState(true);
+  const [labels, showLabels]=useState(true);
+  const [lit, illuminate]=useState<string[]>([]);
+  const [channels, optionsFor]=useState<Mark["channels"]>();
+  function lights(ids:string[]){
+    illuminate(prev=>ids.every(id=>prev.includes(id))?prev.filter(id=>!ids.includes(id)):[...new Set([...prev,...ids])]);
+  }
+  function operate(m:Mark){
+    if(m.channels?.length){
+      if(m.channels.length===1)lights(m.channels[0].ids);
+      else optionsFor(m.channels);
+    }else if(native && m.kind==="light")lights([m.id]);
+    else if(m.circuit)toggle(m.circuit);
+  }
   const [floors, set] = useState(initial.floors);
   const [revision, version] = useState(initial.revision);
   const [current, select] = useState(floors[0]?.id);
@@ -72,7 +90,7 @@ export function Editor({ project, initial }: Props) {
   const [technical, schematic] = useState(true);
   const [original, source] = useState(false);
   const [simulation, simulate] = useState(false);
-  const [inactive, cut] = useState<string[]>([]);
+  const [inactive, cut] = useState<string[]>(initial.off||[]);
   function toggle(c: string) {
     cut(prev => prev.includes(c) ? prev.filter(v=>v!==c) : [...prev,c]);
   }
@@ -99,9 +117,12 @@ export function Editor({ project, initial }: Props) {
   ].sort((a,b)=>a.localeCompare(b,"pl",{numeric:true}));
   const rooms = [...new Set(floor?.marks.map(m=>m.room).filter(Boolean))].sort();
   const drawing = floor?.drawing;
+  const layers=floor?.layers;
   const marks =
     floor?.marks.filter(
-      (m) => (showAI || !m.ai) && (!room || room === m.room) &&
+      (m) => (routes || m.path.length===1) &&
+        (!layer || m.layer===layer || m.kind==="board") &&
+        (showAI || !m.ai) && (!room || room === m.room) &&
         (filter === "?" ? !m.circuit && m.kind !== "board" && !hidden.includes(m.kind) : visible(m, hidden, filter)),
     ) || [];
   const savedFloors = useRef(initial.floors);
@@ -139,6 +160,7 @@ export function Editor({ project, initial }: Props) {
     details({
       id: crypto.randomUUID(),
       path: points,
+      layer:layer||undefined,
       kind,
       circuit: filter === "?" ? "" : filter || circuit,
       room,
@@ -148,7 +170,7 @@ export function Editor({ project, initial }: Props) {
     });
   }
   function reset() {
-    chooseRoom(""); source(false); simulate(false); cut([]);
+    chooseRoom(""); setLayer(""); optionsFor(undefined); illuminate([]); source(false); simulate(false); cut([]);
     toggleAI(true);
     tool("pan");
     focus("");
@@ -178,6 +200,8 @@ export function Editor({ project, initial }: Props) {
               ? Number(read("meters")) || undefined
               : undefined,
           kind: read("kind") as Kind,
+          layer:read("layer")||undefined,
+          ...(read("kind")!==mark.kind?{channels:undefined,rotation:0}:{}),
           circuit: read("circuit").toUpperCase(),
           height: read("height"),
           room: read("room"),
@@ -185,6 +209,7 @@ export function Editor({ project, initial }: Props) {
           note: read("note"),
           photo: image?.id || (form.has("clear") ? undefined : mark.photo),
         };
+        if(layer && next.layer!==layer)setLayer("");
         update(next);
         pick(next.kind);
         assign(next.circuit);
@@ -278,7 +303,10 @@ export function Editor({ project, initial }: Props) {
       }
       const table = db.from("mpe_installation_plans"),
         row = planWrite(project, revision, floors);
-      const request = revision
+      const request = initial.model ? db.from("mpe_installation_views")
+          .update({body:{...initial.model,mpeFloors:floors},revision:revision+1})
+          .eq("project_id",project).eq("part","plan").eq("revision",revision)
+        : revision
         ? table.update(row).eq("project_id", project).eq("revision", revision)
         : table.insert(row);
       const { data, error } = await request.select("revision").maybeSingle();
@@ -328,19 +356,18 @@ export function Editor({ project, initial }: Props) {
   ));
   return (
     <div className="flex h-full flex-col overflow-hidden bg-background text-foreground">
-      <header className="flex items-center gap-2 border-b p-2 sm:px-5">
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-sm font-semibold">{initial.name}</h1>
-          <p className="text-xs text-muted-foreground">
-            {busy
-              ? "Przetwarzanie…"
-              : changed
-                ? "Niezapisane zmiany"
-                : revision
-                  ? "Zapisano · wersja " + revision
-                  : "Plan instalacji"}
-          </p>
-        </div>
+      <header className="flex shrink-0 items-center gap-1 border-b p-1.5 sm:gap-2">
+        {floor ? <select aria-label="Kondygnacja" disabled={busy || !!path.length} className="h-10 min-w-0 flex-1 rounded-lg border bg-background px-2 text-sm font-bold" value={floor.id}
+          onChange={e=>{
+            if(e.target.value==="@other"){alternate?.();return}
+            const target=floors.find(f=>f.id===e.target.value);
+            select(e.target.value);reset();
+            setLayer(target?.layers?Object.keys(target.layers)[0]||"":"");
+          }}>
+          {floors.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}
+          {alternate&&<option value="@other">{native?"Rzut źródłowy E-2":"Model instalacji"}</option>}
+        </select>:<strong className="min-w-0 flex-1 truncate">{initial.name}</strong>}
+        {floor && <Button variant="outline" className="size-10 p-0" disabled={busy||!!path.length} aria-label="Warstwy i ustawienia" onClick={()=>show("layers")}><Layers/></Button>}
         <Button
           variant="outline"
           aria-label="Cofnij zmianę"
@@ -355,7 +382,7 @@ export function Editor({ project, initial }: Props) {
         </Button>
         <Button disabled={!changed || busy || !!path.length} onClick={save}>
           <Save />
-          Zapisz
+          {busy?"…":changed?"Zapisz *":"Zapisz"}
         </Button>
       </header>
       {error && !panel && (
@@ -378,88 +405,10 @@ export function Editor({ project, initial }: Props) {
         </section>
       ) : (
         <>
-          <div className="flex items-center gap-1 border-b p-2 sm:gap-3 sm:px-5">
-            <select
-              aria-label="Kondygnacja"
-              disabled={busy || !!path.length}
-              className="h-10 min-w-0 flex-1 rounded-lg border bg-background px-2"
-              value={floor.id}
-              onChange={(e) => {
-                select(e.target.value);
-                reset();
-              }}
-            >
-              {floors.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name}
-                </option>
-              ))}
-            </select>
-            <Button
-              variant="outline"
-              disabled={busy || !!path.length}
-              aria-label="Ustawienia kondygnacji"
-              onClick={() => show("floor")}
-            >
-              <Settings2 />
-            </Button>
-            <Button
-              variant="outline"
-              disabled={busy || !!path.length}
-              aria-label="Dodaj kondygnację"
-              onClick={() => show("new")}
-            >
-              <Plus />
-            </Button>
-            <Button
-              variant={
-                !showAI || filter || hidden.length ? "default" : "outline"
-              }
-              disabled={busy || !!path.length}
-              onClick={() => show("layers")}
-            >
-              <Layers />
-              Warstwy
-            </Button>
-          </div>
-          <div className="flex items-center gap-2 overflow-x-auto shrink-0 py-1 px-2 sm:justify-center">
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={busy || !!path.length}
-              onClick={() => openExtra("din")}
-            >
-              Rozdzielnica
-            </Button>
-            <Button type="button" size="sm" variant="outline" aria-pressed={technical} onClick={()=>schematic(v=>!v)}>
-              Symbole {technical?"schematyczne":"kolorowe"}
-            </Button>
-            {(
-              [
-                ["site", "Budowa"],
-                ["offline", "Offline"],
-                ["cost", "Wycena"],
-                ["share", "Klient"],
-              ] as const
-            ).map(([id, title]) => (
-              <Button
-                key={id}
-                size="sm"
-                variant="outline"
-                disabled={busy || !!path.length}
-                onClick={() => openExtra(id)}
-              >
-                {title}
-              </Button>
-            ))}
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={busy || !!path.length}
-              onClick={() => openExtra("ai")}
-            >
-              Nuna AI
-            </Button>
+          <div className="flex shrink-0 gap-1 overflow-x-auto border-b p-1.5 text-xs">
+            {([["din","Rozdzielnica"],["cost","Wycena"],["site","Budowa"],["share","Klient"],["ai","Nuna AI"],["offline","Offline"]] as const)
+              .filter(([id])=>!native||id!=="offline").map(([id,title])=>
+                <button key={id} disabled={busy||!!path.length} className="shrink-0 rounded-lg bg-muted px-3 py-2.5 font-semibold first:bg-primary/15 first:text-primary" onClick={()=>openExtra(id)}>{title}</button>)}
           </div>
           {extra === "site" && (
             <Worksite
@@ -502,7 +451,7 @@ export function Editor({ project, initial }: Props) {
                 openExtra(undefined);
               }}
               jump={(id, c) => {
-                toggleAI(true); tool("pan"); source(false); chooseRoom(""); hide([]); scale(1); draw([]);
+                toggleAI(true); setLayer(""); showRoutes(true); tool("pan"); source(false); chooseRoom(""); hide([]); scale(1); draw([]);
                 select(id);
                 focus(c);
                 openExtra(undefined);
@@ -516,27 +465,29 @@ export function Editor({ project, initial }: Props) {
               close={() => openExtra(undefined)}
             />
           )}
-          {drawing && <div className="flex shrink-0 gap-1 overflow-x-auto sm:justify-center border-y bg-muted/40 p-1.5 text-xs">
-            <button type="button" className="shrink-0 rounded-lg border bg-background px-2 font-semibold" onClick={()=>source(!original)}>{original ? "Pokaż szkic" : "Pokaż PDF"}</button>
-            <select aria-label="Obwód planu" value={filter} disabled={!!path.length} className="h-9 min-w-24 max-w-56 flex-1 rounded-lg border bg-background px-1" onChange={e=>{focus(e.target.value);hide([]);if(room)scale(1);chooseRoom("")}}>
+          {floor && <div className="flex shrink-0 gap-1 border-b p-1.5 text-xs">
+            {layers && <select aria-label="Warstwa" className="h-9 min-w-0 flex-[1.4] rounded-lg border bg-background px-1" value={layer} disabled={!!path.length} onChange={e=>{setLayer(e.target.value);focus("");hide([]);chooseRoom("");scale(1)}}>
+              <option value="">Wszystko</option>{Object.entries(layers).map(([v,n])=><option key={v} value={v}>{n}</option>)}
+            </select>}
+            {drawing && floor.image && <button className="rounded-lg border px-2" onClick={()=>source(!original)}>{original?"Szkic":"PDF"}</button>}
+            <select aria-label="Obwód planu" value={filter} disabled={!!path.length} className="h-9 min-w-0 max-w-56 flex-1 rounded-lg border bg-background px-1" onChange={e=>{focus(e.target.value);setLayer("");hide([]);if(room)scale(1);chooseRoom("")}}>
               <option value="">Obwody</option>
-              {circuits.map(c=><option key={c} value={c}>{c} · {drawing.labels[c] || "Obwód"} ({floor.marks.filter(m=>m.circuit===c && m.path.length===1).length})</option>)}
+              {circuits.map(c=><option key={c} value={c}>{c} · {drawing?.labels[c] || "Obwód"} ({floor.marks.filter(m=>m.circuit===c && m.path.length===1).length})</option>)}
               <option value="?">Bez numeru</option>
             </select>
-            <select aria-label="Pomieszczenie" className="min-w-20 max-w-48 flex-1 rounded-lg border bg-background px-1" value={room} disabled={!!path.length} onChange={e=>{chooseRoom(e.target.value);scale(e.target.value ? (window.innerWidth<650?2.5:1.55):1)}}>
-              <option value="">Cały dom</option>{rooms.map(r=><option key={r}>{r}</option>)}
+            <select aria-label="Pomieszczenie" className="min-w-0 max-w-48 flex-1 rounded-lg border bg-background px-1" value={room} disabled={!!path.length} onChange={e=>{chooseRoom(e.target.value);scale(e.target.value ? (window.innerWidth<650?2.5:1.55):1)}}>
+              <option value="">Pokoje</option>{rooms.map(r=><option key={r}>{r}</option>)}
             </select>
-            <button type="button" aria-pressed={simulation} disabled={!!path.length} className="shrink-0 rounded-lg bg-emerald-800 px-2 font-semibold text-white" onClick={()=>{tool("pan");simulate(!simulation);cut([])}}>{simulation ? "Zakończ" : "Symulacja"}</button>
+            <button type="button" aria-pressed={simulation} disabled={!!path.length} className="shrink-0 rounded-lg bg-primary px-2 font-semibold text-primary-foreground" onClick={()=>{tool("pan");simulate(!simulation);illuminate([]);optionsFor(undefined)}}>{simulation ? "Zakończ" : "Symulacja"}</button>
           </div>}
           <div className="relative flex min-h-0 flex-1 flex-col" inert={busy}>
             <Board
               key={floor.id}
-              technical={technical}
+              technical={technical} labels={labels} lit={lit} operate={operate} native={native}
               selectedRoom={room}
               original={original}
               simulation={simulation}
               inactive={inactive}
-              toggle={toggle}
               project={project}
               floor={floor}
               files={files.current}
@@ -575,11 +526,14 @@ export function Editor({ project, initial }: Props) {
             </div>
           </div>
           <div className="space-y-2 border-t p-2 pb-[max(10px,env(safe-area-inset-bottom))] sm:px-5">
+            {native && simulation && channels && <div className="flex gap-1 overflow-x-auto py-1">
+              {channels.map((ch,i)=><button key={i} className="shrink-0 rounded-lg border px-2 py-2 text-xs aria-pressed:bg-primary/20" aria-pressed={ch.ids.every(id=>lit.includes(id))} onClick={()=>lights(ch.ids)}>{ch.name}</button>)}
+            </div>}
             {simulation ? <div className="space-y-2">
-              <p className="text-center text-xs">Symulacja · przełącz numer lub punkt {!drawing && <button className="underline" onClick={()=>{simulate(false);cut([])}}>Zakończ</button>}</p>
+              <p className="text-center text-xs">{native?"Dotknij łącznika lub lampy · poniżej zasilanie":"Symulacja · przełącz numer lub punkt"} {!drawing && <button className="underline" onClick={()=>{simulate(false);cut([])}}>Zakończ</button>}</p>
               <div className="flex gap-1 overflow-x-auto">
                 {circuits.map(c=><button type="button" key={c} aria-pressed={!inactive.includes(c)}
-                  onClick={()=>toggle(c)} className={"min-w-10 rounded-lg px-2 py-1 text-xs font-bold text-white "+(inactive.includes(c)?"bg-slate-500":"bg-emerald-700")}>{c}<br/>{inactive.includes(c)?"WYŁ":"WŁ"}</button>)}
+                  onClick={()=>toggle(c)} className={"min-w-10 rounded-lg px-2 py-1 text-xs font-bold text-white "+(inactive.includes(c)?"bg-slate-500":"bg-primary !text-primary-foreground")}>{c}<br/>{inactive.includes(c)?"WYŁ":"WŁ"}</button>)}
               </div></div> : <>
             {mode === "pan" ? (
               <p className="text-center text-xs text-muted-foreground">
@@ -688,6 +642,15 @@ export function Editor({ project, initial }: Props) {
           )}
           {panel === "layers" ? (
             <div className="space-y-4">
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" onClick={()=>show("floor")}><Settings2/>Ustawienia rzutu</Button>
+                <Button variant="outline" onClick={()=>show("new")}><Plus/>Kondygnacja</Button>
+              </div>
+              <div className="grid gap-2">
+                <button className="rounded-lg border p-3" onClick={()=>schematic(v=>!v)}>Symbole {technical?"schematyczne":"kolorowe"}</button>
+                <label><input type="checkbox" checked={routes} onChange={e=>showRoutes(e.target.checked)}/> Trasy przewodów</label>
+                <label><input type="checkbox" checked={labels} onChange={e=>showLabels(e.target.checked)}/> Oznaczenia punktów</label>
+              </div>
               <label>
                 Obwód
                 <select
@@ -706,7 +669,7 @@ export function Editor({ project, initial }: Props) {
                 variant="outline"
                 onClick={() => {
                   toggleAI(true);
-                  chooseRoom("");
+                  chooseRoom(""); setLayer(""); showRoutes(true);
                   hide([]);
                   focus("");
                 }}
@@ -766,8 +729,12 @@ export function Editor({ project, initial }: Props) {
             >
               {mark ? (
                 <>
+                  {layers && <label>Warstwa<select name="layer" className={field} defaultValue={mark.layer||""}>
+                    <option value="">Bez warstwy</option>
+                    {Object.entries(layers).map(([id,name])=><option value={id} key={id}>{name}</option>)}
+                  </select></label>}
                   <label>
-                    Warstwa
+                    Rodzaj punktu
                     <select
                       name="kind"
                       className={field}

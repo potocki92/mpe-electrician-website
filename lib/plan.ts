@@ -1,4 +1,6 @@
 export const symbols = {
+  sensor:["Czujnik","#7c3aed","C"],riser:["Przepust","#477d87","P"],reserve:["Rezerwa","#64748b","R"],
+  equipment:["Urządzenie","#475569","U"],air:["Wentylacja","#088576","W"],water:["Woda","#0369a1","H"],drain:["Kanalizacja","#854d0e","K"],heat:["Ogrzewanie","#be123c","CO"],
   socket: ["Gniazdo 230 V", "#0369a1", "G"],
   double: ["Gniazdo podwójne", "#0369a1", "2G"],
   switch: ["Łącznik", "#b45309", "Ł"],
@@ -20,6 +22,8 @@ export type Kind = keyof typeof symbols;
 export const kinds = Object.keys(symbols) as Kind[];
 export type XY = { x: number; y: number };
 export type Mark = {
+  layer?:string; tag?:string; rotation?:number; units?:number;
+  channels?:{name:string;ids:string[]}[];
   history?: { at: string; state: Stage }[];
   meters?: number;
   ai?: boolean;
@@ -34,6 +38,7 @@ export type Mark = {
   wire: string;
 };
 export type Floor = {
+  layers?:Record<string,string>;
   pricing?: Pricing;
   cabinet?: Cabinet;
   id: string;
@@ -176,7 +181,7 @@ export function quantities(floors: Floor[]) {
   }
   for (const floor of floors)
     for (const m of floor.marks) {
-      if (m.path.length === 1) add(symbols[m.kind][0], "pkt", 100);
+      if (m.path.length === 1) add(symbols[m.kind][0], "pkt", 100*(m.units||1));
       else
         add(
           m.wire.trim() || "Trasa bez typu przewodu",

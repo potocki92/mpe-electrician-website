@@ -6,6 +6,8 @@ const text = (value:string) => '<text fill="currentColor" stroke="none" text-anc
 const box = '<rect x="-13" y="-9" width="26" height="18" rx="2" fill="white"/>';
 const contact = circle(3.8);
 const shapes: Record<Kind,string> = {
+  sensor:circle(4,-4)+line("M2 -5Q9 0 2 5M6 -9Q17 0 6 9"),riser:box+text("↑"),reserve:box+text("R"),equipment:box+text("U"),
+  air:circle(11)+text("W"),water:circle(11)+text("H"),drain:circle(11)+text("K"),heat:circle(11)+text("CO"),
   socket:line('M-9 -6Q-9 4 0 4T9 -6M0 4V14'),
   double:line('M-9 -6Q-9 4 0 4T9 -6M-9 0Q-9 10 0 10T9 0M0 10V15'),
   switch:circle(3.8,0,3)+line('M2 -1L8 -11L12 -8'),

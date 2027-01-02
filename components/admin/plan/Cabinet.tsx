@@ -4,7 +4,7 @@ import { AdminDrawer } from "../AdminDrawer";
 import { Button } from "@/components/ui/button";
 import { fits, type Floor, type Cabinet, type Device } from "@/lib/plan";
 
-const presets = { FR: 4, SPD: 4, RCD: 2, MCB: 1, RCBO: 2, KNX: 4, Inny: 1 };
+const presets = { FR: 4, SPD: 4, RCD: 2, MCB: 1, RCBO: 2, KNX: 4, Rezerwa: 1, "Do doboru": 1, Inny: 1 };
 const field = "w-full rounded-xl border bg-background p-2 text-base";
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 export function CabinetView({
@@ -30,7 +30,7 @@ export function CabinetView({
     !!draft || (!!initial && initial !== c) || (!initial && !!c.devices.length);
   const circuits = Array.from(
     new Set(
-      floors.flatMap((f) => f.marks.map((m) => m.circuit)).filter(Boolean),
+      floors.flatMap((f) => f.marks.map((m) => m.circuit)).concat(c.devices.map(d=>d.circuit)).filter(Boolean),
     ),
   ).sort((a,b)=>a.localeCompare(b,"pl",{numeric:true}));
   const [din, showDIN] = useState(!circuits.length);
@@ -58,7 +58,7 @@ export function CabinetView({
     <AdminDrawer
       open
       title="Rozdzielnica"
-      description="Wspólna dla wszystkich kondygnacji"
+      description="Układ poglądowy · wspólny dla kondygnacji"
       onClose={close}
       dirty={dirty}
       footer={din || dirty ? (
@@ -314,7 +314,7 @@ export function CabinetView({
                 </div>
                 <button type="button" role="switch" aria-label={"Zasilanie obwodu "+x} aria-checked={on} onClick={()=>toggle(x)}
                   className="flex shrink-0 flex-col items-center gap-1 rounded-xl border bg-slate-100 px-3 py-2 text-[10px] font-bold text-slate-800">
-                  <span className="relative block h-10 w-7 rounded bg-slate-300 shadow-inner"><span className={"absolute inset-x-0 h-5 rounded border-b-4 shadow "+(on?"top-0 border-emerald-950 bg-emerald-700":"bottom-0 border-slate-800 bg-slate-500")}/></span>
+                  <span className="relative block h-10 w-7 rounded bg-slate-300 shadow-inner"><span className={"absolute inset-x-0 h-5 rounded border-b-4 shadow "+(on?"top-0 border-amber-700 bg-yellow-400":"bottom-0 border-slate-800 bg-slate-500")}/></span>
                   {on?"I · WŁ":"O · WYŁ"}
                 </button>
               </div>
