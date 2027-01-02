@@ -12,6 +12,7 @@ import {
   ImagePlus,
   Settings2,
 } from "lucide-react";
+import {changePoints, isOn, outlet, simulationMarks} from "./simulation";
 import type {Model} from "./InstallationView";
 import { AdminDrawer } from "../AdminDrawer";
 import { Button } from "@/components/ui/button";
@@ -60,16 +61,15 @@ export function Editor({ project, initial, alternate }: Props) {
   const [routes, showRoutes]=useState(true);
   const [labels, showLabels]=useState(true);
   const [lit, illuminate]=useState<string[]>([]);
-  const [channels, optionsFor]=useState<Mark["channels"]>();
-  function lights(ids:string[]){
-    illuminate(prev=>ids.every(id=>prev.includes(id))?prev.filter(id=>!ids.includes(id)):[...new Set([...prev,...ids])]);
+  const [selectedPoint, optionsFor]=useState<string>();
+  function activate(ids:string[]){
+    const points=marks.filter(m=>ids.includes(m.id));
+    illuminate(prev=>changePoints(points,prev,inactive));
   }
   function operate(m:Mark){
-    if(m.channels?.length){
-      if(m.channels.length===1)lights(m.channels[0].ids);
-      else optionsFor(m.channels);
-    }else if(native && m.kind==="light")lights([m.id]);
-    else if(m.circuit)toggle(m.circuit);
+    optionsFor(m.id);
+    if(m.channels?.length===1) activate(m.channels[0].ids);
+    else if(!m.channels && (outlet(m)||m.kind==="light")) activate([m.id]);
   }
   const [floors, set] = useState(initial.floors);
   const [revision, version] = useState(initial.revision);
@@ -125,6 +125,10 @@ export function Editor({ project, initial, alternate }: Props) {
         (showAI || !m.ai) && (!room || room === m.room) &&
         (filter === "?" ? !m.circuit && m.kind !== "board" && !hidden.includes(m.kind) : visible(m, hidden, filter)),
     ) || [];
+  const displayed=simulation ? simulationMarks(marks) : marks;
+  const selected=displayed.find(m=>m.id===selectedPoint);
+  const channels=selected?.channels;
+  useEffect(()=>optionsFor(undefined),[current,layer,room,filter]);
   const savedFloors = useRef(initial.floors);
   const changed = savedFloors.current !== floors;
   const warn = useRef((e: BeforeUnloadEvent) => {
@@ -492,7 +496,7 @@ export function Editor({ project, initial, alternate }: Props) {
               floor={floor}
               files={files.current}
               zoom={zoom}
-              marks={marks}
+              marks={displayed}
               mode={mode}
               kind={kind}
               path={path}
@@ -526,12 +530,28 @@ export function Editor({ project, initial, alternate }: Props) {
             </div>
           </div>
           <div className="space-y-2 border-t p-2 pb-[max(10px,env(safe-area-inset-bottom))] sm:px-5">
-            {native && simulation && channels && <div className="flex gap-1 overflow-x-auto py-1">
-              {channels.map((ch,i)=><button key={i} className="shrink-0 rounded-lg border px-2 py-2 text-xs aria-pressed:bg-primary/20" aria-pressed={ch.ids.every(id=>lit.includes(id))} onClick={()=>lights(ch.ids)}>{ch.name}</button>)}
-            </div>}
             {simulation ? <div className="space-y-2">
-              <p className="text-center text-xs">{native?"Dotknij łącznika lub lampy · poniżej zasilanie":"Symulacja · przełącz numer lub punkt"} {!drawing && <button className="underline" onClick={()=>{simulate(false);cut([])}}>Zakończ</button>}</p>
-              <div className="flex gap-1 overflow-x-auto">
+              {channels && channels.length>1 ? <div className="grid max-h-24 grid-cols-2 gap-1 overflow-y-auto" aria-label="Klawisze panelu">
+                {channels.map(ch=>{
+                  const points=marks.filter(m=>ch.ids.includes(m.id));
+                  const powered=points.some(m=>!inactive.includes(m.circuit));
+                  const on=points.some(m=>isOn(m,lit,inactive));
+                  return <button type="button" key={ch.ids.join(",")} disabled={!powered} aria-pressed={on}
+                    className="min-h-10 rounded-lg border px-1 text-xs font-semibold aria-pressed:bg-primary aria-pressed:text-primary-foreground disabled:opacity-50"
+                    onClick={()=>activate(ch.ids)}>{ch.name} · {!powered?"Brak zasilania":on?"WŁ":"WYŁ"}</button>
+                })}
+              </div> : <p role="status" className="text-center text-xs">
+                {!selected ? "Dotknij łącznika, lampy lub gniazda" : (()=>{
+                  const ids=channels?.[0]?.ids||[selected.id];
+                  const points=marks.filter(m=>ids.includes(m.id));
+                  if(!channels?.length && !outlet(selected) && selected.kind!=="light")
+                    return channels ? "Brak widocznych lamp · sprawdź filtry" : "Brak przypisanego sterowania";
+                  return [channels?.[0]?.name||selected.note.split(" · ")[0]||symbols[selected.kind][0],
+                    [...new Set(points.map(m=>m.circuit))].join(", "),
+                    points.every(m=>inactive.includes(m.circuit))?"Brak zasilania":points.some(m=>isOn(m,lit,inactive))?"WŁ":"WYŁ"].filter(Boolean).join(" · ");
+                })()}
+              </p>}
+              <div className="flex gap-1 overflow-x-auto" aria-label="Zasilanie obwodów">
                 {circuits.map(c=><button type="button" key={c} aria-pressed={!inactive.includes(c)}
                   onClick={()=>toggle(c)} className={"min-w-10 rounded-lg px-2 py-1 text-xs font-bold text-white "+(inactive.includes(c)?"bg-slate-500":"bg-primary !text-primary-foreground")}>{c}<br/>{inactive.includes(c)?"WYŁ":"WŁ"}</button>)}
               </div></div> : <>

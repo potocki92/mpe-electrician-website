@@ -9,6 +9,7 @@ import {
   type XY,
   type Kind,
 } from "@/lib/plan";
+import { isOn, outlet } from "./simulation";
 import { diagramIcon } from "./schematic";
 import { PrivateImage } from "./media";
 
@@ -200,14 +201,17 @@ export function Board({
           m.path.map((p, i) => {
             const route = m.path.length > 1;
             const [label, color, code] = symbols[m.kind];
-            const off = simulation && inactive.includes(m.circuit);
+            const active=simulation && isOn(m,lit,inactive);
+            const panel=simulation && (m.channels?.length||0)>1;
+            const off = simulation && !panel && (inactive.includes(m.circuit) || (outlet(m)&&!active));
             const diagram = technical && !route;
             const size = diagram ? Math.max(17, Math.min(38, width * zoom / 42)) : drawing ? Math.max(12, Math.min(30, width * zoom / 54)) : undefined;
             return (
               <button
                 key={m.id + i}
                 type="button"
-                aria-label={
+                aria-pressed={simulation && (outlet(m)||m.kind==="light") ? active : undefined}
+                aria-label={panel ? "Panel · "+m.channels!.map(c=>c.name).join(" / ") :
                   (route ? "Trasa · " : "") +
                   label +
                   " " +
@@ -220,7 +224,7 @@ export function Board({
                   top: p.y * 100 + "%",
                   backgroundColor: diagram ? "transparent" : off ? "#68727b" : color,
                   opacity: off ? 0.48 : 1,
-                  boxShadow: simulation && !off && (native?lit.includes(m.id):m.kind === "light") ? "0 0 15px 7px #ffc437" : diagram ? "none" : undefined,
+                  boxShadow: active ? (outlet(m)?"0 0 0 2px #10b981":"0 0 15px 7px #ffc437") : diagram ? "none" : undefined,
                   filter: off ? "grayscale(1)" : undefined,
                   ...(size && !route ? {width:size,height:size,fontSize:Math.max(8,size*0.44),lineHeight:1,borderWidth:diagram ? 0 : 1} : {}),
                 }}
@@ -230,7 +234,7 @@ export function Board({
                   (mode === "pan" ? "touch-none " : "pointer-events-none ") +
                   (route
                     ? "size-3.5 after:absolute after:size-6"
-                    : "z-10 size-7")
+                    : simulation && (m.channels?.length || m.kind==="light" || outlet(m)) ? "z-20 size-7" : "z-10 size-7")
                 }
                 onPointerDown={(e) => {
                   if (simulation || !e.isPrimary || e.button !== 0) return;
@@ -270,6 +274,7 @@ export function Board({
                 }}
               >
                 {diagram ? <img draggable={false} src={diagramIcon(m)} style={{transform:"rotate("+(m.rotation||0)+"deg)"}} className="pointer-events-none size-full" alt="" /> : !route && code}
+                {panel && <span className="pointer-events-none absolute -right-2 -top-2 rounded-full bg-zinc-900 px-1 text-[10px] font-bold text-white">{m.channels!.length}</span>}
                 {labels && !route && (m.tag||m.circuit) && (!size || size >= 22) && (
                   <span className={"pointer-events-none absolute whitespace-nowrap rounded px-1 text-[10px] font-bold leading-tight "+(diagram?"top-[91%] bg-white/90 text-slate-800":"top-full mt-0.5 bg-black/80")}>
                     {m.tag||m.circuit}

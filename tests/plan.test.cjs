@@ -201,3 +201,41 @@ test("electrical plans exclude utility layers from editing and pricing on import
   }
   for(const kind of ["drain","heat","water","air"]) assert.ok(!plan.kinds.includes(kind));
 });
+
+const sim = load("../components/admin/plan/simulation.ts");
+const point = (id,x,room,circuit,kind="light") =>
+  ({id,kind,room,circuit,path:[{x,y:0.5}],note:""});
+const channel = (name,...ids) => ({name,ids});
+test("coincident switches share distinct room keys regardless of paint order or filters",()=>{
+  const keys=[channel("Hall","h1","h2"),channel("Living","l"),channel("Dining","d"),channel("Kitchen","k")];
+  const controls=[keys,[keys[3]],[channel("Hall lamps","h2","h1")]].map((channels,i)=>
+    ({...point("s"+i,0,"living",i===2?"Q01":"Q02","switch"),channels}));
+  const lamps=[point("l",.1,"living","Q02"),point("d",.2,"living","Q02"),point("k",.3,"kitchen","Q02"),
+    point("h1",.4,"hall","Q01"),point("h2",.5,"hall","Q01")];
+  for (const order of [controls,[...controls].reverse()]) {
+    const all=[...order,...lamps];
+    const panel=marks=>sim.simulationMarks(marks).filter(m=>m.channels);
+    assert.equal(panel(all).length,1);
+    assert.deepEqual(panel(all)[0].channels.map(c=>c.name),["Living","Dining","Hall","Kitchen"]);
+    assert.deepEqual(panel(all.filter(m=>m.room==="living"))[0].channels.map(c=>c.name),["Living","Dining"]);
+    assert.deepEqual(panel(all.filter(m=>m.circuit==="Q02"))[0].channels.map(c=>c.name),["Living","Dining","Kitchen"]);
+    assert.equal(panel(all.filter(m=>m.id!=="k"))[0].channels.length,3);
+    for(const ch of panel(all)[0].channels) {
+      const current=lamps.filter(l=>ch.ids.includes(l.id));
+      const state=sim.changePoints(current,[],[]);
+      assert.deepEqual(state,ch.ids);
+      assert.deepEqual(sim.changePoints(current,state,[]),[]);
+      assert.deepEqual(sim.changePoints(current,[],["Q01","Q02"]),[]);
+    }
+  }
+});
+test("individual outlet simulation stays independent from shared breaker and lamps",()=>{
+  const one=point("a",.1,"room","Q05","socket"),two=point("b",.2,"room","Q05","double");
+  const flipped=sim.changePoints([one],["lamp"],[]);
+  assert.deepEqual(flipped,["lamp","a"]);
+  assert.equal(sim.isOn(one,flipped,[]),false);
+  assert.equal(sim.isOn(two,flipped,[]),true);
+  assert.equal(sim.isOn(two,flipped,["Q05"]),false);
+  assert.deepEqual(sim.changePoints([one],flipped,["Q05"]),flipped);
+  assert.deepEqual(sim.changePoints([one],flipped,[]),["lamp"]);
+});
